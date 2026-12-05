@@ -17,8 +17,15 @@ Its limits:
 - Applying a proposed change cannot be enforced, since a hook cannot tell a proposed edit from a requested one.
 - Build and test commands can only be detected by command patterns.
 
+Findings:
+
+- The user sees the output of a `SessionStart` hook through `systemMessage`, as `agents/workspace/status.sh` shows.
+- A `PreToolUse` hook can return the permission decision `ask`. Not tested yet.
+- Only the commit mode is fully enforceable. Claude Code permission rules already cover it without a hook: an `ask` rule for `Bash(git commit:*)`, or `deny` for Never. Whether auto mode respects an `ask` rule is unverified.
+- The merged layers and the skill add custom machinery for modes that only instructions can enforce anyway.
+
 Next steps:
 
 - Pick it up when sessions show that the table is not followed reliably, such as a commit without asking.
-- Check whether the user sees the output of a `SessionStart` hook and whether a `PreToolUse` hook can return the permission decision `ask`.
+- Prefer a permission rule for the commit mode over the settings file, unless other actions also need enforcement.
 - Align with [claude-permissions](../claude-permissions/), which decides where versioned Claude Code settings live.
