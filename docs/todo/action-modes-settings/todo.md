@@ -1,0 +1,24 @@
+# Evaluate a Settings File for Action Modes
+
+`## Recurring actions` in `agents/AGENTS-global.md` defines a default mode per action in a table. A project's `AGENTS.md`, a skill or a direct request overrides it. Only instructions enforce the modes.
+
+The alternative is a settings file:
+
+- A JSON file holds one mode per action, such as `{"commit": "ask", "build": "auto"}`.
+- Global defaults live in `agents/`, linked into `~/.claude/` by `setup.sh`.
+- A project overrides them in `<repo>/.claude/agent-modes.json`, or in a gitignored `agent-modes.local.json` for one machine.
+- Session changes stay in the conversation, since a file would carry over into the next session.
+- A `SessionStart` hook merges the layers and adds a summary to the context.
+- A skill shows the current modes, asks for changes and writes the global or project file.
+- A `PreToolUse` hook enforces the commit mode: `ask` requires a permission prompt for `git commit`, `never` denies it.
+
+Its limits:
+
+- Applying a proposed change cannot be enforced, since a hook cannot tell a proposed edit from a requested one.
+- Build and test commands can only be detected by command patterns.
+
+Next steps:
+
+- Pick it up when sessions show that the table is not followed reliably, such as a commit without asking.
+- Check whether the user sees the output of a `SessionStart` hook and whether a `PreToolUse` hook can return the permission decision `ask`.
+- Align with [claude-permissions](../claude-permissions/), which decides where versioned Claude Code settings live.

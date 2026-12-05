@@ -21,5 +21,5 @@ Create a skill that takes one TODO item and guides through its work: refine, pla
 
 ## Related
 
-- Migrate the repositories from `docs/todo/todos.md` to a folder per item, as described in `docs/documentation.md`, including the `// TODO-<n>:` comments and the README links.
+- Migrate the package repositories from `docs/todo/todos.md` to a folder per item, as described in `docs/documentation.md`, including the `// TODO-<n>:` comments and the README links.
 - Update `snap-generic-pick-todo`, `snap-generic-create-plan`, `snap-generic-analyze-todos` and `snap-generic-check-docs` to the folder per item.
