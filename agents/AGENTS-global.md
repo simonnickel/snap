@@ -88,6 +88,8 @@ Each recurring action has a mode: Automatically, Ask each time or Never.
 | Run the app | Ask each time |
 
 - A change the user requested needs no approval.
+- Ask about each action on its own, never combined with another.
+- Ask to commit only after the change is applied.
 - A project's `AGENTS.md` can override a default.
 - A skill can set the mode of the steps it takes.
 - A direct request changes a mode for the rest of the session.
