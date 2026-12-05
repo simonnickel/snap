@@ -5,10 +5,13 @@ Define the files of a TODO item that hold the output of a workflow stage or a ga
 ## Scope
 
 - In `docs/documentation.md`, define the files of an item folder:
-  - `todo.md`: what the task is and why. Decisions that define the task, such as its scope, go here.
-    - `## Open decisions` lists the decisions the user still has to make. While it lists one, the item is neither planned nor implemented.
+  - `todo.md`: what the task is and why. States the outcome of the decisions that define the task, such as its scope.
+    - `## Open questions` lists the questions to answer before the item can be worked on. While it lists one, the item is neither planned nor implemented.
+    - A question whose answer is the goal of the item is part of its scope, not an open question.
   - `plan.md`: unchanged.
-  - `decisions.md`: how the item is solved. Each choice made while planning or implementing, with the options considered and the reason.
+  - `decisions.md`: each decision made on the item while refining, planning or implementing, with the options considered and the reason.
+    - Answering an open question moves it from `todo.md` to `decisions.md`, so a question is either open or decided.
+    - Each run on its own branch records its own decisions, so parallel runs with different approaches do not conflict.
   - Further files stay free-form.
 - Before an item is removed, review the overall solution for topics worth documenting, not only its `decisions.md`.
 - Mark an item as taken by a branch named `<type>/<id>`, such as `feature/xcode-mcp`.
