@@ -2,12 +2,6 @@
 
 Outstanding work on the suite.
 
-## TODO-12: Reconsider asking before changes
-
-The rule "Propose changes first, implement after confirmation." was removed from `agents/AGENTS-global.md` in `398d328`.
-
-- Decide whether to bring it back, based on how sessions go without it.
-
 ## TODO-15: Code of Conduct
 
 Add a Code of Conduct to the package template, e.g. the [Contributor Covenant](https://www.contributor-covenant.org).
@@ -63,3 +57,28 @@ Decide whether to bring back the rule to use Xcode MCP for building and testing.
 - Rewrite workarounds as workaround comments: `// TODO FB:` comments, comments starting with a Feedback number, such as `// FB19669133: …`, and doc comments with a `Workaround:` line.
 - Move `// TODO finetuning:` and `// TODO idea:` comments to the package's TODO list, or drop them.
 - Treat other tags, such as `macOS` or `feature`, and plain `// TODO:` comments on main the same way.
+
+## TODO-22: Evaluate a settings file for action modes
+
+`## Recurring actions` in `agents/AGENTS-global.md` defines a default mode per action in a table. A project's `AGENTS.md`, a skill or a direct request overrides it. Only instructions enforce the modes.
+
+The alternative is a settings file:
+
+- A JSON file holds one mode per action, such as `{"commit": "ask", "build": "auto"}`.
+- Global defaults live in `agents/`, linked into `~/.claude/` by `setup.sh`.
+- A project overrides them in `<repo>/.claude/agent-modes.json`, or in a gitignored `agent-modes.local.json` for one machine.
+- Session changes stay in the conversation, since a file would carry over into the next session.
+- A `SessionStart` hook merges the layers and adds a summary to the context.
+- A skill shows the current modes, asks for changes and writes the global or project file.
+- A `PreToolUse` hook enforces the commit mode: `ask` requires a permission prompt for `git commit`, `never` denies it.
+
+Its limits:
+
+- Applying a proposed change cannot be enforced, since a hook cannot tell a proposed edit from a requested one.
+- Build and test commands can only be detected by command patterns.
+
+Next steps:
+
+- Pick it up when sessions show that the table is not followed reliably, such as a commit without asking.
+- Check whether the user sees the output of a `SessionStart` hook and whether a `PreToolUse` hook can return the permission decision `ask`.
+- Align with TODO-17, which decides where versioned Claude Code settings live.

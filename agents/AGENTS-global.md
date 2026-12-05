@@ -78,13 +78,21 @@ A typical shape is shown below. Adjust it to fit the task:
 
 ## Recurring actions
 
-Before the first commit, build or test run of a session, ask how to handle that action for the rest of the session:
+Each recurring action has a mode: Automatically, Ask each time or Never.
 
-- Automatically
-- Ask each time
-- Never
+| Action | Default mode |
+|---|---|
+| Apply a change you propose | Ask each time |
+| Commit | Ask each time |
+| Build | Automatically |
+| Test | Automatically |
+| Run the app | Ask each time |
 
-A direct request overrides the choice.
+- A change the user requested needs no approval.
+- A project's `AGENTS.md` can override a default.
+- A skill can set the mode of the steps it takes.
+- A direct request changes a mode for the rest of the session.
+- The first time an action runs automatically in a session, say so.
 
 ## Commits
 
