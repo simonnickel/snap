@@ -14,12 +14,9 @@
 
 ## Asking questions
 
-Ask in the response, not with the AskUserQuestion tool, since the content before it is often not posted.
-
-- Ask only once the decision is ready to be made, not while it is still being formed.
-- Give the recommendation and the tradeoffs first.
-- End the response with the choices as a numbered list, so the user can answer with a number. After a numbered list of findings, use letters instead.
-- Include an option to skip (leave unchanged).
+- Don't ask before a step without effect, such as drafting a change. Take the step and include its result.
+- Ask with the AskUserQuestion tool when there are alternatives to choose from.
+- Ask as the last line of the response when the only choice is to approve or skip.
 
 ## Diff previews
 
