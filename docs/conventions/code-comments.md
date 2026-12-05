@@ -26,7 +26,7 @@ Don't write a comment that describes what the code does. Naming should do that.
 - Use on a branch to indicate ongoing development.
 - Never merge to main.
 
-`// TODO-<n>:` marks a place an item of the project-level TODO list relates to. `<n>` is the item's id.
+`// TODO-<n>:` mentions an item of the project-level TODO list, as described in `documentation.md`. `<n>` is the item's id.
 
 ## Workarounds
 
