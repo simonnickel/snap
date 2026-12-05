@@ -17,7 +17,7 @@ argument-hint: <goal>
 
 ## Phase 3: Present
 
-- Ask the open questions, one per reply.
+- Ask the open questions, one per response.
 - When the user leaves a decision open, make it and state it in the plan.
 - Propose splitting independent parts into separate plans.
 - Propose the file name.
