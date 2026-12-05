@@ -71,6 +71,11 @@ The structure of a package README: badges from the Swift Package Index, a link t
 - Sections specific to the package can be added between or after them.
 
 
+### docs/todo/ideas.md
+
+An empty list of ideas, since every repository has one, as described in [documentation.md](../documentation.md) (see [ideas.md](../../package-template/docs/todo/ideas.md)).
+
+
 ### IDETemplateMacros.plist
 
 The file header for new files created in Xcode, linking to the suite (see [IDETemplateMacros.plist](../../package-template/.swiftpm/xcode/xcshareddata/IDETemplateMacros.plist)).

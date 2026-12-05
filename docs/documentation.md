@@ -59,6 +59,7 @@ Add one when there is content for it, not upfront.
 - **`<topic>.md`** — A guide for a single topic, e.g. usage, setup or migration.
 - **`todo/`** — Outstanding work.
   - **`ideas.md`** — Rough ideas that still need refining, one bullet each.
+    - Exists in every repository, even when empty, so an idea always has a place to go.
   - **`<id>/`** — One item. Its id is a short slug, such as `xcode-mcp`.
     - A place it relates to mentions its id when someone working there should know about the item.
       - In source, as described in `code-comments.md`.
