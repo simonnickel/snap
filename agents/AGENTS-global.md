@@ -72,9 +72,8 @@ A typical shape is shown below. Adjust it to fit the task:
 - Present one finding per response, starting with its position, e.g. "Finding 3 of 7".
 - Restate the finding and propose a fix. Mention when an earlier fix already changed it.
 - Resolve it completely: apply the fix, answer follow-up questions and verify the change.
-- Commit only its changes before moving on. Skip the commit when nothing changed.
-- After a change, end the response by offering to commit.
-- After a commit or a skip, present the next finding in the same response.
+- Commit only its changes before moving on, following the commit mode. Skip the commit when nothing changed.
+- Once the finding is resolved, present the next one in the same response.
 
 ## Recurring actions
 
