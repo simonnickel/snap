@@ -16,6 +16,7 @@ A skill defines only the workflow: its steps, their order and where the user dec
 - Document anything that also applies outside the skill, and reference it by path.
 	- Repeat it in the skill only where an explicit list makes the workflow clearer.
 - A skill states what to present and where to ask the user, not how. The global rules define how.
+- A skill sets the mode of a recurring action it takes only where it differs from the default in `## Recurring actions` of `AGENTS-global.md`.
 - A `generic` skill references only the global layer, since suite docs are not loaded outside the suite.
 
 
