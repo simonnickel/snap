@@ -64,6 +64,22 @@ else
     fixed "$workspace_file created"
 fi
 
+# Workspace: .claude/settings.json links to workspace/settings.json.
+# An existing regular file is never replaced, it may hold settings of its own.
+settings_link="$WORKSPACE_DIR/.claude/settings.json"
+settings_target="$AGENTS_DIR/workspace/settings.json"
+if [[ -L "$settings_link" && "$(readlink "$settings_link")" == "$settings_target" ]]; then
+    ok "$settings_link links to workspace/settings.json"
+elif [[ -e "$settings_link" && ! -L "$settings_link" ]]; then
+    problem "$settings_link is a regular file. Move its settings into workspace/settings.json, remove it and re-run."
+elif $CHECK_ONLY; then
+    problem "$settings_link does not link to $settings_target"
+else
+    mkdir -p "$(dirname "$settings_link")"
+    ln -sfn "$settings_target" "$settings_link"
+    fixed "$settings_link linked to workspace/settings.json"
+fi
+
 # Skills: each direct child of ./skills is copied into every destination.
 shopt -s nullglob
 SKILL_NAMES=()

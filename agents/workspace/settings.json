@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/snap/agents/workspace/status.sh --hook",
+            "timeout": 30,
+            "statusMessage": "Checking workspace status..."
+          }
+        ]
+      }
+    ]
+  }
+}

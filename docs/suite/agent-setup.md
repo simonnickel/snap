@@ -21,6 +21,7 @@ Machine:
 
 Workspace folder, containing `snap/` and all packages:
 - `AGENTS.md` containing only `@snap/agents/AGENTS-shared.md`
+- `.claude/settings.json` as a symlink to `snap/agents/workspace/settings.json`
 
 Each package, including `snap/`:
 - `AGENTS.md` importing `@../snap/agents/AGENTS-shared.md`, followed by any package-specific context
@@ -31,7 +32,7 @@ Each package, including `snap/`:
 $ snap/agents/setup.sh
 ```
 
-Creates the symlink and the workspace `AGENTS.md`, and copies the skills. An existing file it would have to overwrite is reported instead.
+Creates the symlinks and the workspace `AGENTS.md`, and copies the skills. An existing file it would have to overwrite is reported instead.
 
 `--check` reports what differs from the expected setup without changing anything.
 
