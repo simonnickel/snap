@@ -57,16 +57,18 @@ Add one when there is content for it, not upfront.
 - **`architecture.md`** — How the project is structured and why.
 - **`decisions.md`** — A decision, the alternatives considered and the reason for the choice.
 - **`todo/`** — Outstanding work.
-  - Actionable without the conversation that produced it.
   - A place it relates to mentions its id when someone working there should know about the item.
     - In source, as described in `code-comments.md`.
     - In documentation, as a link to the item, such as `see [TODO-5](docs/todo/todos.md)`.
   - Removed once done, along with its mentions.
   - **`todos.md`** — The list of items.
+    - Each item is actionable without the conversation that produced it.
     - Each item has a fixed id (`TODO-1`) that is never reassigned.
     - Items are ordered by execution, not by id.
     - The id of a removed item is retired.
     - An item that outgrows a few bullets becomes a plan.
+  - **`ideas.md`** — Rough ideas that still need refining, one bullet each, without an id.
+    - Refining one moves it to `todos.md` as an item or deletes it.
   - **`plans/<goal>.md`** — A goal and the steps to reach it.
 - **`<topic>.md`** — A guide for a single topic, e.g. usage, setup or migration.
 
