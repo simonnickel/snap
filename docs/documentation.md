@@ -16,6 +16,8 @@ Loaded in every project on this machine, as described in `snap/docs/suite/agent-
 - **`snap/docs/documentation.md`** — Where each kind of knowledge, decision or convention lives in a project.
 - **`snap/docs/conventions/`** — Rules for the work itself in any project, such as code and writing style. They bind every author, human or agent.
   - **`snap/docs/conventions/index.md`** — Imports every convention file. A new file only loads once listed here.
+- **`snap/docs/workflow/`** — How outstanding work moves from an idea to a finished change: its stages and the files of the TODO list.
+  - **`snap/docs/workflow/workflow-overview.md`** — Loaded in every project. Describes the TODO list.
 - **`snap/agents/skills/`** — Recurring multi-step workflows.
 
 ## SNAP suite
@@ -57,19 +59,7 @@ Add one when there is content for it, not upfront.
 - **`architecture.md`** — How the project is structured and why.
 - **`decisions.md`** — A decision, the alternatives considered and the reason for the choice.
 - **`<topic>.md`** — A guide for a single topic, e.g. usage, setup or migration.
-- **`todo/`** — Outstanding work.
-  - **`ideas.md`** — Rough ideas that still need refining, one bullet each.
-    - Exists in every repository, even when empty, so an idea always has a place to go.
-  - **`<id>/`** — One item. Its id is a short slug, such as `xcode-mcp`.
-    - A place it relates to mentions its id when someone working there should know about the item.
-      - In source, as described in `code-comments.md`.
-      - In documentation, as a link to the folder, such as `see [xcode-mcp](docs/todo/xcode-mcp/)`.
-    - Removed once done, along with its mentions.
-      - Knowledge that outlives the item moves to the repository's documentation first.
-    - **`todo.md`** — What to do and why, actionable without the conversation that produced it.
-      - Names the items it waits for.
-    - **`plan.md`** — The steps to reach the goal, once the item needs more than a few bullets.
-    - Further files as the work on the item needs them.
+- **`todo/`** — Outstanding work, as described in `snap/docs/workflow/workflow-overview.md`.
 
 ## Source comments
 
