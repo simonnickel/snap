@@ -73,7 +73,7 @@ The structure of a package README: badges from the Swift Package Index, a link t
 
 ### docs/todo/ideas.md
 
-An empty list of ideas, since every repository has one, as described in [documentation.md](../documentation.md) (see [ideas.md](../../package-template/docs/todo/ideas.md)).
+An empty list of ideas, as described in [documentation.md](../documentation.md) (see [ideas.md](../../package-template/docs/todo/ideas.md)).
 
 
 ### IDETemplateMacros.plist
