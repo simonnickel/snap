@@ -1,0 +1,41 @@
+---
+name: snap-generic-workflow-4-handover
+description: Hand over the finished change of an item of the TODO list of the current project to the user, as described in the Review stage of the workflow. Writes review.md and moves the item to done/. Use for requests to hand over or finish an item of the TODO list.
+argument-hint: <item-id> [start-commit]
+---
+
+## Change
+
+The change is the commits since the start commit and the uncommitted changes. Without a start commit, the commits since the current branch diverged from the default branch.
+
+## Phase 1: Gather context
+
+- Read `workflow-overview.md` and `4-review.md`.
+- Read every document of the item and the change.
+- If `review.md` exists, read the open findings in its `## Findings`.
+
+## Phase 2: Analyze
+
+- Summarize what changed and how it reaches the goal.
+- Select the recorded decisions the user is most likely to question, such as one that rejects the obvious option, accepts a limitation or is hard to reverse.
+- Collect the findings the documents of earlier stages record as open.
+
+## Phase 3: Present
+
+- Write `review.md` as described in `4-review.md`.
+- Present the summary, the decisions to check and the open findings.
+- Resolve the open findings of `review.md` itself, and record their resolution and what resolving the round changed in its `## Findings`, as described in `workflow-overview.md`.
+
+## Phase 4: Finish
+
+- Ask the user to approve `review.md`. Approving accepts the open findings of earlier stages as they are. Feedback goes back to [Phase 3](#phase-3-present).
+
+Once it is approved:
+
+- Remove the mentions of the item, such as `TODO-<id>` comments and the lines of other items that wait for it.
+- Move the item's folder to `done/` and fix the relative links it contains.
+- Commit `review.md`, the move and the removed mentions together.
+
+## Constraints
+
+- Runs in the main session, since the user approves the handover.

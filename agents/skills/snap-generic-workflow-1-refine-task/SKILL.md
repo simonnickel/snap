@@ -1,0 +1,43 @@
+---
+name: snap-generic-workflow-1-refine-task
+description: Create or refine the task.md of an item of the TODO list of the current project with the user, as described in the Task stage of the workflow. Turns an idea or a rough description into an item, or drops an idea. Use for requests to create, refine or define the task of an item of the TODO list.
+argument-hint: <item-id | idea | task description>
+---
+
+## Phase 1: Gather context
+
+- Read `workflow-overview.md` and `1-task.md`.
+- Determine what the input names:
+  - **An item**: read every file in its folder.
+  - **An idea**: its bullet in `ideas.md`.
+  - **A rough task description**: a new item.
+- For an item, read the open findings in `## Findings` of its `task.md`.
+- Research what the task touches: the code, the documentation, related items and the history of the repository.
+
+## Phase 2: Analyze
+
+- Draft the task as described in `1-task.md`, using what the research found.
+- For a new item, choose its id: a short slug, as described in `workflow-overview.md`.
+- Collect the open questions: what the research cannot settle, such as the scope, a priority or a choice between outcomes.
+- Decide how to resolve each open finding.
+- For an idea, decide whether it is worth doing. Recommend dropping one that is resolved, obsolete or not worth its cost.
+
+## Phase 3: Clarify
+
+- Ask the open questions, one per response, each with options and a recommendation.
+- Don't ask what the research can answer.
+- If the user decides to drop the idea:
+  - Remove its bullet from `ideas.md`.
+  - Report that the idea was dropped and end.
+
+## Phase 4: Write
+
+- Write `docs/todo/<id>/task.md`. Keep the other files of the item.
+- For an idea, remove its bullet from `ideas.md`.
+- Record the resolution of each finding and what resolving the round changed in `## Findings`, as described in `workflow-overview.md`.
+- Present the task in full.
+
+## Constraints
+
+- Runs in the main session, since it asks the user.
+- Changes only the item's folder and `ideas.md`.

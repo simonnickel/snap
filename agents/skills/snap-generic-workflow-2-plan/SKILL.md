@@ -1,0 +1,38 @@
+---
+name: snap-generic-workflow-2-plan
+description: Write the plan.md of an item of the TODO list of the current project, as described in the Plan stage of the workflow. Answers the questions the steps depend on itself and records the decisions. Use for requests to plan an item of the TODO list.
+argument-hint: <item-id>
+---
+
+## Phase 1: Gather context
+
+- Read `workflow-overview.md` and `2-plan.md`.
+- Read the item's `task.md` and every file and item it references.
+- Read the code and documentation the task touches.
+- In a later round, read the existing `plan.md` and the open findings in its `## Findings`.
+
+## Phase 2: Analyze
+
+- Find the questions the steps depend on, such as the scope of a step or a choice between valid approaches.
+- Answer each one, weighing the options against the conventions and principles.
+- Verify the assumptions the plan relies on where possible, such as how a tool or an API behaves.
+- Record each decision as described in `workflow-overview.md`.
+- In a later round, resolve each finding.
+- Stop at a question that changes the task itself, such as its goal or requirements, and report it instead of answering it.
+
+## Phase 3: Write
+
+- Write `plan.md` as described in `2-plan.md`.
+- Cover each requirement of the task by a step and a verification.
+- Record the resolution of each finding and what resolving the round changed in `## Findings`, as described in `workflow-overview.md`.
+
+## Phase 4: Report
+
+- Report the approach, the decisions and how each finding was resolved.
+- Or report the question that changes the task.
+
+## Constraints
+
+- Changes only `plan.md`.
+- Does not ask the user.
+- Does not commit.
