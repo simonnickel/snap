@@ -14,6 +14,8 @@ Describes how to reach the goal of the task.
   - What the plan leaves out on purpose, and why.
 - **`## Decisions`** (optional)
   - Each decision made while planning, as described in [workflow-overview.md](workflow-overview.md#decisions).
+- **`## Findings`** (optional)
+  - The findings of each round of checking, as described in [workflow-overview.md](workflow-overview.md#findings).
 
 ## Blockers
 

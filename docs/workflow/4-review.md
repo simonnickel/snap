@@ -11,6 +11,8 @@ Hands the finished change over to the user, with recommendations for what follow
 - **`## Recommendations`** (optional)
   - What should follow from the change, such as follow-up work, knowledge to move to the documentation, or a change to the conventions, skills or workflow.
   - Each with the outcome the user decides.
+- **`## Findings`** (optional)
+  - The findings of each round of checking, as described in [workflow-overview.md](workflow-overview.md#findings).
 
 ## Blockers
 

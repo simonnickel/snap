@@ -12,6 +12,8 @@ Defines what to do and the context needed for it.
   - What a solution has to meet, such as constraints or acceptance criteria.
 - **`## References`** (optional)
   - Further context for working on the task, such as related code, documentation, links or the items it waits for.
+- **`## Findings`** (optional)
+  - The findings of each round of checking, as described in [workflow-overview.md](workflow-overview.md#findings).
 
 ## Blockers
 
