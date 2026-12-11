@@ -26,7 +26,7 @@ Don't write a comment that describes what the code does. Naming should do that.
 - Use on a branch to indicate ongoing development.
 - Never merge to main.
 
-`// TODO-<id>:` mentions an item of the TODO list, as described in `snap/docs/workflow/workflow-overview.md`.
+`// TODO-<id>:` mentions an item of the TODO list, as described in `snap/docs/workflow/workflow-overview.md`, where someone working on the code should know about the item.
 
 ## Workarounds
 
