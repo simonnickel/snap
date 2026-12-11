@@ -22,7 +22,7 @@ An item moves through the stages in order.
 1. **[Task](1-task.md)** — What to do, in `task.md`.
 2. **[Plan](2-plan.md)** — How to do it, in `plan.md`.
 3. **[Implementation](3-implementation.md)** — The change, with its decisions in `implementation.md`.
-4. **[Review](4-review.md)** — The check of the change, in `review.md`. Once it is ready, the item moves to `done/` and its mentions are removed.
+4. **[Review](4-review.md)** — The handover of the change to the user, in `review.md`. Once it is ready, the item moves to `done/` and its mentions are removed.
 
 Each stage produces a document, described in its stage file. Read it before working on the stage.
 

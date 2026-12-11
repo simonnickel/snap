@@ -12,7 +12,8 @@ Accompanies the change that the plan describes, with the decisions made while ma
 - The change does not build, or builds with warnings.
 - A test fails.
 - A check from the plan's `## Verification` fails or was not done.
-- A step of the plan is not implemented, and no decision records why.
 - A requirement of the task is not met.
+- The change deviates from the plan or the conventions, such as a step that is not implemented, and no decision records why.
+- A decision worth recording is missing, or its reason does not hold.
 - A fixed bug has no test that reproduces it, and no decision records why.
 - Documentation the change affects is outdated.

@@ -1,16 +1,18 @@
 # review.md
 
-Records the review of the change against the task, the plan and the conventions.
+Hands the finished change over to the user, with recommendations for what follows from it.
 
 ## Content
 
-- **`## Findings`** (optional)
-  - Each difference between the change and the task, the plan or the conventions, and each decision that is missing or does not hold.
-- **`## Decisions`** (optional)
-  - Each decision made while reviewing, as described in [workflow-overview.md](workflow-overview.md#decisions).
-  - Keeping a finding instead of resolving it is such a decision.
+- **`## Summary`** (required)
+  - What changed and how it reaches the goal, so the change can be followed without reading all of it.
+- **`## Decisions to check`** (optional)
+  - The recorded decisions the user is most likely to question.
+- **`## Recommendations`** (optional)
+  - What should follow from the change, such as follow-up work, knowledge to move to the documentation, or a change to the conventions, skills or workflow.
+  - Each with the outcome the user decides.
 
 ## Blockers
 
-- A finding is neither resolved in the change nor kept by a decision.
-- Knowledge that outlives the item exists only in the item's documents.
+- A recommendation has no outcome.
+- Knowledge that outlives the item exists only in its documents.
