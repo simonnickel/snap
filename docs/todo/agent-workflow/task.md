@@ -37,8 +37,9 @@
 - `workflow-check` checks the document of a stage against the stage file's blockers and the shared blockers, and reports the ones that apply, with findings. It changes nothing itself. For the Implementation stage, this covers the change.
 - `workflow-4-handover` writes `review.md` in the main session:
   - Summarizes the change and presents the decisions to check.
-  - Goes through the documents of the item for knowledge that outlives it, such as an approach or a decision, and recommends where it belongs, as described in `documentation.md`.
-  - Presents the recommendations, carries out the outcomes the user decides and moves the item to `done/`.
+  - Presents the findings that are still open.
+  - Moves the item to `done/` once the user approves.
+  - Does nothing more for now, as [handover-scope](../handover-scope/) covers.
 - A run has a mode that sets where the user approves:
   - **Step by step**: the user approves the document of each stage before the next stage starts, or sends it back with feedback.
   - **Autonomous**: Plan and Implementation run without an approval. The user approves only the task and the handover.
