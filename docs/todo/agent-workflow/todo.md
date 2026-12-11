@@ -2,8 +2,6 @@
 
 Create a skill that takes one TODO item through the stages of the workflow described in `docs/workflow/`. Several runs can work in parallel, each on its own branch or worktree.
 
-Waits for [todo-structure](../todo-structure/).
-
 ## Goal
 
 - `docs/workflow/` defines what each stage produces and when it is complete. The skill defines how each stage is approached.
@@ -28,6 +26,7 @@ Waits for [todo-structure](../todo-structure/).
   - Implementation: read the task and the plan, reproduce a bug before fixing it, follow the plan, build and test, review the change against the task, the plan and the conventions and fix each finding.
   - Review: summarize the change, present the decisions to check and the recommendations, carry out the outcomes the user decides, move the item to `done/`.
 - Each run presents its own decisions. They are not collected across items.
+- Updates `snap-generic-pick-todo`, `snap-generic-create-plan`, `snap-generic-analyze-todos` and `snap-generic-check-docs` to reference `docs/workflow/` instead of defining parts of the workflow themselves.
 
 ## Open questions
 
