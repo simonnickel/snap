@@ -39,6 +39,7 @@ Each stage runs a refinement loop, as described in `refinement-loop.md`. Its pha
   - The id of the item and the path of the item's worktree, which is the only place it changes.
   - The start commit of the item's branch, for the steps that read the change.
   - Whether it makes the document or resolves its open findings.
+  - Its context to record in `## Findings`, such as `subagent general-purpose`, and the effort, if one was set.
   - The rules of [Plan and Implementation](#plan-and-implementation), for a step of these stages.
 - The documents of the item are the handover between the steps, including the findings to resolve. A report of a subagent is passed on only as a question for the user.
 

@@ -19,11 +19,12 @@ The change is the commits since the start commit and the uncommitted changes. Wi
 - Summarize what changed and how it reaches the goal.
 - Select the recorded decisions the user is most likely to question, such as one that rejects the obvious option, accepts a limitation or is hard to reverse.
 - Collect the findings the documents of earlier stages record as open.
+- Summarize the agents of the steps of earlier stages, from their `## Findings`.
 
 ## Phase 3: Write
 
 - Write `handover.md` as described in `4-handover.md`.
-- Resolve the open findings of `handover.md` itself, and record their resolution and what resolving the findings changed in its `## Findings`, as described in `refinement-loop.md`.
+- Resolve the open findings of `handover.md` itself, and record the agent of this step, their resolution and what resolving the findings changed in its `## Findings`, as described in `refinement-loop.md`.
 
 ## Phase 4: Finish
 

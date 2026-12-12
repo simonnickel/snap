@@ -47,8 +47,17 @@ Without an end in the binding, the open findings are presented to the user, who 
 
 The record holds one section per iteration. A new loop on the same record continues its numbering.
 
+The agent of a step is recorded as its context, model and effort, such as `subagent general-purpose, claude-opus-5-5, effort unknown`:
+
+- **Context**: the main session, or the subagent and its type. A step runs in the main session unless its prompt names a subagent.
+- **Model**: the model ID the step ran on.
+- **Effort**: the reasoning effort if the step knows it, otherwise `unknown`.
+
 - **`### Iteration <n>`** — The findings of one iteration and their resolution.
+  - **Made by** (only in the first iteration of a loop with make): the agent of make, added by make, which starts the iteration.
+  - **Checked by**: the agent of the check, added by the check.
   - **Found**: a line on what the iteration found, or "nothing", added by the step that records the findings.
+  - **Resolved by**: the agent of resolve, added by resolve.
   - **Resolved**: a line on what resolving the findings changed, added by resolve, so it shows whether the iterations made progress.
   - **`#### <iteration>.<n> <Finding>`** — The id of the finding and a headline that names the problem, such as `2.1 Empty input is not handled`.
     - **Kind**: such as a blocker, conventions, correctness or feedback.
