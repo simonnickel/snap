@@ -33,6 +33,7 @@ Findings from another source, such as feedback of the user, are recorded like th
 ### Resolve
 
 - **Resolves every open finding.** It fixes the finding, rejects it with the reason or, where the result records decisions, records a decision. It decides itself where a finding leaves a choice.
+- **Keeps a finding outside the result.** A finding that applies to something outside the result is rejected as out of scope and recorded where outstanding work is kept, such as the TODO list.
 
 ## End
 
