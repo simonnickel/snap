@@ -32,6 +32,7 @@ The finish asks for no approval. A run that requires one asks before the finish.
 
 - Remove the mentions of the item, such as `TODO-<id>` comments and the lines of other items that wait for it.
 - Move the item's folder to `done/` and fix the relative links it contains.
+- Add the row of the Handover stage to `## Agents`, from the `## Findings` of `handover.md`.
 - Commit `handover.md`, the move and the removed mentions together.
 - Present the summary, the decisions to check and the open findings, and the branch the user continues on.
 
