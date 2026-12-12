@@ -27,6 +27,7 @@ Each stage runs a refinement loop, as described in `refinement-loop.md`. Its pha
   - Where the mode requires it, the user approves the document. Feedback is recorded as findings and starts another iteration. Open findings are presented, and the user decides how to proceed.
   - Otherwise, open findings stay recorded, and the run moves on.
   - The run commits the document without asking, and the next stage starts.
+  - Until then, no step commits the document. Make, check and resolve leave it uncommitted.
 
 ### Subagents
 
@@ -48,7 +49,7 @@ Each stage runs a refinement loop, as described in `refinement-loop.md`. Its pha
 In both modes:
 
 - The agent answers the questions that come up itself.
-- Changes and commits are applied without asking, only on the item's branch.
+- Changes to the code and their commits are applied without asking, only on the item's branch.
 - The app is not run.
 
 ### Return to the task
