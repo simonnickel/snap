@@ -22,7 +22,7 @@ An item moves through the stages in order.
 1. **Task** — Defines what to do and the context needed for it.
 2. **Plan** — Decides how to reach the goal of the task.
 3. **Implementation** — Makes and documents the change that the plan describes.
-4. **Handover** — Hands the finished change over to the user, then moves the item to `done/` and removes its mentions.
+4. **Handover** — Hands the finished change over to the user, moves the item to `done/` and removes its mentions.
 
 ## Documents
 

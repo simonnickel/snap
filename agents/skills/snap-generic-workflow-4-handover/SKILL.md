@@ -24,18 +24,16 @@ The change is the commits since the start commit and the uncommitted changes. Wi
 ## Phase 3: Write
 
 - Write `4-handover.md` as described in `documents/4-handover.md`.
+- When making the handover:
+  - Remove the mentions of the item, such as `TODO-<id>` comments and the lines of other items that wait for it.
+  - Move the item's folder to `done/` and fix the relative links it contains.
 - Resolve the open findings of `4-handover.md` itself, and record the agent of this step, their resolution and what resolving the findings changed in its `## Findings`, as described in `refinement-loop.md`.
 
-## Phase 4: Finish
+## Phase 4: Report
 
-The finish asks for no approval. A run that requires one asks before the finish. The open findings of earlier stages stay recorded as they are.
-
-- Remove the mentions of the item, such as `TODO-<id>` comments and the lines of other items that wait for it.
-- Move the item's folder to `done/` and fix the relative links it contains.
-- Add the row of the Handover stage to `## Agents`, from the `## Findings` of `4-handover.md`.
-- Commit `4-handover.md`, the move and the removed mentions together.
 - Present the summary, the decisions to check and the open findings, and the branch the user continues on.
 
 ## Constraints
 
+- Does not commit.
 - Does not merge, push or clean up the branch.

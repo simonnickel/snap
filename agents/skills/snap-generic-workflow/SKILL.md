@@ -89,8 +89,7 @@ When a step reports a question that changes the task itself, such as its goal or
 
 ## Phase 6: Handover
 
-- Make and refine the handover with `snap-generic-workflow-4-handover` in the main session, up to its finish.
-- At the end, continue `snap-generic-workflow-4-handover` with its finish, which commits the handover.
+- Make and refine the handover with `snap-generic-workflow-4-handover` in the main session.
 
 ## Phase 7: Report
 
