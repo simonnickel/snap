@@ -30,7 +30,7 @@ Each stage writes a document named after its number and name, such as `2-plan.md
 
 ### Shared sections
 
-In addition to the sections of its definition, every document can add these sections after its own, in this order. It can also add further sections as it needs them.
+In addition to the sections of its definition, every document can add these sections. It can also add further sections as it needs them.
 
 - **`## Decisions`** (optional, not in `1-task.md`) — Each decision made in the stage, as described in [decisions.md](decisions.md).
 - **`## Findings`** (optional) — The findings of each review, as described in [refinement-loop.md](refinement-loop.md#record), so that recurring problems point to what the documentation lacks.
