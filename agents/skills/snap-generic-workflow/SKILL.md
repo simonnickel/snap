@@ -21,7 +21,7 @@ The user chooses the mode when approving the task. At each later approval, the u
 
 Each stage runs a refinement loop, as described in `refinement-loop.md`. Its phase binds make and resolve. For every stage:
 
-- **Check**: `snap-generic-workflow-check` in a fresh subagent for each iteration.
+- **Check**: `snap-generic-workflow-review` in a fresh subagent for each iteration.
 - **Record**: `## Findings` of the stage's document.
 - **End**:
   - Where the mode requires it, the user approves the document. Feedback is recorded as findings and starts another iteration. Open findings are presented, and the user decides how to proceed.
@@ -32,7 +32,7 @@ Each stage runs a refinement loop, as described in `refinement-loop.md`. Its pha
 
 - The run itself stays in the main session, since only the main session can ask the user and start subagents.
 - Each autonomous step runs in a subagent:
-  - A check runs in a fresh one, so it does not share the context the document or change was made in.
+  - A review runs in a fresh one, so it does not share the context the document or change was made in.
   - Make and resolve of a stage share one subagent, continued for each iteration. If it is no longer available, a fresh one continues from the documents.
 - The prompt of a subagent names:
   - The skill to run.
@@ -88,7 +88,6 @@ When a step reports a question that changes the task itself, such as its goal or
 
 - Run the refinement loop of the implementation:
   - **Make and resolve**: `snap-generic-workflow-3-implement` in a subagent.
-  - The check includes a review of the change.
 - At an approval, present the commits of the change along with `implementation.md`.
 
 ## Phase 6: Handover

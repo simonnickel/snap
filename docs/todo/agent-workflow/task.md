@@ -16,7 +16,7 @@
   - Starts every run with the Task stage, refining the task of an item or creating it first.
   - Runs `workflow-branch` once the task is refined, and works in its worktree from the Plan stage on.
   - Runs in the main session and starts a subagent for each autonomous step. The documents of the item are the handover between them.
-  - Runs a refinement loop for each stage, as described in `refinement-loop.md`: create its document or resolve its findings, and check it with `workflow-check` in a fresh subagent, until no finding is left.
+  - Runs a refinement loop for each stage, as described in `refinement-loop.md`: create its document or resolve its findings, and review it with `workflow-review` in a fresh subagent, until no finding is left.
   - Caps the number of iterations. At the cap, the user decides how to proceed where the mode requires an approval. Otherwise, the run moves on with the findings recorded as open.
   - Ends each stage with the user's approval where the mode requires it.
   - Returns the item to the Task stage when a question changes the task itself.
@@ -31,9 +31,8 @@
   - Creates a worktree for the branch, so parallel runs don't share a working tree.
   - Every worktree of a clone sees a branch right away. Another clone sees it once pushed.
 - `workflow-2-plan` reads the task and the code and documentation it touches, answers the questions the steps depend on itself and writes `plan.md`.
-- `workflow-3-implement` reads the task and the plan, reproduces a bug before fixing it, follows the plan, builds and tests, and writes `implementation.md`, including its metrics. It also decides how to resolve each finding of the check and resolves it.
-- `workflow-3-review` reviews the change against the conventions and common development knowledge, such as correctness, edge cases and maintainability, in a fresh subagent. It records its findings in the document of the stage and changes nothing else. It leaves out findings that a decision or an earlier rejected finding in `implementation.md` already covers, unless the reason does not hold.
-- `workflow-check` checks the document of a stage against the stage file's blockers and the shared blockers, and records the ones that apply as findings in the document. It changes nothing else. For the Implementation stage, this covers the change, including a review with `workflow-3-review`.
+- `workflow-3-implement` reads the task and the plan, reproduces a bug before fixing it, follows the plan, builds and tests, and writes `implementation.md`, including its metrics. It also decides how to resolve each finding of the review and resolves it.
+- `workflow-review` reviews the result of a stage in a fresh subagent: its document against `review.md` and the blockers of the stage, and for the Implementation stage the change, including a build, the tests and the plan's verification. It records its findings in the document of the stage and changes nothing else. It leaves out findings that are already recorded, unless their reason does not hold.
 - `workflow-4-handover` writes `handover.md` in the main session:
   - Summarizes the change and presents the decisions to check.
   - Presents the findings that are still open.
@@ -51,7 +50,7 @@
   - Each stage commits its document once it is done, without asking. For Implementation, this follows the commits of the change.
   - A new task is the first commit on the item's branch. A change to a task that already exists on the start branch is committed there, before the item's branch is created.
   - Implementation splits the change into commits as described in `git.md`.
-  - Resolving a finding of `workflow-3-review` or `workflow-check` amends the commit it belongs to, unless it is a change of its own or the commit is already pushed.
+  - Resolving a finding of `workflow-review` amends the commit it belongs to, unless it is a change of its own or the commit is already pushed.
   - `git.md` is extended where the existing rules don't cover these cases, such as amending a commit that isn't the last one.
 - Only adds new skills. The existing skills stay unchanged, as [workflow-skill-cleanup](../workflow-skill-cleanup/) covers them.
 

@@ -1,6 +1,6 @@
 ---
 name: snap-generic-workflow-3-implement
-description: Implement the plan of an item of the TODO list of the current project and write its implementation.md, as described in the Implementation stage of the workflow. Also resolves the findings of a review or check. Use for requests to implement a planned item of the TODO list.
+description: Implement the plan of an item of the TODO list of the current project and write its implementation.md, as described in the Implementation stage of the workflow. Also resolves the findings of a review. Use for requests to implement a planned item of the TODO list.
 argument-hint: <item-id> [start-commit]
 ---
 
@@ -32,6 +32,7 @@ When resolving findings, decide for each finding how to resolve it:
 - **Fix**: change the code and amend the commit it belongs to, as described in `git.md`.
 - **Record**: keep the code and record the limitation or deviation as a decision.
 - **Reject**: record the reason the finding does not hold as its resolution, so a later review leaves it out.
+- **Stop**: for a finding that changes the task, leave it open with the reason, and report the question.
 
 Then build and test again.
 
