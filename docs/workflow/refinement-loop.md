@@ -9,7 +9,7 @@ Whoever runs the loop, such as a person, a skill or an instruction, sets up:
 - **Review**: who reviews the result, and the criteria it reviews against.
 - **Resolve**: who resolves the open findings.
 - **Record**: where the findings are recorded, such as a section of a document.
-- **Limit** (optional): the most iterations the loop runs. Without one, the limit is 3.
+- **Limit** (optional): the most iterations the loop runs, 3 by default.
 - **End** (optional): what happens with the result and its open findings once the loop ends. Without one, the open findings are presented to the user, who decides how to proceed.
 
 ## Iteration
@@ -17,7 +17,7 @@ Whoever runs the loop, such as a person, a skill or an instruction, sets up:
 If the record holds open findings when the loop starts, resolve answers them before the first review. Each iteration then runs:
 
 1. **Review** the result and record the findings, even when the review finds nothing.
-2. **Resolve** the findings, unless the loop ends.
+2. **Resolve** the findings, unless the review finds nothing new.
 
 Findings from another source, such as feedback of the user, are recorded like those of a review and resolved. Then the loop continues with a review, and the limit starts over.
 
@@ -36,15 +36,13 @@ Findings from another source, such as feedback of the user, are recorded like th
 
 ## End
 
-The loop ends once one of these applies:
+The loop ends once a review finds nothing new, or once it has run as many iterations as its limit.
 
-- The review finds nothing.
-- Each finding of the review repeats a finding that was itself a repeat, so resolve had two tries at each without progress.
-- The loop reaches its limit. The limit counts the iterations of the current loop, not those of an earlier loop in the record.
+Nothing new means no findings, or only repeats of the previous review's findings.
 
 ## Record
 
-The record holds one section per review. A new loop on the same record continues its numbering. The headings assume a record in a `##` section of a document, and shift with it.
+The record holds one section per review. A new loop on the same record continues its numbering, but starts its own limit. The headings assume a record in a `##` section of a document, and shift with it.
 
 - **`### Review <n>`** — The findings of one review and their resolution.
   - **Source** (only for findings from another source than a review): the source, such as `user`.
