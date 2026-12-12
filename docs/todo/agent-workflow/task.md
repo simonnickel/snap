@@ -34,7 +34,7 @@
 - `workflow-3-implement` reads the task and the plan, reproduces a bug before fixing it, follows the plan, builds and tests, and writes `implementation.md`, including its metrics. It also decides how to resolve each finding of the check and resolves it.
 - `workflow-3-review` reviews the change against the conventions and common development knowledge, such as correctness, edge cases and maintainability, in a fresh subagent. It records its findings in the document of the stage and changes nothing else. It leaves out findings that a decision or an earlier rejected finding in `implementation.md` already covers, unless the reason does not hold.
 - `workflow-check` checks the document of a stage against the stage file's blockers and the shared blockers, and records the ones that apply as findings in the document. It changes nothing else. For the Implementation stage, this covers the change, including a review with `workflow-3-review`.
-- `workflow-4-handover` writes `review.md` in the main session:
+- `workflow-4-handover` writes `handover.md` in the main session:
   - Summarizes the change and presents the decisions to check.
   - Presents the findings that are still open.
   - Moves the item to `done/` once the user approves.

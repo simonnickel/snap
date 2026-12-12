@@ -2,7 +2,7 @@
 
 ## Goal
 
-- Decide what the Review stage does beyond summarizing the change and finishing the item.
+- Decide what the Handover stage does beyond summarizing the change and finishing the item.
 
 ## Motivation
 
