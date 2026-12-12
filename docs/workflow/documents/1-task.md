@@ -15,6 +15,6 @@ Defines what to do and the context needed for it.
 
 ## Review criteria
 
-- The goal is too vague to tell when it is reached.
-- The goal combines unrelated outcomes.
-- The task waits for another item that is not done yet.
+- **Vague goal**: the goal is too vague to tell when it is reached.
+- **Unrelated outcomes**: the goal combines unrelated outcomes.
+- **Waits for item**: the task waits for another item that is not done yet.

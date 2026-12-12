@@ -15,5 +15,6 @@ Hands the finished change over to the user.
 
 ## Review criteria
 
-- A mention of the item remains, such as a `TODO-<id>` comment or a line of another item that waits for it.
-- The item's folder is not in `done/`, or a relative link in it is broken.
+- **Remaining mention**: a mention of the item remains, such as a `TODO-<id>` comment or a line of another item that waits for it.
+- **Missing item**: the item's folder is not in `done/`.
+- **Broken link**: a relative link in the item's folder is broken.

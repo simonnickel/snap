@@ -15,7 +15,7 @@ Describes how to reach the goal of the task.
 
 ## Review criteria
 
-- A step depends on a decision that is not recorded.
-- A requirement of the task is covered by no step, or has no verification.
-- The plan combines unrelated changes.
-- A step prescribes a detail the implementation can decide on its own, such as the wording of a comment.
+- **Undecided step**: a step depends on a decision that is not recorded.
+- **Uncovered requirement**: a requirement of the task is covered by no step, or has no verification.
+- **Unrelated changes**: the plan combines unrelated changes.
+- **Prescribed detail**: a step prescribes a detail the implementation can decide on its own, such as the wording of a comment.
