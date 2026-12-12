@@ -4,7 +4,7 @@ description: Take an item of the TODO list of the current project through the st
 argument-hint: [item-id | task description | criteria]
 ---
 
-The TODO list and the stages of the workflow are described in `workflow-overview.md` and the stage files it links to. This skill defines how a run takes an item through them.
+The TODO list and the stages of the workflow are described in `workflow-overview.md` and the definitions it links to. This skill defines how a run takes an item through them.
 
 ## Run
 
@@ -12,34 +12,34 @@ The TODO list and the stages of the workflow are described in `workflow-overview
 
 The mode sets where the user approves:
 
-- **Step by step**: the user approves the document of each stage before the next stage starts, or sends it back with feedback.
+- **Step by step**: the user approves the result of each stage before the next stage starts, or sends it back with feedback.
 - **Autonomous**: the user approves only the task.
 
 The user chooses the mode when approving the task. At each later approval, the user can switch to autonomous for the rest of the run.
 
 ### Refinement loop
 
-Each stage runs a refinement loop, as described in `refinement-loop.md`. Its phase binds make and resolve. For every stage:
+Each stage makes its result, then refines it in a refinement loop, as described in `refinement-loop.md`. Its phase names the result and the skill that makes it and resolves its findings. For every stage:
 
-- **Check**: `snap-generic-workflow-review` in a fresh subagent for each iteration.
+- **Review**: `snap-generic-workflow-review` in a fresh subagent for each iteration.
 - **Record**: `## Findings` of the stage's document.
 - **End**:
-  - Where the mode requires it, the user approves the document. Feedback is recorded as findings and starts another iteration. Open findings are presented, and the user decides how to proceed.
+  - Where the mode requires it, the user approves the result. Feedback is recorded as findings and starts another iteration. Open findings are presented, and the user decides how to proceed.
   - Otherwise, open findings stay recorded, and the run moves on.
   - The run commits the document without asking, and the next stage starts.
-  - Until then, no step commits the document. Make, check and resolve leave it uncommitted.
+  - Until then, no step commits the document. Make, review and resolve leave it uncommitted.
 
 ### Subagents
 
 - The run itself stays in the main session, since only the main session can ask the user and start subagents.
 - Each autonomous step runs in a subagent:
   - A review runs in a fresh one, so it does not share the context the document or change was made in.
-  - Make and resolve of a stage share one subagent, continued for each iteration. If it is no longer available, a fresh one continues from the documents.
+  - Make and resolve of a stage run in one subagent, continued for each iteration. If it is no longer available, a fresh one continues from the documents.
 - The prompt of a subagent names:
   - The skill to run.
   - The id of the item and the path of the item's worktree, which is the only place it changes.
   - The start commit of the item's branch, for the steps that read the change.
-  - Whether it makes the document or resolves its open findings.
+  - Whether it makes the result or resolves its open findings.
   - Its context to record in `## Findings`, such as `subagent general-purpose`, and the effort, if one was set.
   - The rules of [Plan and Implementation](#plan-and-implementation), for a step of these stages.
 - The documents of the item are the handover between the steps, including the findings to resolve. A report of a subagent is passed on only as a question for the user.
@@ -73,26 +73,23 @@ When a step reports a question that changes the task itself, such as its goal or
 
 ## Phase 3: Task
 
-- Run the refinement loop of the task:
-  - **Make and resolve**: `snap-generic-workflow-1-refine-task` in the main session, with the id of the item. If it drops the idea, commit the removal and end the run.
+- Make and refine the task with `snap-generic-workflow-1-refine-task` in the main session, with the id of the item:
+  - If it drops the idea, commit the removal and end the run.
   - Present a finding that refining cannot resolve, such as an item the task waits for, to the user right away.
 - At the end, ask the user to approve the task and to choose the mode for the rest of the run, in both modes.
 
 ## Phase 4: Plan
 
-- Run the refinement loop of the plan:
-  - **Make and resolve**: `snap-generic-workflow-2-plan` in a subagent.
+- Make and refine the plan with `snap-generic-workflow-2-plan` in a subagent.
 
 ## Phase 5: Implementation
 
-- Run the refinement loop of the implementation:
-  - **Make and resolve**: `snap-generic-workflow-3-implement` in a subagent.
-- At an approval, present the commits of the change along with `implementation.md`.
+- Make and refine the change and its `3-implementation.md` with `snap-generic-workflow-3-implement` in a subagent.
+- At an approval, present the commits of the change along with `3-implementation.md`.
 
 ## Phase 6: Handover
 
-- Run the refinement loop of the handover:
-  - **Make and resolve**: `snap-generic-workflow-4-handover` in the main session, up to its finish.
+- Make and refine the handover with `snap-generic-workflow-4-handover` in the main session, up to its finish.
 - At the end, continue `snap-generic-workflow-4-handover` with its finish, which commits the handover.
 
 ## Phase 7: Report

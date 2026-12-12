@@ -17,7 +17,7 @@ Loaded in every project on this machine, as described in `snap/docs/suite/agent-
 - **`snap/docs/conventions/`** — Rules for the work itself in any project, such as code and writing style. They bind every author, human or agent.
   - **`snap/docs/conventions/index.md`** — Imports every convention file. A new file only loads once listed here.
 - **`snap/docs/workflow/`** — How outstanding work moves from an idea to a finished change: its stages and the files of the TODO list.
-  - **`snap/docs/workflow/workflow-overview.md`** — Loaded in every project. Describes the TODO list and links to the stage files and the refinement loop, which are read when needed.
+  - **`snap/docs/workflow/workflow-overview.md`** — Loaded in every project. Describes the TODO list and its stages, and links to the definitions of their documents, which are read when needed.
 - **`snap/agents/skills/`** — Recurring multi-step workflows.
 
 ## SNAP suite

@@ -23,16 +23,16 @@
   - Takes optional criteria, such as a scope or a size, and considers only the items and ideas that match.
   - Lists the items and ideas that can be picked, skipping items that wait for an open item, and marks items that are in progress.
   - Recommends one, preferring one that is not in progress, then one that unblocks others. The user confirms or chooses another.
-- `workflow-1-refine-task` creates or refines `task.md` with the user, in the main session. The agent researches what it can find out itself and asks the user for the rest, with options and a recommendation. It can also drop an idea, which ends the run.
+- `workflow-1-refine-task` creates or refines `1-task.md` with the user, in the main session. The agent researches what it can find out itself and asks the user for the rest, with options and a recommendation. It can also drop an idea, which ends the run.
 - `workflow-branch` sets up where an item is worked on:
   - Creates a branch named `workflow/<id>`, such as `workflow/error-handling`. The branch shows that the item is in progress.
   - Another run on an item in progress is allowed, such as one that tries different decisions. Its branch adds a suffix that describes how it differs, such as `workflow/error-handling-typed-throws`.
   - Creates a worktree for the branch, so parallel runs don't share a working tree.
   - Every worktree of a clone sees a branch right away. Another clone sees it once pushed.
-- `workflow-2-plan` reads the task and the code and documentation it touches, answers the questions the steps depend on itself and writes `plan.md`.
-- `workflow-3-implement` reads the task and the plan, reproduces a bug before fixing it, follows the plan, builds and tests, and writes `implementation.md`, including its metrics. It also decides how to resolve each finding of the review and resolves it.
+- `workflow-2-plan` reads the task and the code and documentation it touches, answers the questions the steps depend on itself and writes `2-plan.md`.
+- `workflow-3-implement` reads the task and the plan, reproduces a bug before fixing it, follows the plan, builds and tests, and writes `3-implementation.md`, including its metrics. It also decides how to resolve each finding of the review and resolves it.
 - `workflow-review` reviews the result of a stage in a fresh subagent: its document against `review.md` and the blockers of the stage, and for the Implementation stage the change, including a build, the tests and the plan's verification. It records its findings in the document of the stage and changes nothing else. It leaves out findings that are already recorded, unless their reason does not hold.
-- `workflow-4-handover` writes `handover.md` in the main session:
+- `workflow-4-handover` writes `4-handover.md` in the main session:
   - Summarizes the change and presents the decisions to check.
   - Presents the findings that are still open.
   - Moves the item to `done/` once the user approves.

@@ -1,22 +1,22 @@
 ---
 name: snap-generic-workflow-1-refine-task
-description: Create or refine the task.md of an item of the TODO list of the current project with the user, as described in the Task stage of the workflow. Turns an idea or a rough description into an item, or drops an idea. Use for requests to create, refine or define the task of an item of the TODO list.
+description: Create or refine the 1-task.md of an item of the TODO list of the current project with the user, as described in the Task stage of the workflow. Turns an idea or a rough description into an item, or drops an idea. Use for requests to create, refine or define the task of an item of the TODO list.
 argument-hint: <item-id | idea | task description>
 ---
 
 ## Phase 1: Gather context
 
-- Read `workflow-overview.md` and `1-task.md`.
+- Read `workflow-overview.md` and `documents/1-task.md`.
 - Determine what the input names:
   - **An item**: read every file in its folder.
   - **An idea**: its bullet in `ideas.md`.
   - **A rough task description**: a new item.
-- For an item, read the open findings in `## Findings` of its `task.md`.
+- For an item, read the open findings in `## Findings` of its `1-task.md`.
 - Research what the task touches: the code, the documentation, related items and the history of the repository.
 
 ## Phase 2: Analyze
 
-- Draft the task as described in `1-task.md`, using what the research found.
+- Draft the task as described in `documents/1-task.md`, using what the research found.
 - For a new item without a given id, choose its id: a short slug, as described in `workflow-overview.md`.
 - Collect the open questions: what the research cannot settle, such as the scope, a priority or a choice between outcomes.
 - Decide how to resolve each open finding.
@@ -32,7 +32,7 @@ argument-hint: <item-id | idea | task description>
 
 ## Phase 4: Write
 
-- Write `docs/todo/<id>/task.md`. Keep the other files of the item.
+- Write `docs/todo/<id>/1-task.md`. Keep the other files of the item.
 - For an idea, remove its bullet from `ideas.md`.
 - Record the agent of this step, the resolution of each finding and what resolving the findings changed in `## Findings`, as described in `refinement-loop.md`.
 - Present the task in full.
