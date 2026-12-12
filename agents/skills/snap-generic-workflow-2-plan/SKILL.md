@@ -1,7 +1,7 @@
 ---
 name: snap-generic-workflow-2-plan
 description: Write the 2-plan.md of an item of the TODO list of the current project, as described in the Plan stage of the workflow. Answers the questions the steps depend on itself and records the decisions. Use for requests to plan an item of the TODO list.
-argument-hint: <item-id>
+argument-hint: <item-id> [--brief]
 ---
 
 ## Phase 1: Gather context
@@ -27,7 +27,8 @@ argument-hint: <item-id>
 
 ## Phase 4: Report
 
-- Report the approach, the decisions and how each finding was resolved.
+- With `--brief`, reply `done`, or why the plan could not be finished.
+- Otherwise, report the approach, the decisions and how each finding was resolved.
 
 ## Constraints
 

@@ -43,6 +43,7 @@ Each stage makes its result, then refines it in a refinement loop, as described 
   - Whether it makes the result or resolves its open findings.
   - As its first line, `Workflow step: <item-id>, <stage>, <step>`, with the stage `Task`, `Plan`, `Implementation` or `Handover` and the step `make`, `review` or `resolve`, so `metrics.py` can assign its usage. A message that continues a subagent for another step starts with its own step line, such as `<item-id>, Plan, resolve`.
   - The rules of [Plan and Implementation](#plan-and-implementation), for a step of these stages.
+  - The argument `--brief`, so it replies with one line.
 - The documents of the item are the handover between the steps, including the findings to resolve. A report of a subagent is not passed on.
 - The main session reads only what decides the next step, such as the `Found` line of the latest review, and leaves the documents and the stage definitions to the subagents.
 

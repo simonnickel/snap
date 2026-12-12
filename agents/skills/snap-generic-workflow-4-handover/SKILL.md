@@ -1,7 +1,7 @@
 ---
 name: snap-generic-workflow-4-handover
 description: Hand over the finished change of an item of the TODO list of the current project to the user, as described in the Handover stage of the workflow. Writes 4-handover.md and moves the item to done/. Use for requests to hand over or finish an item of the TODO list.
-argument-hint: <item-id> [start-commit]
+argument-hint: <item-id> [start-commit] [--brief]
 ---
 
 ## Change
@@ -28,6 +28,11 @@ The change is the commits since the start commit and the uncommitted changes. Wi
   - Remove the mentions of the item, such as `TODO-<id>` comments and the lines of other items that wait for it.
   - Move the item's folder to `done/` and fix the relative links it contains.
 - Resolve the open findings of `4-handover.md` itself, and record their resolution and what resolving the findings changed in its `## Findings`, as described in `refinement-loop.md`.
+
+## Phase 4: Report
+
+- With `--brief`, reply `done`, or why the handover could not be finished.
+- Otherwise, present `4-handover.md`.
 
 ## Constraints
 
