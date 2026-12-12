@@ -25,8 +25,8 @@
   - Recommends one, preferring one that is not in progress, then one that unblocks others. The user confirms or chooses another.
 - `workflow-1-refine-task` creates or refines `task.md` with the user, in the main session. The agent researches what it can find out itself and asks the user for the rest, with options and a recommendation. It can also drop an idea, which ends the run.
 - `workflow-branch` sets up where an item is worked on:
-  - Creates a branch named `<type>/<id>`, such as `feature/error-handling`, with `<type>` as described in `git.md`. The branch shows that the item is in progress.
-  - Another run on an item in progress is allowed, such as one that tries different decisions. Its branch adds a suffix that describes how it differs, such as `feature/error-handling-typed-throws`.
+  - Creates a branch named `workflow/<id>`, such as `workflow/error-handling`. The branch shows that the item is in progress.
+  - Another run on an item in progress is allowed, such as one that tries different decisions. Its branch adds a suffix that describes how it differs, such as `workflow/error-handling-typed-throws`.
   - Creates a worktree for the branch, so parallel runs don't share a working tree.
   - Every worktree of a clone sees a branch right away. Another clone sees it once pushed.
 - `workflow-2-plan` reads the task and the code and documentation it touches, answers the questions the steps depend on itself and writes `plan.md`.

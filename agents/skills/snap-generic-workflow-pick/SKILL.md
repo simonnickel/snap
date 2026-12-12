@@ -8,7 +8,8 @@ argument-hint: [criteria]
 
 - Take the criteria from the arguments, such as a scope or a size.
 - Read `ideas.md` and every item in `docs/todo/`, as described in `workflow-overview.md`. Skip the items in `done/`.
-- For each item, look for local and remote branches named after its id, such as `feature/<id>` or `feature/<id>-<suffix>`. An item with such a branch is in progress.
+- An item with a local or remote branch, named as described in `snap-generic-workflow-branch`, is in progress.
+- An idea is in progress when such a branch removes its bullet from `ideas.md`.
 
 ## Phase 2: Analyze
 
