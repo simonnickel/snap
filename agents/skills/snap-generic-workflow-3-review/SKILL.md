@@ -10,7 +10,7 @@ The change is the commits since the start commit and the uncommitted changes. Wi
 
 ## Phase 1: Gather context
 
-- For an item, read its `task.md`, `plan.md` and `implementation.md`.
+- For an item, read `refinement-loop.md` and its `task.md`, `plan.md` and `implementation.md`.
 - Read the change and the code around it that is needed to understand it.
 
 ## Phase 2: Analyze
@@ -25,12 +25,12 @@ Review the change for:
 
 Then:
 
-- Leave out a finding that a recorded decision or an earlier rejected finding already covers, unless its reason does not hold. Then report it with why the reason does not hold.
+- Leave out a finding that is already recorded, as described in `refinement-loop.md`.
 - Check each finding against the source. Drop one that turns out to be intentional.
 
 ## Phase 3: Report
 
-- For an item, record the findings in `## Findings` of its `implementation.md`, as described in `workflow-overview.md`, with each resolution open. Run as part of another step, record them in that step's round. Otherwise, start a new round.
+- For an item, record the findings in `## Findings` of its `implementation.md`, as described in `refinement-loop.md`, with each resolution open. Run as part of another step, record them in that step's iteration. Otherwise, start a new iteration.
 - Without an item, report the findings in the same format.
 - Or report that there is no finding.
 

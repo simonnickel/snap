@@ -24,7 +24,7 @@ The change is the commits since the start commit and the uncommitted changes. Wi
 
 - Write `review.md` as described in `4-review.md`.
 - Present the summary, the decisions to check and the open findings.
-- Resolve the open findings of `review.md` itself, and record their resolution and what resolving the round changed in its `## Findings`, as described in `workflow-overview.md`.
+- Resolve the open findings of `review.md` itself, and record their resolution and what resolving the findings changed in its `## Findings`, as described in `refinement-loop.md`.
 
 ## Phase 4: Finish
 

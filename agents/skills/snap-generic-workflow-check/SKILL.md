@@ -11,7 +11,8 @@ The change is the commits since the start commit and the uncommitted changes. Wi
 ## Phase 1: Gather context
 
 - Read `workflow-overview.md` and the stage file of the stage.
-- Read the document of the stage and the documents of the earlier stages.
+- Read `refinement-loop.md`.
+- Read the document of the stage, including the findings of earlier iterations, and the documents of the earlier stages.
 - For the Task stage, look up whether each item the task waits for is in `done/`.
 - For the Implementation stage:
   - Read the change.
@@ -23,11 +24,12 @@ The change is the commits since the start commit and the uncommitted changes. Wi
 
 - Go through the shared blockers of `workflow-overview.md` and the blockers of the stage file.
 - For each blocker that applies, collect the findings: where it applies, why and how to resolve it.
+- Leave out a finding that is already recorded, as described in `refinement-loop.md`.
 
 ## Phase 3: Report
 
-- Record the findings of the blockers and, for the Implementation stage, of the review as one new round in `## Findings` of the stage's document, as described in `workflow-overview.md`, with each resolution open.
-- Or report that there is no finding.
+- Record the findings of the blockers and, for the Implementation stage, of the review as one new iteration in `## Findings` of the stage's document, as described in `refinement-loop.md`, with each resolution open.
+- Without a finding, record the iteration without findings.
 
 ## Constraints
 

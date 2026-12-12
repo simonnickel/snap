@@ -11,7 +11,7 @@ Accompanies the change that the plan describes, with the decisions made while ma
   - **Build and test failures**: the number of failed builds and test runs, and their causes.
   - **Plan deviations**: the number of steps that were changed, added or left out.
 - **`## Findings`** (optional)
-  - The findings of each round of checking, as described in [workflow-overview.md](workflow-overview.md#findings).
+  - The findings of each iteration of checking, as described in [refinement-loop.md](refinement-loop.md#record).
 
 ## Blockers
 

@@ -1,6 +1,6 @@
 ---
 name: snap-generic-workflow-3-implement
-description: Implement the plan of an item of the TODO list of the current project and write its implementation.md, as described in the Implementation stage of the workflow. In a later round, resolves the findings of a review or check. Use for requests to implement a planned item of the TODO list.
+description: Implement the plan of an item of the TODO list of the current project and write its implementation.md, as described in the Implementation stage of the workflow. Also resolves the findings of a review or check. Use for requests to implement a planned item of the TODO list.
 argument-hint: <item-id> [start-commit]
 ---
 
@@ -12,11 +12,11 @@ The change is the commits since the start commit and the uncommitted changes. Wi
 
 - Read `workflow-overview.md` and `3-implementation.md`.
 - Read the item's `task.md`, `plan.md` and the code the steps touch.
-- In a later round, read `implementation.md`, the change and the open findings in `## Findings` of `implementation.md`.
+- When resolving findings, read `implementation.md`, the change and the open findings in `## Findings` of `implementation.md`.
 
 ## Phase 2: Implement
 
-In the first round:
+When implementing the plan:
 
 - Reproduce a bug with a failing test before fixing it. If it cannot be reproduced, record a decision why.
 - Follow the steps of the plan in order. Record a step that is changed, added or left out as a decision.
@@ -27,7 +27,7 @@ In the first round:
 
 ## Phase 3: Resolve findings
 
-In a later round, decide for each finding how to resolve it:
+When resolving findings, decide for each finding how to resolve it:
 
 - **Fix**: change the code and amend the commit it belongs to, as described in `git.md`.
 - **Record**: keep the code and record the limitation or deviation as a decision.
@@ -38,7 +38,7 @@ Then build and test again.
 ## Phase 4: Document
 
 - Write `implementation.md` as described in `3-implementation.md`.
-- Record the resolution of each finding and what resolving the round changed in `## Findings`, as described in `workflow-overview.md`.
+- Record the resolution of each finding and what resolving the findings changed in `## Findings`, as described in `refinement-loop.md`.
 
 ## Phase 5: Report
 

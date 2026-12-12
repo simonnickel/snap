@@ -9,7 +9,7 @@ Hands the finished change over to the user.
 - **`## Decisions to check`** (optional)
   - The recorded decisions the user is most likely to question.
 - **`## Findings`** (optional)
-  - The findings of each round of checking, as described in [workflow-overview.md](workflow-overview.md#findings).
+  - The findings of each iteration of checking, as described in [refinement-loop.md](refinement-loop.md#record).
 
 ## Blockers
 

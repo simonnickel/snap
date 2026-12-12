@@ -65,16 +65,4 @@ A recorded decision has this format:
 
 ### Findings
 
-The findings of each check or review of a stage, and the feedback of the user at an approval, are recorded in the `## Findings` section of its stage's document, so that recurring problems point to what the documentation lacks.
-
-- **`### Round <n>`** — One round of checking and resolving.
-  - **Found**: a line on what the round found, added by the step that found it.
-  - **Resolved**: a line on what resolving the round changed, added by the step that resolves it, so it shows whether the rounds made progress.
-  - **`#### <round>.<n> <Finding>`** — The id of the finding and a headline that names the problem, such as `2.1 Empty input is not handled`.
-    - **Kind**: such as a blocker, conventions, correctness or feedback.
-    - **Location**: where it applies, such as a file and line or a section.
-    - **Problem**: what is wrong and why, so that it can be resolved without the context it was found in.
-    - **Suggestion**: how to resolve it.
-    - **Resolution**: open, until the step that resolves it records how: fixed, recorded as a decision with the decision's question, or rejected with the reason.
-
-The step that finds a finding records it with the resolution open. The step that resolves it adds the resolution and the line on what resolving changed.
+Each stage runs a [refinement loop](refinement-loop.md) until a check of its document finds nothing more. The findings of each check or review, and the feedback of the user at an approval, are recorded in the `## Findings` section of the stage's document, as described in [refinement-loop.md](refinement-loop.md#record), so that recurring problems point to what the documentation lacks.

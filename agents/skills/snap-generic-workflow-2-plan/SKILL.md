@@ -9,7 +9,7 @@ argument-hint: <item-id>
 - Read `workflow-overview.md` and `2-plan.md`.
 - Read the item's `task.md` and every file and item it references.
 - Read the code and documentation the task touches.
-- In a later round, read the existing `plan.md` and the open findings in its `## Findings`.
+- When resolving findings, read the existing `plan.md` and the open findings in its `## Findings`.
 
 ## Phase 2: Analyze
 
@@ -17,14 +17,14 @@ argument-hint: <item-id>
 - Answer each one, weighing the options against the conventions and principles.
 - Verify the assumptions the plan relies on where possible, such as how a tool or an API behaves.
 - Record each decision as described in `workflow-overview.md`.
-- In a later round, resolve each finding.
+- When resolving findings, resolve each one.
 - Stop at a question that changes the task itself, such as its goal or requirements, and report it instead of answering it.
 
 ## Phase 3: Write
 
 - Write `plan.md` as described in `2-plan.md`.
 - Cover each requirement of the task by a step and a verification.
-- Record the resolution of each finding and what resolving the round changed in `## Findings`, as described in `workflow-overview.md`.
+- Record the resolution of each finding and what resolving the findings changed in `## Findings`, as described in `refinement-loop.md`.
 
 ## Phase 4: Report
 

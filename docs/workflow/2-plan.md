@@ -15,7 +15,7 @@ Describes how to reach the goal of the task.
 - **`## Decisions`** (optional)
   - Each decision made while planning, as described in [workflow-overview.md](workflow-overview.md#decisions).
 - **`## Findings`** (optional)
-  - The findings of each round of checking, as described in [workflow-overview.md](workflow-overview.md#findings).
+  - The findings of each iteration of checking, as described in [refinement-loop.md](refinement-loop.md#record).
 
 ## Blockers
 

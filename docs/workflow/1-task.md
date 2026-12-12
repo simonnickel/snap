@@ -13,7 +13,7 @@ Defines what to do and the context needed for it.
 - **`## References`** (optional)
   - Further context for working on the task, such as related code, documentation, links or the items it waits for.
 - **`## Findings`** (optional)
-  - The findings of each round of checking, as described in [workflow-overview.md](workflow-overview.md#findings).
+  - The findings of each iteration of checking, as described in [refinement-loop.md](refinement-loop.md#record).
 
 ## Blockers
 
