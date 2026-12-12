@@ -26,7 +26,8 @@ Each stage makes its result, then refines it in a refinement loop, as described 
 - **End**:
   - Where the mode requires it, the user approves the result. Feedback is recorded as findings and starts another iteration. Open findings are presented, and the user decides how to proceed.
   - Otherwise, open findings stay recorded, and the run moves on.
-  - The run commits the document without asking, after the steps its phase adds at the end of the stage. Then the next stage starts.
+  - After the steps its phase adds at the end of the stage, the run writes `metrics.md` in the item's folder with `scripts/metrics.py` of this skill, given the item's folder and the start commit of the item's branch.
+  - The run commits the document and `metrics.md` without asking. Then the next stage starts.
   - Until then, no step commits the document. Make, review and resolve leave it uncommitted.
 
 ### Subagents
@@ -40,7 +41,7 @@ Each stage makes its result, then refines it in a refinement loop, as described 
   - The id of the item and the path of the item's worktree, which is the only place it changes.
   - The start commit of the item's branch, for the steps that read the change.
   - Whether it makes the result or resolves its open findings.
-  - Its context to record in `## Findings`, such as `subagent general-purpose`, and the effort, if one was set.
+  - As its first line, `Workflow step: <item-id>, <stage>, <step>`, with the stage `Task`, `Plan`, `Implementation` or `Handover` and the step `make`, `review` or `resolve`, so `metrics.py` can assign its usage. A message that continues a subagent for another step starts with its own step line, such as `<item-id>, Plan, resolve`.
   - The rules of [Plan and Implementation](#plan-and-implementation), for a step of these stages.
 - The documents of the item are the handover between the steps, including the findings to resolve. A report of a subagent is not passed on.
 
@@ -90,10 +91,10 @@ When feedback of the user at an approval changes the task itself, such as its go
 ## Phase 6: Handover
 
 - Make and refine the handover with `snap-generic-workflow-4-handover` in a subagent.
-- At the end of the stage, add the agents with `snap-generic-workflow-4-handover`.
 - At an approval and in the report, present the summary, the decisions to check and the open findings from `4-handover.md`.
 
 ## Phase 7: Report
 
 - Report the item's branch and worktree, the commits of the run and the handover, as described in [Phase 6](#phase-6-handover).
+- End the report with the `## Summary` table of `metrics.md`, so the cost and the reviews of the run can be judged at a glance.
 - Leave the branch and the worktree in place. The run does not merge, push or clean up.

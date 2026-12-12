@@ -44,14 +44,11 @@ The loop ends once one of these applies:
 
 ## Record
 
-If the result was made for the loop, the record starts with who made it, as **Made by**, added by the step that made it. A result made again adds a new **Made by** line before the next review.
-
-The record then holds one section per review. A new loop on the same record continues its numbering. The headings assume a record in a `##` section of a document, and shift with it.
+The record holds one section per review. A new loop on the same record continues its numbering. The headings assume a record in a `##` section of a document, and shift with it.
 
 - **`### Review <n>`** — The findings of one review and their resolution.
-  - **Reviewed by**: who reviewed, or the other source of the findings, such as `user`, added by the review.
+  - **Source** (only for findings from another source than a review): the source, such as `user`.
   - **Found**: a line on what the review found, or "nothing", added by the review.
-  - **Resolved by**: who resolved the findings, added by resolve.
   - **Resolved**: a line on what resolving the findings changed, added by resolve, so it shows whether the iterations made progress.
   - **`#### <review>.<n> <Finding>`** — The id of the finding and a headline that names the problem, such as `2.1 Empty input is not handled`.
     - **Kind**: such as an unmet criterion, conventions, correctness or feedback.
@@ -60,9 +57,3 @@ The record then holds one section per review. A new loop on the same record cont
     - **Suggestion**: how to resolve it.
     - **Repeats** (only for a finding recorded again): the id of the latest finding it repeats.
     - **Resolution**: open, until resolve records how it resolved the finding.
-
-A person is recorded by name, or as `user`. An agent is recorded as its context, model and effort, such as `subagent general-purpose, claude-opus-5-5, effort unknown`:
-
-- **Context**: the main session, or the subagent and its type. A step runs in the main session unless its prompt names a subagent.
-- **Model**: the model ID the step ran on.
-- **Effort**: the reasoning effort if the step knows it, otherwise `unknown`.

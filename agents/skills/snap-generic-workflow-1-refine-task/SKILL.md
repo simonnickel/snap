@@ -34,7 +34,7 @@ argument-hint: <item-id | idea | task description>
 
 - Write `docs/todo/<id>/1-task.md`. Keep the other files of the item.
 - For an idea, remove its bullet from `ideas.md`.
-- Record the agent of this step, the resolution of each finding and what resolving the findings changed in `## Findings`, as described in `refinement-loop.md`.
+- Record the resolution of each finding and what resolving the findings changed in `## Findings`, as described in `refinement-loop.md`.
 - Present the task in full.
 
 ## Constraints

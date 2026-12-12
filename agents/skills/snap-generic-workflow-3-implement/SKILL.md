@@ -38,7 +38,7 @@ Then build and test again.
 ## Phase 4: Document
 
 - Write `3-implementation.md` as described in `documents/3-implementation.md`.
-- Record the agent of this step, the resolution of each finding and what resolving the findings changed in `## Findings`, as described in `refinement-loop.md`.
+- Record the resolution of each finding and what resolving the findings changed in `## Findings`, as described in `refinement-loop.md`.
 
 ## Phase 5: Report
 

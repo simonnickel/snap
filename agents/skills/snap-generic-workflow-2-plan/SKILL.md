@@ -23,7 +23,7 @@ argument-hint: <item-id>
 
 - Write `2-plan.md` as described in `documents/2-plan.md`.
 - Cover each requirement of the task by a step and a verification.
-- Record the agent of this step, the resolution of each finding and what resolving the findings changed in `## Findings`, as described in `refinement-loop.md`.
+- Record the resolution of each finding and what resolving the findings changed in `## Findings`, as described in `refinement-loop.md`.
 
 ## Phase 4: Report
 
