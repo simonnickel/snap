@@ -35,3 +35,4 @@
 
 - Every view has previews covering its meaningful visual variants.
   - Prefer covering several variants in one preview, such as items in different states.
+- A `#Preview` that uses preview-only types sits in the same `#if DEBUG` block as those types, so a release build still compiles.
