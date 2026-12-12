@@ -18,6 +18,7 @@ The change is the commits since the start commit and the uncommitted changes. Wi
 
 - Summarize what changed and how it reaches the goal.
 - Select the recorded decisions the user is most likely to question.
+- Collect the checks of the plan's `## Verification` that the run could not do.
 - Collect the findings the documents of earlier stages record as open.
 
 ## Phase 3: Write
@@ -27,10 +28,6 @@ The change is the commits since the start commit and the uncommitted changes. Wi
   - Remove the mentions of the item, such as `TODO-<id>` comments and the lines of other items that wait for it.
   - Move the item's folder to `done/` and fix the relative links it contains.
 - Resolve the open findings of `4-handover.md` itself, and record their resolution and what resolving the findings changed in its `## Findings`, as described in `refinement-loop.md`.
-
-## Phase 4: Report
-
-- Report the summary, the decisions to check and the open findings, and the branch the user continues on.
 
 ## Constraints
 

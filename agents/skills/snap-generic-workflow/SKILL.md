@@ -93,7 +93,7 @@ When feedback of the user at an approval changes the task itself, such as its go
 ## Phase 6: Handover
 
 - Make and refine the handover with `snap-generic-workflow-4-handover` in a subagent.
-- At an approval and in the report, present the summary, the decisions to check and the open findings from `4-handover.md`.
+- At an approval and in the report, present `4-handover.md` without its `## Findings`.
 
 ## Phase 7: Report
 
