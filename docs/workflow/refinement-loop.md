@@ -33,14 +33,12 @@ Findings from another source, such as feedback of the user, are recorded like th
 ### Resolve
 
 - **Resolves every open finding.** It fixes the finding, rejects it with the reason or, where the result records decisions, records a decision. It decides itself where a finding leaves a choice.
-- **Leaves open what only the user can resolve.** A finding that changes the goal of the result stays open, with the reason it needs the user, unless resolve can ask the user.
 
 ## End
 
 The loop ends once one of these applies:
 
 - The review finds nothing.
-- Resolve left open a finding that only the user can resolve, and the next review has run, so the other resolutions are reviewed.
 - Each finding of the review repeats a finding that was itself a repeat, so resolve had two tries at each without progress.
 - The loop reaches its limit. The limit counts the iterations of the current loop, not those of an earlier loop in the record.
 

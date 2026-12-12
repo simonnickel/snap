@@ -32,7 +32,6 @@ When resolving findings, decide for each finding how to resolve it:
 - **Fix**: change the code and amend the commit it belongs to, as described in `git.md`.
 - **Record**: keep the code and record the limitation or deviation as a decision.
 - **Reject**: record the reason the finding does not hold as its resolution, so a later review leaves it out.
-- **Stop**: for a finding that changes the task, leave it open with the reason, and report the question.
 
 Then build and test again.
 
@@ -44,7 +43,6 @@ Then build and test again.
 ## Phase 5: Report
 
 - Report the commits, the decisions and how each finding was resolved.
-- Or report a question that changes the task, such as its goal or requirements, instead of answering it.
 
 ## Constraints
 

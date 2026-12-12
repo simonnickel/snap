@@ -41,7 +41,7 @@ What a review checks in every document, in addition to the review criteria in it
 
 - A required section is missing.
 - The document has an open question, other than one the item exists to answer.
-- The document changes the task, such as its goal or requirements, unless it is `1-task.md`.
 - The document cannot be understood without context it does not contain or reference.
-- Parts of the document contradict each other or the documents of earlier stages.
+- Parts of the document contradict each other.
+- The document contradicts the documents of earlier stages, and no decision records why.
 - A decision worth recording, as described in [decisions.md](decisions.md), is missing from `## Decisions`, or its reason does not hold.

@@ -42,7 +42,7 @@ Each stage makes its result, then refines it in a refinement loop, as described 
   - Whether it makes the result or resolves its open findings.
   - Its context to record in `## Findings`, such as `subagent general-purpose`, and the effort, if one was set.
   - The rules of [Plan and Implementation](#plan-and-implementation), for a step of these stages.
-- The documents of the item are the handover between the steps, including the findings to resolve. A report of a subagent is passed on only as a question for the user.
+- The documents of the item are the handover between the steps, including the findings to resolve. A report of a subagent is not passed on.
 
 ### Plan and Implementation
 
@@ -53,7 +53,7 @@ In both modes:
 
 ### Return to the task
 
-When a step reports a question that changes the task itself, such as its goal or requirements:
+When feedback of the user at an approval changes the task itself, such as its goal or requirements:
 
 - The run stops the current stage and returns to [Phase 3](#phase-3-task).
 - The run continues with the Plan stage, revising the existing documents and resolving their open findings.

@@ -18,7 +18,6 @@ argument-hint: <item-id>
 - Verify the assumptions the plan relies on where possible, such as how a tool or an API behaves.
 - Record each decision as described in `decisions.md`.
 - When resolving findings, resolve each one.
-- Stop at a question that changes the task itself, such as its goal or requirements, and report it instead of answering it.
 
 ## Phase 3: Write
 
@@ -29,7 +28,6 @@ argument-hint: <item-id>
 ## Phase 4: Report
 
 - Report the approach, the decisions and how each finding was resolved.
-- Or report the question that changes the task.
 
 ## Constraints
 

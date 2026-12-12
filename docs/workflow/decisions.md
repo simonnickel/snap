@@ -6,7 +6,7 @@ Which decisions are recorded in the `## Decisions` section of a stage's document
   - Changes behavior, public API or how the code is structured.
   - Adds a dependency.
   - Is hard to reverse.
-  - Deviates from the plan or the conventions.
+  - Contradicts the outcome of an earlier stage, such as the task or the plan, or deviates from the conventions.
   - Rejects the option that looks obvious.
   - Accepts a limitation, such as a performance cost or an unsupported case.
 - **Skip** a decision that:

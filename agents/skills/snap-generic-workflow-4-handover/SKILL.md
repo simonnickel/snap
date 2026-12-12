@@ -17,7 +17,7 @@ The change is the commits since the start commit and the uncommitted changes. Wi
 ## Phase 2: Analyze
 
 - Summarize what changed and how it reaches the goal.
-- Select the recorded decisions the user is most likely to question, such as one that rejects the obvious option, accepts a limitation or is hard to reverse.
+- Select the recorded decisions the user is most likely to question.
 - Collect the findings the documents of earlier stages record as open.
 
 ## Phase 3: Write
