@@ -51,7 +51,8 @@ Each stage makes its result, then refines it in a refinement loop, as described 
 In both modes:
 
 - The agent answers the questions that come up itself.
-- Changes to the code and their commits are applied without asking, only on the item's branch.
+- Changes to the code are applied and committed without asking, only on the item's branch.
+- The stage's document stays uncommitted, since the run commits it at the end of the stage.
 
 ### Return to the task
 
