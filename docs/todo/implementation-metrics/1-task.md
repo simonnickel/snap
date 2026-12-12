@@ -13,4 +13,3 @@
 ## References
 
 - [documents/3-implementation.md](../../workflow/documents/3-implementation.md)
-- Waits for [agent-workflow](../agent-workflow/).

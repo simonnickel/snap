@@ -36,7 +36,7 @@
   - Summarizes the change and presents the decisions to check.
   - Presents the findings that are still open.
   - Moves the item to `done/` once the user approves.
-  - Does nothing more for now, as [handover-scope](../handover-scope/) covers.
+  - Does nothing more for now, as [handover-scope](../../handover-scope/) covers.
 - A run has a mode that sets where the user approves:
   - **Step by step**: the user approves the document of each stage before the next stage starts, or sends it back with feedback.
   - **Autonomous**: Plan and Implementation run without an approval. The user approves only the task and the handover.
@@ -50,14 +50,14 @@
   - Implementation splits the change into commits as described in `git.md`.
   - Resolving a finding of `workflow-review` amends the commit it belongs to, unless it is a change of its own or the commit is already pushed.
   - `git.md` is extended where the existing rules don't cover these cases, such as amending a commit that isn't the last one.
-- Only adds new skills. The existing skills stay unchanged, as [workflow-skill-cleanup](../workflow-skill-cleanup/) covers them.
+- Only adds new skills. The existing skills stay unchanged, as [workflow-skill-cleanup](../../workflow-skill-cleanup/) covers them.
 
 ## References
 
 - [pipeline-draft.md](pipeline-draft.md) — An early draft of the workflow.
-- [workflow-overview.md](../../workflow/workflow-overview.md)
-- [refinement-loop.md](../../workflow/refinement-loop.md)
-- [skills.md](../../suite/skills.md)
-- [action-modes-settings](../action-modes-settings/)
-- [workflow-cleanup](../workflow-cleanup/) — What happens to the branch and the worktree after the handover.
+- [workflow-overview.md](../../../workflow/workflow-overview.md)
+- [refinement-loop.md](../../../workflow/refinement-loop.md)
+- [skills.md](../../../suite/skills.md)
+- [action-modes-settings](../../action-modes-settings/)
+- [workflow-cleanup](../../workflow-cleanup/) — What happens to the branch and the worktree after the handover.
 

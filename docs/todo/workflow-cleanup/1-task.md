@@ -17,5 +17,4 @@
 
 ## References
 
-- [pipeline-draft.md](../agent-workflow/pipeline-draft.md) — Ends with `cleanup git`.
-- Waits for [agent-workflow](../agent-workflow/).
+- [pipeline-draft.md](../done/agent-workflow/pipeline-draft.md) — Ends with `cleanup git`.

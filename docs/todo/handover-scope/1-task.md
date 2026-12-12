@@ -18,4 +18,3 @@
 ## References
 
 - 8b93ded — Defined the recommendations of the Review stage, which the minimal handover removes.
-- Waits for [agent-workflow](../agent-workflow/).

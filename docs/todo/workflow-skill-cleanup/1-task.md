@@ -14,5 +14,4 @@
 
 ## References
 
-- Waits for [agent-workflow](../agent-workflow/).
 - [workflow-overview.md](../../workflow/workflow-overview.md)
