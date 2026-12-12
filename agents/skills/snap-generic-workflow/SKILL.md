@@ -26,7 +26,7 @@ Each stage makes its result, then refines it in a refinement loop, as described 
 - **End**:
   - Where the mode requires it, the user approves the result. Feedback is recorded as findings and starts another iteration. Open findings are presented, and the user decides how to proceed.
   - Otherwise, open findings stay recorded, and the run moves on.
-  - The run commits the document without asking, and the next stage starts.
+  - The run commits the document without asking, after the steps its phase adds at the end of the stage. Then the next stage starts.
   - Until then, no step commits the document. Make, review and resolve leave it uncommitted.
 
 ### Subagents
@@ -89,9 +89,11 @@ When a step reports a question that changes the task itself, such as its goal or
 
 ## Phase 6: Handover
 
-- Make and refine the handover with `snap-generic-workflow-4-handover` in the main session.
+- Make and refine the handover with `snap-generic-workflow-4-handover` in a subagent.
+- At the end of the stage, add the agents with `snap-generic-workflow-4-handover`.
+- At an approval and in the report, present the summary, the decisions to check and the open findings from `4-handover.md`.
 
 ## Phase 7: Report
 
-- Report the item's branch and worktree, and the commits of the run.
+- Report the item's branch and worktree, the commits of the run and the handover, as described in [Phase 6](#phase-6-handover).
 - Leave the branch and the worktree in place. The run does not merge, push or clean up.

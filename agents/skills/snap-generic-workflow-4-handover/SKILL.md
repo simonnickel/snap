@@ -19,7 +19,6 @@ The change is the commits since the start commit and the uncommitted changes. Wi
 - Summarize what changed and how it reaches the goal.
 - Select the recorded decisions the user is most likely to question, such as one that rejects the obvious option, accepts a limitation or is hard to reverse.
 - Collect the findings the documents of earlier stages record as open.
-- Summarize the agents of the steps of earlier stages, from their `## Findings`.
 
 ## Phase 3: Write
 
@@ -29,9 +28,15 @@ The change is the commits since the start commit and the uncommitted changes. Wi
   - Move the item's folder to `done/` and fix the relative links it contains.
 - Resolve the open findings of `4-handover.md` itself, and record the agent of this step, their resolution and what resolving the findings changed in its `## Findings`, as described in `refinement-loop.md`.
 
-## Phase 4: Report
+## Phase 4: Agents
 
-- Present the summary, the decisions to check and the open findings, and the branch the user continues on.
+When asked to add the agents, instead of making the handover or resolving its findings:
+
+- Add `## Agents` to `4-handover.md`, as described in `documents/4-handover.md`.
+
+## Phase 5: Report
+
+- Report the summary, the decisions to check and the open findings, and the branch the user continues on.
 
 ## Constraints
 
