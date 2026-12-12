@@ -49,7 +49,7 @@ The record holds one section per review. A new loop on the same record continues
   - **Found**: a line on what the review found, or "nothing", added by the review.
   - **Resolved**: a line on what resolving the findings changed, added by resolve, so it shows whether the iterations made progress.
   - **`#### <review>.<n> <Finding>`** — The id of the finding and a headline that names the problem, such as `2.1 Empty input is not handled`.
-    - **Kind**: such as an unmet criterion, conventions, correctness or feedback.
+    - **Kind**: the review criterion it fails, such as `correctness`.
     - **Location**: where it applies, such as a file and line or a section.
     - **Problem**: what is wrong and why, so that it can be resolved without the context it was found in.
     - **Suggestion**: how to resolve it.
