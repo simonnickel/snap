@@ -117,7 +117,6 @@ extension Screen {
         return view
     }
 }
-#endif
 
 #Preview {
     @Previewable @State var dataSource: DataSource = .init(items: [.mock(), .mock(isEnabled: true), .mock()])
@@ -130,3 +129,4 @@ extension Screen {
         .previewState(.init(collapsedIDs: Set(dataSource.items.suffix(1).map(\.id))))
     }
 }
+#endif

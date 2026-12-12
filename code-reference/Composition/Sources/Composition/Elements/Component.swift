@@ -124,7 +124,6 @@ extension Component.Delegate {
         )
     }
 }
-#endif
 
 #Preview {
     VStack {
@@ -159,3 +158,4 @@ extension Component.Delegate {
     }
     .padding()
 }
+#endif
