@@ -9,7 +9,7 @@ Whoever runs the loop, such as a person, a skill or an instruction, sets up:
 - **Review**: who reviews the result, and the criteria it reviews against.
 - **Resolve**: who resolves the open findings.
 - **Record**: where the findings are recorded, such as a section of a document.
-- **Limit** (optional): the most iterations the loop runs. Without one, the limit is 6.
+- **Limit** (optional): the most iterations the loop runs. Without one, the limit is 3.
 - **End** (optional): what happens with the result and its open findings once the loop ends. Without one, the open findings are presented to the user, who decides how to proceed.
 
 ## Iteration
