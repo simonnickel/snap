@@ -18,7 +18,7 @@ The change is the commits since the start commit and the uncommitted changes. Wi
 - For the Implementation stage, or without an item, read the change and the code around it that is needed to understand it.
 - For the Implementation stage:
   - Build and run the tests.
-  - Do every check of the plan's `## Verification` that needs no app run.
+  - Do every check of the plan's `## Verification`.
 
 ## Phase 2: Analyze
 

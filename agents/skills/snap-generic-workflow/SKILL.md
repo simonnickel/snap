@@ -50,7 +50,6 @@ In both modes:
 
 - The agent answers the questions that come up itself.
 - Changes to the code and their commits are applied without asking, only on the item's branch.
-- The app is not run.
 
 ### Return to the task
 

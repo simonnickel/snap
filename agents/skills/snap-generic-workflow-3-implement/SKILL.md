@@ -22,7 +22,7 @@ When implementing the plan:
 - Follow the steps of the plan in order. Record a step that is changed, added or left out as a decision.
 - Build and test after each step that affects the build. Fix each failure and note its cause.
 - Update the documentation the change affects.
-- Do every check of the plan's `## Verification` that needs no app run.
+- Do every check of the plan's `## Verification`.
 - Split the change into commits, as described in `git.md`.
 
 ## Phase 3: Resolve findings
