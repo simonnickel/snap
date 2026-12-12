@@ -26,40 +26,11 @@
 - Put the file path above the block. Start the block with a hunk header (`@@ -23,1 +23,2 @@`) for the line numbers.
 - After applying a change, don't repeat it as a diff. The edit is already shown. Summarize only what the edit does not show, such as reasons or what was left out.
 
-## Checking content
-
-When checking written content (documentation, comments, AGENTS.md, README, skills and similar), look for the following.
-
-### Each file
-
-- Language: typos, misspelled words and grammatical errors
-- Wording: issues against `writing-style.md`
-- Leftovers: placeholder text or unresolved markers
-- Conventions: code samples that violate them
-- Misplaced: content that belongs in another file
-- Redundant: content already covered elsewhere
-
-### Against the source
-
-When content describes code or another source:
-
-- Missing: content the source calls for that the file lacks
-- Outdated: claims, symbols, paths, code samples or links that no longer match the source
-
-### Across files
-
-When several files are checked together:
-
-- Duplication: the same content in more than one place
-- Overlap: content or workflows that partly cover the same topic
-- Contradictions: statements that disagree
-- Inconsistent terms: one concept named differently
-
 ## Presenting findings
 
 When presenting a list of findings (proofreading, code review, audits or any other multi-item task):
 
-1. Check each finding against the source. Drop one that turns out to be intentional.
+1. Check each finding as described in `review.md`.
 2. Group and prioritize the rest. A finding of doubtful value goes last and is marked as such.
 3. Show them as a numbered list, then ask how to proceed.
 

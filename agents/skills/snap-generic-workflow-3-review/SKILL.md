@@ -15,18 +15,8 @@ The change is the commits since the start commit and the uncommitted changes. Wi
 
 ## Phase 2: Analyze
 
-Review the change for:
-
-- **Conventions**: a violation of a loaded convention.
-- **Correctness**: wrong or incomplete behavior, a missed edge case, error handling or concurrency.
-- **Maintainability**: code that is hard to follow, logic that is repeated or more complexity than the problem needs.
-- **Tests**: behavior the change adds or fixes without a test, or a test that states the current behavior instead of the intended one.
-- **Documentation**: documentation or a comment the change makes outdated.
-
-Then:
-
+- Review the change as described in `review.md`: its code, and the written content it changes.
 - Leave out a finding that is already recorded, as described in `refinement-loop.md`.
-- Check each finding against the source. Drop one that turns out to be intentional.
 
 ## Phase 3: Report
 
