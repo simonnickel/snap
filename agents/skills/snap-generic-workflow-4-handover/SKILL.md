@@ -20,22 +20,20 @@ The change is the commits since the start commit and the uncommitted changes. Wi
 - Select the recorded decisions the user is most likely to question, such as one that rejects the obvious option, accepts a limitation or is hard to reverse.
 - Collect the findings the documents of earlier stages record as open.
 
-## Phase 3: Present
+## Phase 3: Write
 
 - Write `handover.md` as described in `4-handover.md`.
-- Present the summary, the decisions to check and the open findings.
 - Resolve the open findings of `handover.md` itself, and record their resolution and what resolving the findings changed in its `## Findings`, as described in `refinement-loop.md`.
 
 ## Phase 4: Finish
 
-- Ask the user to approve `handover.md`. Approving accepts the open findings of earlier stages as they are. Feedback goes back to [Phase 3](#phase-3-present).
-
-Once it is approved:
+The finish asks for no approval. A run that requires one asks before the finish. The open findings of earlier stages stay recorded as they are.
 
 - Remove the mentions of the item, such as `TODO-<id>` comments and the lines of other items that wait for it.
 - Move the item's folder to `done/` and fix the relative links it contains.
 - Commit `handover.md`, the move and the removed mentions together.
+- Present the summary, the decisions to check and the open findings, and the branch the user continues on.
 
 ## Constraints
 
-- Runs in the main session, since the user approves the handover.
+- Does not merge, push or clean up the branch.

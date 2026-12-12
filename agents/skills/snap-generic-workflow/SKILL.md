@@ -13,7 +13,7 @@ The TODO list and the stages of the workflow are described in `workflow-overview
 The mode sets where the user approves:
 
 - **Step by step**: the user approves the document of each stage before the next stage starts, or sends it back with feedback.
-- **Autonomous**: Plan and Implementation run without an approval. The user approves only the task and the handover.
+- **Autonomous**: the user approves only the task.
 
 The user chooses the mode when approving the task. At each later approval, the user can switch to autonomous for the rest of the run.
 
@@ -91,8 +91,8 @@ When a step reports a question that changes the task itself, such as its goal or
 ## Phase 6: Handover
 
 - Run the refinement loop of the handover:
-  - **Make and resolve**: `snap-generic-workflow-4-handover` in the main session, up to its approval.
-- At the end, continue `snap-generic-workflow-4-handover` with its approval and finish, in both modes.
+  - **Make and resolve**: `snap-generic-workflow-4-handover` in the main session, up to its finish.
+- At the end, continue `snap-generic-workflow-4-handover` with its finish, which commits the handover.
 
 ## Phase 7: Report
 
