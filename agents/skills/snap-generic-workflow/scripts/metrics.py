@@ -355,13 +355,15 @@ def document_findings(folder, stage):
         for resolution in re.findall(r"^\s*- \*\*Resolution\*\*: (\w+)", review, re.M):
             resolution = resolution.lower()
             findings["resolutions"][resolution] = findings["resolutions"].get(resolution, 0) + 1
-        findings["repeats"] += len(re.findall(r"^\s*- \*\*Repeats\*\*:", review, re.M))
+        repeats = len(re.findall(r"^\s*- \*\*Repeats\*\*:", review, re.M))
+        findings["repeats"] += repeats
         is_source = bool(re.search(r"^- \*\*Source\*\*:", review, re.M))
         findings["sections"].append({"number": number, "kinds": kinds, "source": is_source})
         if is_source:
             findings["other"] += len(kinds)
         else:
             findings["reviews"].append(kinds)
+            findings["limit"] = len(kinds) > repeats
     return findings
 
 
@@ -490,6 +492,7 @@ def render(item, sessions, start, steps, folder):
         "- **Cost**: tokens weighted by price relative to an input token: cache write ×1.25 (5 min) or ×2 (1 h), cache read ×0.1, output ×5.",
         f"- **Subagent start**: median context of {tokens(statistics.median(starts))} tokens in the first turn of {len(starts)} subagents." if starts else "- **Subagent start**: –",
         f"- **Main session context**: average {tokens(context(main) / main['turns'])} tokens per turn over {main['turns']} turns." if main["turns"] else "- **Main session context**: –",
+        "- **Limit**: `(limit)` after the reviews of a stage marks a loop that ended by its limit, so the resolutions of its last review were not checked.",
         "",
         "## Summary",
         "",
@@ -499,9 +502,10 @@ def render(item, sessions, start, steps, folder):
     for stage in stages:
         stage_findings = findings.get(stage)
         reviews = len(stage_findings["reviews"]) if stage_findings else 0
+        reviews_cell = f"{reviews} (limit)" if stage_findings and stage_findings.get("limit") else reviews
         found_count = sum(len(kinds) for kinds in stage_findings["reviews"]) + stage_findings["other"] if stage_findings else 0
         step_count = sum(1 for step in steps if step["stage"] == stage and step["step"] in STEPS)
-        lines.append(f"| {stage} | {step_count} | {reviews} | {found_count} | {duration(usages[stage])} | {cost(usages[stage], total)} | "
+        lines.append(f"| {stage} | {step_count} | {reviews_cell} | {found_count} | {duration(usages[stage])} | {cost(usages[stage], total)} | "
                      f"{commit_counts(usages[stage])} | {failures(usages[stage])} |")
     all_reviews = sum(len(value["reviews"]) for value in findings.values() if value)
     all_found = sum(sum(len(kinds) for kinds in value["reviews"]) + value["other"] for value in findings.values() if value)
