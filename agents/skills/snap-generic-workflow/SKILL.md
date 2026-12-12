@@ -54,8 +54,7 @@ In both modes:
 
 When a step reports a question that changes the task itself, such as its goal or requirements:
 
-- The run stops the current stage and returns to [Phase 2](#phase-2-task), refining the task in the worktree.
-- The changed task is committed on the item's branch once the user approves it.
+- The run stops the current stage and returns to [Phase 3](#phase-3-task).
 - The run continues with the Plan stage, revising the existing documents and resolving their open findings.
 
 ## Phase 1: Start
@@ -64,20 +63,19 @@ When a step reports a question that changes the task itself, such as its goal or
   - **The id of an item or an idea**: that item or idea.
   - **A rough task description**: a new item.
   - **Criteria or no input**: run `snap-generic-workflow-pick` with the criteria.
+- For an idea or a rough task description, choose the id of the new item, as described in `workflow-overview.md`.
 
-## Phase 2: Task
+## Phase 2: Branch
+
+- Run `snap-generic-workflow-branch` in the main session.
+- Work in the worktree for the rest of the run.
+
+## Phase 3: Task
 
 - Run the refinement loop of the task:
-  - **Make and resolve**: `snap-generic-workflow-1-refine-task` in the main session. If it drops the idea, commit the removal and end the run.
+  - **Make and resolve**: `snap-generic-workflow-1-refine-task` in the main session, with the id of the item. If it drops the idea, commit the removal and end the run.
   - Present a finding that refining cannot resolve, such as an item the task waits for, to the user right away.
 - At the end, ask the user to approve the task and to choose the mode for the rest of the run, in both modes.
-
-## Phase 3: Branch
-
-- For a task that exists on the start branch, commit its changes there.
-- Run `snap-generic-workflow-branch` in the main session.
-- For a new task, commit it in the worktree.
-- Work in the worktree for the rest of the run.
 
 ## Phase 4: Plan
 

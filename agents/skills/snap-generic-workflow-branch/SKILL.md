@@ -1,7 +1,7 @@
 ---
 name: snap-generic-workflow-branch
 description: Set up the branch and the worktree an item of the TODO list of the current project is worked on in. Use for requests to start work on an item of the TODO list in its own branch or worktree.
-argument-hint: <item-id>
+argument-hint: <item-id> [idea | task description]
 ---
 
 ## Naming
@@ -14,7 +14,7 @@ argument-hint: <item-id>
 
 ## Phase 1: Gather context
 
-- Read the item's `task.md` and choose the `<type>` that fits its goal.
+- Read the item's `task.md`, or the idea or task description of a new item, and choose the `<type>` that fits its goal.
 - Note the current branch as the start branch.
 - List the local and remote branches of the item, of any type, with or without suffix.
 - Determine whether the item's folder has uncommitted changes.

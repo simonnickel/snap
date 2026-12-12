@@ -13,8 +13,7 @@
 - Skills are named `snap-generic-workflow-<name>`. A skill for one stage carries its number, such as `snap-generic-workflow-2-plan`.
 - `workflow` coordinates an item through the stages:
   - Takes the id of an item, a rough task description or criteria for picking one. With criteria or without input, it runs `workflow-pick`.
-  - Starts every run with the Task stage, refining the task of an item or creating it first.
-  - Runs `workflow-branch` once the task is refined, and works in its worktree from the Plan stage on.
+  - Starts every run with `workflow-branch` and works in its worktree, starting with the Task stage.
   - Runs in the main session and starts a subagent for each autonomous step. The documents of the item are the handover between them.
   - Runs a refinement loop for each stage, as described in `refinement-loop.md`: create its document or resolve its findings, and review it with `workflow-review` in a fresh subagent, until no finding is left.
   - Caps the number of iterations. At the cap, the user decides how to proceed where the mode requires an approval. Otherwise, the run moves on with the findings recorded as open.
@@ -48,7 +47,6 @@
   - The app is not run.
 - Commits:
   - Each stage commits its document once it is done, without asking. For Implementation, this follows the commits of the change.
-  - A new task is the first commit on the item's branch. A change to a task that already exists on the start branch is committed there, before the item's branch is created.
   - Implementation splits the change into commits as described in `git.md`.
   - Resolving a finding of `workflow-review` amends the commit it belongs to, unless it is a change of its own or the commit is already pushed.
   - `git.md` is extended where the existing rules don't cover these cases, such as amending a commit that isn't the last one.
