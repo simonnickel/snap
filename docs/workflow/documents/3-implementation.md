@@ -12,4 +12,3 @@ Accompanies the change that the plan describes, with the decisions made while ma
 ## Review criteria
 
 - The change deviates from the plan or the conventions, such as a step that is not implemented, and no decision records why.
-- A decision worth recording is missing, or its reason does not hold.

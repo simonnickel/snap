@@ -44,3 +44,4 @@ What a review checks in every document, in addition to the review criteria in it
 - The document changes the task, such as its goal or requirements, unless it is `1-task.md`.
 - The document cannot be understood without context it does not contain or reference.
 - Parts of the document contradict each other or the documents of earlier stages.
+- A decision worth recording, as described in [decisions.md](decisions.md), is missing from `## Decisions`, or its reason does not hold.
