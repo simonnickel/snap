@@ -12,6 +12,8 @@ argument-hint: [readme] [agents-md] [docs]
 
 Without an argument, every part is checked. With arguments, findings are limited to the named parts.
 
+A folder kept for reference is not checked.
+
 ## Phase 1: Gather context
 
 Gather every part in full, regardless of the arguments.
