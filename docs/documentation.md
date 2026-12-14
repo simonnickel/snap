@@ -4,7 +4,7 @@ Where each kind of knowledge, decision or convention lives in a project. Use it 
 
 - Split a section that mixes content of different scopes.
 - Keep one topic per file.
-- Before adding to a documentation file, check the related ones, following the "Across files" content checks in `AGENTS-global.md`.
+- Before adding to a documentation file, check the related ones, following the "Across files" content checks in `review.md`.
 - Prefer updating an existing entry over adding a new one.
 - Delete an entry that is redundant or no longer holds.
 - An entry of a folder kept for reference, such as the finished items of the TODO list, stays unchanged once added, even when its links or claims go out of date. The rules above do not apply to it.

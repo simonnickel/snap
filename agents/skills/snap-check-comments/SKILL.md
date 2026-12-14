@@ -21,7 +21,7 @@ Collect where the code needs a comment, following `snap/docs/conventions/code-co
 
 ## Phase 3: Compare
 
-Compare the collected comments with the existing ones, following the content checks in `AGENTS-global.md`.
+Compare the collected comments with the existing ones, following the content checks in `review.md`.
 
 ## Phase 4: Present
 

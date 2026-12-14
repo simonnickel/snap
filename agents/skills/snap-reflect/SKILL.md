@@ -14,7 +14,7 @@ Scan the conversation for:
 ## Phase 2: Place
 
 - Determine where each candidate belongs, following the loaded documentation conventions. Without them, propose a location.
-- Read each target and compare the candidate with it, following the content checks in `AGENTS-global.md`.
+- Read each target and compare the candidate with it, following the content checks in `review.md`.
 
 ## Phase 3: Present
 

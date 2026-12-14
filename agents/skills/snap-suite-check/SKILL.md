@@ -38,7 +38,7 @@ Compare every package against the template:
 - The README structure: badges and sections, not their content
 - Values that are specific to the package are ignored, such as names, platforms and dependencies.
 
-Check all parts together, following the "Across files" content checks in `AGENTS-global.md`.
+Check all parts together, following the "Across files" content checks in `review.md`.
 
 Verify that:
 - every referenced path, skill and symbol exists

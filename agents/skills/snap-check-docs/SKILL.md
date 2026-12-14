@@ -28,7 +28,7 @@ Work from the project, not from the existing files.
 - `agents-md`: collect what the project needs in its `AGENTS.md`, following the `AGENTS.md` entry in `snap/docs/documentation.md`.
 - `docs`: check each file in `docs/` against the `docs/` entries in `snap/docs/documentation.md`, including the rules for the TODO list and plans.
 
-Compare the collected content with the README, `AGENTS.md` and `docs/`, following the content checks in `AGENTS-global.md`, including "Across files".
+Compare the collected content with the README, `AGENTS.md` and `docs/`, following the content checks in `review.md`, including "Across files".
 
 ## Phase 3: Present
 
