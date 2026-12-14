@@ -27,7 +27,7 @@
 ## Branches
 
 - Named `<type>/<short-kebab-description>`, such as `refactor/docs-update`.
-- `<type>` is `feature`, `fix` or `refactor`.
+- `<type>` is `feature`, `fix` or `refactor`, unless a skill names its branches otherwise.
 
 ## Worktrees
 
