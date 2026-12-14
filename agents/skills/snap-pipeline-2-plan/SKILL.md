@@ -1,12 +1,12 @@
 ---
-name: snap-workflow-2-plan
-description: Write the 2-plan.md of an item of the TODO list of the current project, as described in the Plan stage of the workflow. Answers the questions the steps depend on itself and records the decisions. Use for requests to plan an item of the TODO list.
+name: snap-pipeline-2-plan
+description: Write the 2-plan.md of an item of the TODO list of the current project, as described in the Plan stage of the pipeline. Answers the questions the steps depend on itself and records the decisions. Use for requests to plan an item of the TODO list.
 argument-hint: <item-id> [--brief]
 ---
 
 ## Phase 1: Gather context
 
-- Read `workflow-overview.md`, `decisions.md` and `documents/2-plan.md`.
+- Read `pipeline.md`, `pipeline/decisions.md` and `pipeline/documents/2-plan.md`.
 - Read the item's `1-task.md` and every file and item it references.
 - Read the code and documentation the task touches.
 - When resolving findings, read the existing `2-plan.md` and the open findings in its `## Findings`.
@@ -16,12 +16,12 @@ argument-hint: <item-id> [--brief]
 - Find the questions the steps depend on, such as the scope of a step or a choice between valid approaches.
 - Answer each one, weighing the options against the conventions and principles.
 - Verify the assumptions the plan relies on where possible, such as how a tool or an API behaves.
-- Record each decision as described in `decisions.md`.
+- Record each decision as described in `pipeline/decisions.md`.
 - When resolving findings, resolve each one.
 
 ## Phase 3: Write
 
-- Write `2-plan.md` as described in `documents/2-plan.md`.
+- Write `2-plan.md` as described in `pipeline/documents/2-plan.md`.
 - Cover each requirement of the task by a step and a verification.
 - Record the resolution of each finding and what resolving the findings changed in `## Findings`, as described in `refinement-loop.md`.
 

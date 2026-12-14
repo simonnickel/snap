@@ -5,7 +5,7 @@ Accompanies the change that the plan describes, with the decisions made while ma
 ## Content
 
 - **`## Metrics`** (required)
-  - How the run went, so that recurring problems point to what the conventions, the plan or the workflow lack.
+  - How the run went, so that recurring problems point to what the conventions, the plan or the pipeline lack.
   - **Build and test failures**: the number of failed builds and test runs, and their causes.
   - **Plan deviations**: the number of steps that were changed, added or left out.
 

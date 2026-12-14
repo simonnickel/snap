@@ -1,15 +1,15 @@
 ---
-name: snap-workflow-branch
+name: snap-pipeline-branch
 description: Set up the branch and the worktree an item of the TODO list of the current project is worked on in. Use for requests to start work on an item of the TODO list in its own branch or worktree.
 argument-hint: <item-id>
 ---
 
 ## Naming
 
-- **Branch**: `workflow/<id>`, such as `workflow/error-handling`.
+- **Branch**: `pipeline/<id>`, such as `pipeline/error-handling`.
   - The branch shows that the item is in progress.
-  - Another branch for an item in progress adds a suffix that describes how it differs, such as `workflow/error-handling-typed-throws`.
-- **Worktree**: as described in `git.md`, such as `.worktrees/workflow/error-handling-typed-throws`.
+  - Another branch for an item in progress adds a suffix that describes how it differs, such as `pipeline/error-handling-typed-throws`.
+- **Worktree**: as described in `git.md`, such as `.worktrees/pipeline/error-handling-typed-throws`.
   - Each branch has a worktree of its own, so parallel work on items doesn't share a working tree.
 
 ## Phase 1: Gather context

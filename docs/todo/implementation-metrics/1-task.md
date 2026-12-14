@@ -2,14 +2,14 @@
 
 ## Goal
 
-- The metrics in `## Metrics` of `3-implementation.md` are checked against real runs and adjusted, so they show what the conventions, the plan or the workflow lack.
+- The metrics in `## Metrics` of `3-implementation.md` are checked against real runs and adjusted, so they show what the conventions, the plan or the pipeline lack.
 
 ## Requirements
 
-- Based on the `3-implementation.md` of items finished with the workflow skills.
+- Based on the `3-implementation.md` of items finished with the pipeline skills.
 - Each metric is kept only if it was recorded reliably and pointed to something worth changing.
 - Metrics the runs show a need for are added.
 
 ## References
 
-- [documents/3-implementation.md](../../../agents/workflow/documents/3-implementation.md)
+- [documents/3-implementation.md](../../../agents/workflow/pipeline/documents/3-implementation.md)

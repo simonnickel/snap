@@ -1,6 +1,6 @@
 ---
-name: snap-workflow-4-handover
-description: Hand over the finished change of an item of the TODO list of the current project to the user, as described in the Handover stage of the workflow. Writes 4-handover.md and moves the item to done/. Use for requests to hand over or finish an item of the TODO list.
+name: snap-pipeline-4-handover
+description: Hand over the finished change of an item of the TODO list of the current project to the user, as described in the Handover stage of the pipeline. Writes 4-handover.md and moves the item to done/. Use for requests to hand over or finish an item of the TODO list.
 argument-hint: <item-id> [start-commit] [--brief]
 ---
 
@@ -10,7 +10,7 @@ The change is the commits since the start commit and the uncommitted changes. Wi
 
 ## Phase 1: Gather context
 
-- Read `workflow-overview.md` and `documents/4-handover.md`.
+- Read `pipeline.md` and `pipeline/documents/4-handover.md`.
 - Read every document of the item and the change.
 - If `4-handover.md` exists, read the open findings in its `## Findings`.
 
@@ -23,7 +23,7 @@ The change is the commits since the start commit and the uncommitted changes. Wi
 
 ## Phase 3: Write
 
-- Write `4-handover.md` as described in `documents/4-handover.md`.
+- Write `4-handover.md` as described in `pipeline/documents/4-handover.md`.
 - When making the handover:
   - Remove the mentions of the item, such as `TODO-<id>` comments and the lines of other items that wait for it.
   - Move the item's folder to `done/` and fix the relative links it contains.

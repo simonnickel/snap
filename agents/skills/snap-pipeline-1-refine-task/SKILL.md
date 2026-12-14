@@ -1,12 +1,12 @@
 ---
-name: snap-workflow-1-refine-task
-description: Create or refine the 1-task.md of an item of the TODO list of the current project with the user, as described in the Task stage of the workflow. Turns an idea or a rough description into an item, or drops an idea. Use for requests to create, refine or define the task of an item of the TODO list.
+name: snap-pipeline-1-refine-task
+description: Create or refine the 1-task.md of an item of the TODO list of the current project with the user, as described in the Task stage of the pipeline. Turns an idea or a rough description into an item, or drops an idea. Use for requests to create, refine or define the task of an item of the TODO list.
 argument-hint: <item-id | idea | task description>
 ---
 
 ## Phase 1: Gather context
 
-- Read `workflow-overview.md` and `documents/1-task.md`.
+- Read `pipeline.md` and `pipeline/documents/1-task.md`.
 - Determine what the input names:
   - **An item**: read every file in its folder.
   - **An idea**: its bullet in `ideas.md`.
@@ -16,7 +16,7 @@ argument-hint: <item-id | idea | task description>
 
 ## Phase 2: Analyze
 
-- Draft the task as described in `documents/1-task.md`, using what the research found.
+- Draft the task as described in `pipeline/documents/1-task.md`, using what the research found.
 - For a new item without a given id, choose its id: a short slug, as described in `documentation.md`.
 - Collect the open questions: what the research cannot settle, such as the scope, a priority or a choice between outcomes.
 - Decide how to resolve each open finding.

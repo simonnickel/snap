@@ -1,5 +1,5 @@
 ---
-name: snap-workflow-review
+name: snap-pipeline-review
 description: Review the result of a stage of an item of the TODO list of the current project against the review conventions, the review criteria of the stage's document and, for the Implementation stage, the task and the plan, or review a change without an item. Records the findings in the stage's document, or reports them without an item, and changes nothing else. Use for requests to review a stage of an item of the TODO list, a change or a branch, or to check whether a stage is ready.
 argument-hint: [item-id stage] [start-commit] [--brief]
 ---
@@ -12,7 +12,7 @@ The change is the commits since the start commit and the uncommitted changes. Wi
 
 - Read `refinement-loop.md`.
 - For an item:
-  - Read `workflow-overview.md`, `decisions.md` and the definition of the stage's document.
+  - Read `pipeline.md`, `pipeline/decisions.md` and the definition of the stage's document.
   - Read the document of the stage, including the findings of earlier reviews, and the documents of the earlier stages.
   - For the Task stage, look up whether each item the task waits for is in `done/`.
 - For the Implementation stage, or without an item, read the change and the code around it that is needed to understand it.
@@ -25,7 +25,7 @@ The change is the commits since the start commit and the uncommitted changes. Wi
 - Review as described in `review.md`:
   - For an item, the document of the stage as written content.
   - For the Implementation stage, or without an item, the change: its code and the written content it changes.
-- For an item, go through the shared review criteria of `workflow-overview.md` and the review criteria of the document's definition, and collect a finding for each one that applies.
+- For an item, go through the shared review criteria of `pipeline.md` and the review criteria of the document's definition, and collect a finding for each one that applies.
 - For the Implementation stage, collect a finding for each check of the plan's `## Verification` that fails or was not done, and for each requirement of the task that the change does not meet.
 - Record a problem that several criteria find only once.
 - Leave out a finding that is already recorded, as described in `refinement-loop.md`.

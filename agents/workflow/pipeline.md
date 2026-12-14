@@ -1,4 +1,4 @@
-# Workflow
+# Pipeline
 
 How an item of the TODO list moves from an idea to a finished change.
 
@@ -20,13 +20,13 @@ An item moves through the stages in order.
 
 ## Documents
 
-Each stage writes a document named after its number and name, such as `2-plan.md` for the Plan stage, in the folder of the item. [`documents/`](documents/) holds the definition of each document under the same name, describing its content and review criteria. Read it before working on the stage.
+Each stage writes a document named after its number and name, such as `2-plan.md` for the Plan stage, in the folder of the item. [`pipeline/documents/`](pipeline/documents/) holds the definition of each document under the same name, describing its content and review criteria. Read it before working on the stage.
 
 ### Shared sections
 
 In addition to the sections of its definition, every document can add these sections. It can also add further sections as it needs them.
 
-- **`## Decisions`** (optional, not in `1-task.md`) — Each decision made in the stage, as described in [decisions.md](decisions.md).
+- **`## Decisions`** (optional, not in `1-task.md`) — Each decision made in the stage, as described in [pipeline/decisions.md](pipeline/decisions.md).
 - **`## Findings`** (optional) — The findings of each review, as described in [refinement-loop.md](refinement-loop.md#record), so that recurring problems point to what the documentation lacks.
 
 ### Shared review criteria
@@ -38,4 +38,4 @@ What a review checks in every document, in addition to the review criteria in it
 - **Missing context**: the document cannot be understood without context it does not contain or reference.
 - **Self-contradiction**: parts of the document contradict each other.
 - **Contradicts earlier stage**: the document contradicts the documents of earlier stages, and no decision records why.
-- **Missing decision**: a decision worth recording, as described in [decisions.md](decisions.md), is missing from `## Decisions`, or its reason does not hold.
+- **Missing decision**: a decision worth recording, as described in [pipeline/decisions.md](pipeline/decisions.md), is missing from `## Decisions`, or its reason does not hold.

@@ -6,13 +6,13 @@
 
 ## Motivation
 
-- The handover is kept minimal until runs of the workflow show what it lacks.
-- The goal "Self-improving" of the workflow depends on knowledge flowing back into the documentation, which the minimal handover leaves out.
+- The handover is kept minimal until runs of the pipeline show what it lacks.
+- The goal "Self-improving" of the pipeline depends on knowledge flowing back into the documentation, which the minimal handover leaves out.
 
 ## Requirements
 
 - Considers recommending where knowledge that outlives the item belongs, as described in `documentation.md`, and carrying out the outcomes the user decides.
-- Considers recommending follow-up work, and changes to the conventions, skills or workflow that the findings or metrics point to.
+- Considers recommending follow-up work, and changes to the conventions, skills or pipeline that the findings or metrics point to.
 - Considers how the handover deals with findings that are still open.
 
 ## References
