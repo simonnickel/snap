@@ -17,8 +17,8 @@ Loaded in every project on this machine, as described in `snap/docs/suite/agent-
 - **`snap/docs/documentation.md`** — Where each kind of knowledge, decision or convention lives in a project.
 - **`snap/docs/conventions/`** — Rules for the work itself in any project, such as code and writing style. They bind every author, human or agent.
   - **`snap/docs/conventions/index.md`** — Imports every convention file. A new file only loads once listed here.
-- **`snap/docs/workflow/`** — How outstanding work moves from an idea to a finished change: its stages and the files of the TODO list.
-  - **`snap/docs/workflow/workflow-overview.md`** — Loaded in every project. Describes the TODO list and its stages, and links to the definitions of their documents, which are read when needed.
+- **`snap/agents/workflow/`** — How an agent moves an item of the TODO list from an idea to a finished change, through its stages.
+  - **`snap/agents/workflow/workflow-overview.md`** — Loaded in every project. Describes the stages and links to the definitions of their documents, which are read when needed.
 - **`snap/agents/skills/`** — Recurring multi-step workflows.
 
 ## SNAP suite
@@ -60,8 +60,12 @@ Add one when there is content for it, not upfront.
 - **`architecture.md`** — How the project is structured and why.
 - **`decisions.md`** — A decision, the alternatives considered and the reason for the choice.
 - **`<topic>.md`** — A guide for a single topic, e.g. usage, setup or migration.
-- **`todo/`** — Outstanding work, as described in `snap/docs/workflow/workflow-overview.md`.
-  - Documentation that an item affects links to its folder, such as `see [error-handling](docs/todo/error-handling/)`.
+- **`todo/`** — Outstanding work, the TODO list.
+  - **`ideas.md`** — Rough ideas, one bullet each.
+  - **`<id>/`** — One item, with a short slug as its id, such as `error-handling`.
+    - Documentation that an item affects links to its folder, such as `see [error-handling](docs/todo/error-handling/)`.
+  - **`done/`** — Finished items, kept for reference.
+  - Its items move through the workflow in `snap/agents/workflow/workflow-overview.md`.
 
 ## Source comments
 

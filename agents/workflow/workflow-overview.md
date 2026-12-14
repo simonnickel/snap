@@ -1,12 +1,6 @@
 # Workflow
 
-How outstanding work in a repository moves from an idea to a finished change.
-
-- The work lives in the TODO list in `docs/todo/` of each repository:
-  - **`ideas.md`** — Rough ideas, one bullet each. The Task stage turns an idea into an item, or drops it.
-  - **`<id>/`** — One item, with a short slug as its id, such as `error-handling`. It holds the document of each stage, the `metrics.md` of its workflow run, and further documents as the work on the item needs them.
-  - **`done/`** — Finished items, kept for reference once their Handover stage ends.
-- The workflow moves each item through [stages](#stages).
+How an item of the TODO list moves from an idea to a finished change.
 
 ## Goals
 

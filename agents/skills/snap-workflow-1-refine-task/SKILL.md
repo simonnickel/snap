@@ -17,7 +17,7 @@ argument-hint: <item-id | idea | task description>
 ## Phase 2: Analyze
 
 - Draft the task as described in `documents/1-task.md`, using what the research found.
-- For a new item without a given id, choose its id: a short slug, as described in `workflow-overview.md`.
+- For a new item without a given id, choose its id: a short slug, as described in `documentation.md`.
 - Collect the open questions: what the research cannot settle, such as the scope, a priority or a choice between outcomes.
 - Decide how to resolve each open finding.
 - For an idea, decide whether it is worth doing. Recommend dropping one that is resolved, obsolete or not worth its cost.

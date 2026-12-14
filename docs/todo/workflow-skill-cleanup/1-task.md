@@ -10,8 +10,8 @@
 
 ## Requirements
 
-- Each of `snap-pick-todo`, `snap-create-plan`, `snap-analyze-todos` and `snap-check-docs` is either removed in favor of a workflow skill, or references `docs/workflow/` instead of defining parts of the workflow.
+- Each of `snap-pick-todo`, `snap-create-plan`, `snap-analyze-todos` and `snap-check-docs` is either removed in favor of a workflow skill, or references `agents/workflow/` instead of defining parts of the workflow.
 
 ## References
 
-- [workflow-overview.md](../../workflow/workflow-overview.md)
+- [workflow-overview.md](../../../agents/workflow/workflow-overview.md)

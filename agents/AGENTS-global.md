@@ -2,7 +2,7 @@
 
 @../docs/conventions/index.md
 
-@../docs/workflow/workflow-overview.md
+@workflow/workflow-overview.md
 
 # Agent Instructions
 

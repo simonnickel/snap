@@ -12,4 +12,4 @@
 
 ## References
 
-- [documents/3-implementation.md](../../workflow/documents/3-implementation.md)
+- [documents/3-implementation.md](../../../agents/workflow/documents/3-implementation.md)

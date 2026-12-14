@@ -4,7 +4,7 @@ description: Take an item of the TODO list of the current project through the st
 argument-hint: [item-id | task description | criteria]
 ---
 
-The TODO list and the stages of the workflow are described in `workflow-overview.md` and the definitions it links to. This skill defines how a run takes an item through them.
+The stages of the workflow are described in `workflow-overview.md` and the definitions it links to, the TODO list in `documentation.md`. This skill defines how a run takes an item through them.
 
 ## Run
 
@@ -68,7 +68,7 @@ When feedback of the user at an approval changes the task itself, such as its go
   - **The id of an item or an idea**: that item or idea.
   - **A rough task description**: a new item.
   - **Criteria or no input**: run `snap-workflow-pick` with the criteria.
-- For an idea or a rough task description, choose the id of the new item, as described in `workflow-overview.md`.
+- For an idea or a rough task description, choose the id of the new item, as described in `documentation.md`.
 
 ## Phase 2: Branch
 

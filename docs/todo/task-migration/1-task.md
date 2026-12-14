@@ -2,7 +2,7 @@
 
 ## Goal
 
-- Every item of a TODO list in the suite describes its task as `docs/workflow/documents/1-task.md` defines it.
+- Every item of a TODO list in the suite describes its task as `agents/workflow/documents/1-task.md` defines it.
 
 ## Requirements
 
@@ -14,4 +14,4 @@
 
 ## References
 
-- [documents/1-task.md](../../workflow/documents/1-task.md)
+- [documents/1-task.md](../../../agents/workflow/documents/1-task.md)
