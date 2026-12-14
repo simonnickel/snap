@@ -1,5 +1,5 @@
 ---
-name: snap-generic-workflow-pick
+name: snap-workflow-pick
 description: Pick an item or idea of the TODO list of the current project to work on next, and recommend one. Takes optional criteria, such as a scope or a size. Use for requests to pick the next item of the TODO list.
 argument-hint: [criteria]
 ---
@@ -8,7 +8,7 @@ argument-hint: [criteria]
 
 - Take the criteria from the arguments, such as a scope or a size.
 - Read `ideas.md` and every item in `docs/todo/`, as described in `workflow-overview.md`. Skip the items in `done/`.
-- An item with a local or remote branch, named as described in `snap-generic-workflow-branch`, is in progress.
+- An item with a local or remote branch, named as described in `snap-workflow-branch`, is in progress.
 - An idea is in progress when such a branch removes its bullet from `ideas.md`.
 
 ## Phase 2: Analyze

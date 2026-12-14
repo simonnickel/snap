@@ -1,5 +1,5 @@
 ---
-name: snap-generic-workflow-1-refine-task
+name: snap-workflow-1-refine-task
 description: Create or refine the 1-task.md of an item of the TODO list of the current project with the user, as described in the Task stage of the workflow. Turns an idea or a rough description into an item, or drops an idea. Use for requests to create, refine or define the task of an item of the TODO list.
 argument-hint: <item-id | idea | task description>
 ---

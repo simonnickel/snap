@@ -1,5 +1,5 @@
 ---
-name: snap-generic-workflow-3-implement
+name: snap-workflow-3-implement
 description: Implement the plan of an item of the TODO list of the current project and write its 3-implementation.md, as described in the Implementation stage of the workflow. Also resolves the findings of a review. Use for requests to implement a planned item of the TODO list.
 argument-hint: <item-id> [start-commit] [--brief]
 ---

@@ -1,5 +1,5 @@
 ---
-name: snap-generic-check-comments
+name: snap-check-comments
 description: Maintain the source comments of the current project or a given part of it. Analyzes the code and suggests additions, updates and removals. Use for requests to check, review or update source comments.
 argument-hint: [scope]
 ---

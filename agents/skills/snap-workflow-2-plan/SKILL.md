@@ -1,5 +1,5 @@
 ---
-name: snap-generic-workflow-2-plan
+name: snap-workflow-2-plan
 description: Write the 2-plan.md of an item of the TODO list of the current project, as described in the Plan stage of the workflow. Answers the questions the steps depend on itself and records the decisions. Use for requests to plan an item of the TODO list.
 argument-hint: <item-id> [--brief]
 ---

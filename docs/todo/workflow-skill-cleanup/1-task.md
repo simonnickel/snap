@@ -6,11 +6,11 @@
 
 ## Motivation
 
-- Skills such as `snap-generic-pick-todo` define where plans are recorded or in which order items are picked, which the workflow and its skills now cover.
+- Skills such as `snap-pick-todo` define where plans are recorded or in which order items are picked, which the workflow and its skills now cover.
 
 ## Requirements
 
-- Each of `snap-generic-pick-todo`, `snap-generic-create-plan`, `snap-generic-analyze-todos` and `snap-generic-check-docs` is either removed in favor of a workflow skill, or references `docs/workflow/` instead of defining parts of the workflow.
+- Each of `snap-pick-todo`, `snap-create-plan`, `snap-analyze-todos` and `snap-check-docs` is either removed in favor of a workflow skill, or references `docs/workflow/` instead of defining parts of the workflow.
 
 ## References
 

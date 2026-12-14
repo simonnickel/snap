@@ -1,5 +1,5 @@
 ---
-name: snap-generic-check-docs
+name: snap-check-docs
 description: Maintain the README, AGENTS.md and docs/ folder of the current project. Suggests additions, updates and removals. Use for requests to check or review the docs of a project, its README, AGENTS.md or docs/ folder.
 argument-hint: [readme] [agents-md] [docs]
 ---

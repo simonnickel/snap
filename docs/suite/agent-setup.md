@@ -40,4 +40,4 @@ Re-run it after adding, editing, renaming or removing a skill. Every `snap-*` fo
 
 ## Package context
 
-The content of each package `AGENTS.md` is maintained with the `agents-md` part of the `snap-generic-check-docs` skill. Its import is checked by `snap-suite-check`. The script does not touch or check package files.
+The content of each package `AGENTS.md` is maintained with the `agents-md` part of the `snap-check-docs` skill. Its import is checked by `snap-suite-check`. The script does not touch or check package files.

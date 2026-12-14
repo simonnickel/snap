@@ -1,5 +1,5 @@
 ---
-name: snap-generic-workflow
+name: snap-workflow
 description: Take an item of the TODO list of the current project through the stages of the workflow, from the task to the handover, with a subagent for each autonomous step. Use for requests to work on an item or idea of the TODO list with the workflow, or to start a workflow run.
 argument-hint: [item-id | task description | criteria]
 ---
@@ -21,7 +21,7 @@ The user chooses the mode when approving the task. At each later approval, the u
 
 Each stage makes its result, then refines it in a refinement loop, as described in `refinement-loop.md`. Its phase names the result and the skill that makes it and resolves its findings. For every stage:
 
-- **Review**: `snap-generic-workflow-review` in a fresh subagent for each iteration.
+- **Review**: `snap-workflow-review` in a fresh subagent for each iteration.
 - **Record**: `## Findings` of the stage's document.
 - **End**:
   - Where the mode requires it, the user approves the result. Feedback is recorded as findings and starts another iteration. Open findings are presented, and the user decides how to proceed.
@@ -67,33 +67,33 @@ When feedback of the user at an approval changes the task itself, such as its go
 - Take the item from the arguments:
   - **The id of an item or an idea**: that item or idea.
   - **A rough task description**: a new item.
-  - **Criteria or no input**: run `snap-generic-workflow-pick` with the criteria.
+  - **Criteria or no input**: run `snap-workflow-pick` with the criteria.
 - For an idea or a rough task description, choose the id of the new item, as described in `workflow-overview.md`.
 
 ## Phase 2: Branch
 
-- Run `snap-generic-workflow-branch` in the main session.
+- Run `snap-workflow-branch` in the main session.
 - Work in the worktree for the rest of the run.
 
 ## Phase 3: Task
 
-- Make and refine the task with `snap-generic-workflow-1-refine-task` in the main session, with the id of the item:
+- Make and refine the task with `snap-workflow-1-refine-task` in the main session, with the id of the item:
   - If it drops the idea, commit the removal and end the run.
   - Present a finding that refining cannot resolve, such as an item the task waits for, to the user right away.
 - At the end, ask the user to approve the task and to choose the mode for the rest of the run, in both modes.
 
 ## Phase 4: Plan
 
-- Make and refine the plan with `snap-generic-workflow-2-plan` in a subagent.
+- Make and refine the plan with `snap-workflow-2-plan` in a subagent.
 
 ## Phase 5: Implementation
 
-- Make and refine the change and its `3-implementation.md` with `snap-generic-workflow-3-implement` in a subagent.
+- Make and refine the change and its `3-implementation.md` with `snap-workflow-3-implement` in a subagent.
 - At an approval, present the commits of the change along with `3-implementation.md`.
 
 ## Phase 6: Handover
 
-- Make and refine the handover with `snap-generic-workflow-4-handover` in a subagent.
+- Make and refine the handover with `snap-workflow-4-handover` in a subagent.
 - At an approval and in the report, present `4-handover.md` without its `## Findings`.
 
 ## Phase 7: Report

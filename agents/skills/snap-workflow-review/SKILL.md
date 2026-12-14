@@ -1,5 +1,5 @@
 ---
-name: snap-generic-workflow-review
+name: snap-workflow-review
 description: Review the result of a stage of an item of the TODO list of the current project against the review conventions, the review criteria of the stage's document and, for the Implementation stage, the task and the plan, or review a change without an item. Records the findings in the stage's document, or reports them without an item, and changes nothing else. Use for requests to review a stage of an item of the TODO list, a change or a branch, or to check whether a stage is ready.
 argument-hint: [item-id stage] [start-commit] [--brief]
 ---

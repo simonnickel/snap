@@ -1,5 +1,5 @@
 ---
-name: snap-generic-analyze-todos
+name: snap-analyze-todos
 description: Analyze the current project or a given part of it for improvements and record them as TODOs, following the project's documentation style. Does not fix anything. Use for requests to find improvements or record TODOs.
 argument-hint: [scope]
 ---
@@ -53,7 +53,7 @@ Complete the full analysis before presenting anything.
 - Tests not using Swift Testing
 
 **Guideline compliance**
-- Violations of the loaded conventions not covered above or by `/snap-generic-check-comments`
+- Violations of the loaded conventions not covered above or by `/snap-check-comments`
 
 **Existing TODOs**
 - Items that are resolved or no longer valid

@@ -1,5 +1,5 @@
 ---
-name: snap-generic-workflow-branch
+name: snap-workflow-branch
 description: Set up the branch and the worktree an item of the TODO list of the current project is worked on in. Use for requests to start work on an item of the TODO list in its own branch or worktree.
 argument-hint: <item-id>
 ---
