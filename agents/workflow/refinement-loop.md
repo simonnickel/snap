@@ -1,6 +1,6 @@
 # Refinement Loop
 
-A loop that improves an existing result, such as a document or a code change, until a review finds nothing more to change.
+A loop that improves an existing result, such as a document or a code change, by alternating two steps: a review finds problems without changing the result, and resolve answers them. It ends when a review finds nothing new or a limit is reached. The setup defines what the loop refines and against which criteria.
 
 ## Setup
 
