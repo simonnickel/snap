@@ -32,6 +32,6 @@ argument-hint: <item-id> [--brief]
 
 ## Constraints
 
-- Changes only `2-plan.md`.
+- Changes only `2-plan.md`, and the TODO list for a finding that is out of scope.
 - Does not ask the user.
 - Does not commit.

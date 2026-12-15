@@ -31,7 +31,7 @@ After the loop:
 - Where the mode requires it, the user approves the result. Feedback is recorded as findings and starts a new loop. Open findings are presented, and the user decides how to proceed.
 - Otherwise, open findings stay recorded, and the run moves on.
 - After the steps its phase adds at the end of the stage, the run writes `metrics.md` in the item's folder with `scripts/metrics.py` of this skill, given the item's folder and the start commit of the item's branch.
-- The run commits the document and `metrics.md` without asking. Then the next stage starts.
+- The run commits the remaining changes of the stage without asking. Then the next stage starts.
 - Until then, no step commits the document. Make, review and resolve leave it uncommitted.
 
 ### Subagents
@@ -47,6 +47,7 @@ After the loop:
   - Whether it makes the result or resolves its open findings.
   - As its first line, `Pipeline step: <item-id>, <stage>, <step>`, with the stage `Task`, `Plan`, `Implementation` or `Handover` and the step `make`, `review` or `resolve`, so `metrics.py` can assign its usage. A message that continues a subagent for another step starts with its own step line, such as `Pipeline step: <item-id>, Plan, resolve`.
   - The rules of [Plan and Implementation](#plan-and-implementation), for a step of these stages.
+  - For a step that resolves findings, the rule to reject a finding outside the item as out of scope and add it to the TODO list.
   - The argument `--brief`, so it replies only with what the run needs.
 - The documents of the item are the handover between the steps, including the findings to resolve. A report of a subagent is not passed on.
 - The main session reads only what decides the next step, such as which findings are open after the latest review, and leaves the documents and the stage definitions to the subagents.
