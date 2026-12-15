@@ -28,8 +28,10 @@ Each stage runs its own skill, then `snap-refinement-loop` with this setup:
 
 After the loop:
 
-- Where the mode requires it, the user approves the result. Feedback is recorded as findings and starts a new loop. Open findings are presented, and the user decides how to proceed.
-- Otherwise, open findings stay recorded, and the run moves on.
+- If the mode requires the user to approve the stage:
+  - Present the result, its open findings and whether the loop reached its limit.
+  - Record the user's feedback as findings.
+- Otherwise, don't ask the user. Open findings stay recorded, and the run moves on.
 - After the steps its phase adds at the end of the stage, the run writes `metrics.md` in the item's folder with `scripts/metrics.py` of this skill, given the item's folder and the start commit of the item's branch.
 - The run commits the remaining changes of the stage without asking. Then the next stage starts.
 - Until then, no step commits the document. Make, review and resolve leave it uncommitted.
