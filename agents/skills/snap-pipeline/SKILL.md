@@ -45,7 +45,7 @@ Each stage makes its result, then refines it in a refinement loop, as described 
   - The rules of [Plan and Implementation](#plan-and-implementation), for a step of these stages.
   - The argument `--brief`, so it replies with one line.
 - The documents of the item are the handover between the steps, including the findings to resolve. A report of a subagent is not passed on.
-- The main session reads only what decides the next step, such as the `Found` line of the latest review, and leaves the documents and the stage definitions to the subagents.
+- The main session reads only what decides the next step, such as which findings are open after the latest review, and leaves the documents and the stage definitions to the subagents.
 
 ### Plan and Implementation
 

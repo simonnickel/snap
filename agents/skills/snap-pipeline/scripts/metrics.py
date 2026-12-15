@@ -363,7 +363,7 @@ def document_findings(folder, stage):
             findings["other"] += len(kinds)
         else:
             findings["reviews"].append(kinds)
-            findings["limit"] = len(kinds) > repeats
+            findings["limit"] = bool(kinds)
     return findings
 
 

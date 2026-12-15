@@ -14,12 +14,10 @@ Whoever runs the loop, such as a person, a skill or an instruction, sets up:
 
 ## Iteration
 
-If the record holds open findings when the loop starts, resolve answers them before the first review. Each iteration then runs:
+Each iteration runs:
 
 1. **Review** the result and record the findings, even when the review finds nothing.
-2. **Resolve** the findings, unless the review finds nothing new.
-
-Findings from another source, such as feedback of the user, are recorded like those of a review and resolved. Then the loop continues with a review, and the limit starts over.
+2. **Resolve** all open findings, including those recorded before the review, such as feedback of the user.
 
 ## Rules
 
@@ -37,9 +35,7 @@ Findings from another source, such as feedback of the user, are recorded like th
 
 ## End
 
-The loop ends once a review finds nothing new, or once it has run as many iterations as its limit.
-
-Nothing new means no findings, or only repeats of the previous review's findings.
+The loop ends once no finding is open after a review, or once it has run as many iterations as its limit.
 
 ## Record
 
