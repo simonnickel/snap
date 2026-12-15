@@ -11,8 +11,8 @@ Take the settings from the arguments, or from the skill that runs the loop:
 | Setting | Description | Default |
 |---|---|---|
 | **Subject** | What to refine | — |
-| **Review** | The instructions for reviewing the subject | As described in [Review](#review) |
-| **Resolve** | The instructions for resolving the open findings | As described in [Resolve](#resolve) |
+| **Review** | The instructions for reviewing the subject | [Default rules](#review) |
+| **Resolve** | The instructions for resolving the open findings | [Default rules](#resolve) |
 | **Record** | Where the findings are recorded, as described in `snap/agents/workflow/review-findings.md` | A temporary file outside the project |
 | **Limit** | The most iterations the loop runs | 3 |
 
@@ -27,14 +27,15 @@ A subagent does not see this skill, so its prompt names the settings and rules t
 - Review the subject in a fresh subagent, so it does not share the assumptions of the context that made the subject or resolved its findings.
 - Review the whole subject in each iteration, not only what resolving the findings changed.
 - Record the findings, even when there are none.
-- Unless the instructions say otherwise, review as described in `snap/docs/conventions/review.md`.
+- Default rules, unless the instructions say otherwise:
+  - Review as described in `snap/docs/conventions/review.md`.
 
 ### Resolve
 
 - Resolve in a subagent, and continue the same one in each iteration. If the instructions include asking the user, resolve in the main session instead.
 - Resolve all open findings.
 - Record the resolution of each finding and what resolving the findings changed.
-- Unless the instructions say otherwise:
+- Default rules, unless the instructions say otherwise:
   - Fix each finding, or reject it and record why it does not hold or is not worth the change.
   - Decide where a finding leaves a choice, without asking the user.
   - Reject a finding outside the subject as out of scope, and add it to the TODO list.
