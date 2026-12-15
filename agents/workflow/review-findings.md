@@ -10,8 +10,8 @@ The record holds one section per review, numbered across all reviews on the same
 
 - **`### Review <n>`** — The findings of one review and their resolution.
   - **Source** (only for findings from another source than a review): the source, such as `user`.
-  - **Found**: a line on what the review found, or "nothing", added by the review.
-  - **Resolved**: a line on what resolving the findings changed, added once they are resolved, so it shows whether the reviews lead to progress.
+  - **Found**: a summary of what the review found, or "nothing", added by the review.
+  - **Resolved**: a summary of what resolving the findings changed, added once they are resolved, so it shows whether the reviews lead to progress.
   - **`#### <review>.<n> <Finding>`** — The id of the finding and a headline that names the problem, such as `2.1 Empty input is not handled`.
     - **Kind**: the name of the review criterion it falls under, such as `correctness`.
     - **Location**: where it applies, such as a file and line or a section.

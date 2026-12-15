@@ -34,7 +34,7 @@ The change is the commits since the start commit and the uncommitted changes. Wi
 
 - For an item, record the findings as one new review in `## Findings` of the stage's document, as described in `snap/agents/workflow/review-findings.md`, with each resolution open. Without a finding, record the review without findings.
 - Without an item, report the findings in the same format, or report that there is no finding.
-- With `--brief`, reply only with the `Found` line of the review and the ids of all open findings, including those of earlier reviews.
+- With `--brief`, reply only with the `Found` summary of the review and the ids of all open findings, including those of earlier reviews.
 
 ## Constraints
 

@@ -22,7 +22,7 @@ argument-hint: [criteria]
 
 ## Phase 3: Present
 
-- List the items and ideas that can be picked, each with a one-line summary.
+- List the items and ideas that can be picked, each with a short summary.
   - Mark an item in progress with its branches.
   - Name the items that wait for it.
 - State the recommendation and why.
