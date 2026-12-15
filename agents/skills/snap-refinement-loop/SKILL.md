@@ -25,6 +25,7 @@ A subagent does not see this skill, so its prompt names the settings and rules t
 ### Review
 
 - Review the subject in a fresh subagent, so it does not share the assumptions of the context that made the subject or resolved its findings.
+- Review the whole subject in each iteration, not only what resolving the findings changed.
 - Record the findings, even when there are none.
 - Unless the instructions say otherwise, review as described in `snap/docs/conventions/review.md`.
 
