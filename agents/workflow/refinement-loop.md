@@ -26,12 +26,13 @@ Each iteration runs:
 ### Review
 
 - **Is independent.** It runs in a context that did not make or resolve the result, so it does not share their assumptions.
+- **Changes only the record.** It leaves the result as it is, so every change to it answers a recorded finding.
 - **Records a finding once.** It leaves out a finding that is still open, or that a resolution already covers or, where the result records decisions, a decision. It records the finding again, with the reason, only if its fix did not work or the reason of its resolution or decision does not hold.
 
 ### Resolve
 
 - **Resolves every open finding.** It fixes the finding, rejects it with the reason or, where the result records decisions, records a decision. It decides itself where a finding leaves a choice.
-- **Keeps a finding outside the result.** A finding that applies to something outside the result is rejected as out of scope and recorded where outstanding work is kept, such as the TODO list.
+- **Hands off what is out of scope.** A finding that applies to something outside the result is rejected as out of scope and recorded where outstanding work is kept, such as the TODO list.
 
 ## End
 
