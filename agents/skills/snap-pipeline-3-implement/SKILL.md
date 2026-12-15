@@ -10,7 +10,7 @@ The change is the commits since the start commit and the uncommitted changes. Wi
 
 ## Phase 1: Gather context
 
-- Read `pipeline.md`, `pipeline/decisions.md` and `pipeline/documents/3-implementation.md`.
+- Read `snap/agents/workflow/pipeline.md`, `snap/agents/workflow/pipeline/decisions.md` and `snap/agents/workflow/pipeline/documents/3-implementation.md`.
 - Read the item's `1-task.md`, `2-plan.md` and the code the steps touch.
 - When resolving findings, read `3-implementation.md`, the change and the open findings in `## Findings` of `3-implementation.md`.
 
@@ -23,13 +23,13 @@ When implementing the plan:
 - Build and test after each step that affects the build. Fix each failure and note its cause.
 - Update the documentation the change affects.
 - Do every check of the plan's `## Verification`.
-- Split the change into commits, as described in `git.md`.
+- Split the change into commits, as described in `snap/docs/conventions/git.md`.
 
 ## Phase 3: Resolve findings
 
 When resolving findings, decide for each finding how to resolve it:
 
-- **Fix**: change the code and amend the commit it belongs to, as described in `git.md`.
+- **Fix**: change the code and amend the commit it belongs to, as described in `snap/docs/conventions/git.md`.
 - **Record**: keep the code and record the limitation or deviation as a decision.
 - **Reject**: record the reason the finding does not hold as its resolution, so a later review leaves it out.
 
@@ -37,8 +37,8 @@ Then build and test again.
 
 ## Phase 4: Document
 
-- Write `3-implementation.md` as described in `pipeline/documents/3-implementation.md`.
-- Record the resolution of each finding and what resolving the findings changed in `## Findings`, as described in `review-findings.md`.
+- Write `3-implementation.md` as described in `snap/agents/workflow/pipeline/documents/3-implementation.md`.
+- Record the resolution of each finding and what resolving the findings changed in `## Findings`, as described in `snap/agents/workflow/review-findings.md`.
 
 ## Phase 5: Report
 

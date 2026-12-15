@@ -9,7 +9,7 @@ argument-hint: <item-id>
 - **Branch**: `pipeline/<id>`, such as `pipeline/error-handling`.
   - The branch shows that the item is in progress.
   - Another branch for an item in progress adds a suffix that describes how it differs, such as `pipeline/error-handling-typed-throws`.
-- **Worktree**: as described in `git.md`, such as `.worktrees/pipeline/error-handling-typed-throws`.
+- **Worktree**: as described in `snap/docs/conventions/git.md`, such as `.worktrees/pipeline/error-handling-typed-throws`.
   - Each branch has a worktree of its own, so parallel work on items doesn't share a working tree.
 
 ## Phase 1: Gather context
@@ -21,7 +21,7 @@ argument-hint: <item-id>
 ## Phase 2: Create
 
 - Choose the branch name and the worktree path, as described in [Naming](#naming).
-- If the project does not ignore `.worktrees/`, as described in `git.md`, warn that the main worktree would list the new worktree as untracked.
+- If the project does not ignore `.worktrees/`, as described in `snap/docs/conventions/git.md`, warn that the main worktree would list the new worktree as untracked.
 - Create the branch and its worktree from the start branch with `git worktree add -b <branch> <path>`.
 - Move the uncommitted changes of the item's folder from the main worktree into the new worktree, uncommitted.
 

@@ -4,7 +4,7 @@ description: Take an item of the TODO list of the current project through the st
 argument-hint: [item-id | task description | criteria]
 ---
 
-The stages of the pipeline are described in `pipeline.md` and the definitions it links to, the TODO list in `documentation.md`. This skill defines how a run takes an item through them.
+The stages of the pipeline are described in `snap/agents/workflow/pipeline.md` and the definitions it links to, the TODO list in `snap/docs/documentation.md`. This skill defines how a run takes an item through them.
 
 ## Run
 
@@ -72,7 +72,7 @@ When feedback of the user at an approval changes the task itself, such as its go
   - **The id of an item or an idea**: that item or idea.
   - **A rough task description**: a new item.
   - **Criteria or no input**: run `snap-pipeline-pick` with the criteria.
-- For an idea or a rough task description, choose the id of the new item, as described in `documentation.md`.
+- For an idea or a rough task description, choose the id of the new item, as described in `snap/docs/documentation.md`.
 
 ## Phase 2: Branch
 

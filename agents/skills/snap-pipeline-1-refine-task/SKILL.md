@@ -6,7 +6,7 @@ argument-hint: <item-id | idea | task description>
 
 ## Phase 1: Gather context
 
-- Read `pipeline.md` and `pipeline/documents/1-task.md`.
+- Read `snap/agents/workflow/pipeline.md` and `snap/agents/workflow/pipeline/documents/1-task.md`.
 - Determine what the input names:
   - **An item**: read every file in its folder.
   - **An idea**: its bullet in `ideas.md`.
@@ -16,8 +16,8 @@ argument-hint: <item-id | idea | task description>
 
 ## Phase 2: Analyze
 
-- Draft the task as described in `pipeline/documents/1-task.md`, using what the research found.
-- For a new item without a given id, choose its id: a short slug, as described in `documentation.md`.
+- Draft the task as described in `snap/agents/workflow/pipeline/documents/1-task.md`, using what the research found.
+- For a new item without a given id, choose its id: a short slug, as described in `snap/docs/documentation.md`.
 - Collect the open questions: what the research cannot settle, such as the scope, a priority or a choice between outcomes.
 - Decide how to resolve each open finding.
 - For an idea, decide whether it is worth doing. Recommend dropping one that is resolved, obsolete or not worth its cost.
@@ -34,7 +34,7 @@ argument-hint: <item-id | idea | task description>
 
 - Write `docs/todo/<id>/1-task.md`. Keep the other files of the item.
 - For an idea, remove its bullet from `ideas.md`.
-- Record the resolution of each finding and what resolving the findings changed in `## Findings`, as described in `review-findings.md`.
+- Record the resolution of each finding and what resolving the findings changed in `## Findings`, as described in `snap/agents/workflow/review-findings.md`.
 - Present the task in full.
 
 ## Constraints
