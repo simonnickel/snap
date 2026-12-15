@@ -5,6 +5,7 @@ What a review looks for, in a code change or in written content.
 ## Each finding
 
 - Check it against the source. Drop one that turns out to be intentional.
+- Keep one of doubtful value and state the doubt. Whether it is worth a change is decided when it is resolved.
 
 ## Code
 
