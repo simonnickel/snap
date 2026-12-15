@@ -44,6 +44,7 @@ A subagent does not see this skill, so its prompt names the settings and rules t
 
 When the loop runs on its own, report:
 
+- The scope of the review.
 - A summary of the findings and their resolutions.
 - The findings that are still open or whose resolution was not reviewed.
 - The path of the record.
