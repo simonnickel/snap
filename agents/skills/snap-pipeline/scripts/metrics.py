@@ -68,8 +68,8 @@ def stage_and_step(match):
 
 
 def implied_tool(name):
-    """A tool call every step makes, such as invoking its own skill, which the tool calls leave out."""
-    return name == "SubagentHandback" or name.startswith("Skill snap-pipeline")
+    """A tool call that is part of every run, such as invoking the skill of a step, which the tool calls leave out."""
+    return name == "SubagentHandback" or name.startswith(("Skill snap-pipeline", "Skill snap-refinement-loop"))
 
 
 # MARK: - Transcripts
@@ -337,7 +337,7 @@ def stage_index(stage):
 # MARK: - Findings
 
 def document_findings(folder, stage):
-    """Counts the findings in `## Findings` of the stage's document, as refinement-loop.md records them."""
+    """Counts the findings in `## Findings` of the stage's document, as review-findings.md records them."""
     path = os.path.join(folder, DOCUMENTS[stage])
     if not os.path.exists(path):
         return None
@@ -524,12 +524,15 @@ def render(item, sessions, start, steps, folder):
               "| Stage | Step | # | Agent | Model | Effort | Turns | Time | Cost | Found | Tool calls | Failed | Commits |",
               "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     # Reviews are matched from the end, since the transcripts of an earlier run on the item can be missing. A resolve
-    # step answers the review before it, if that found something, and then the sections of other sources after it.
-    position, candidates = {}, {}
+    # step answers the review before it and all earlier sections that no resolve step answered yet, such as feedback
+    # of the user recorded before the review. `answered` counts the sections that are answered or of an earlier run.
+    position, answered, candidates = {}, {}, {}
     for stage in stages:
-        reviews = [section for section in findings[stage]["sections"] if not section["source"]] if findings.get(stage) else []
+        sections = findings[stage]["sections"] if findings.get(stage) else []
+        reviews = [section for section in sections if not section["source"]]
         review_steps = sum(1 for step in steps if step["stage"] == stage and step["step"] == "review")
         position[stage] = len(reviews) - review_steps
+        answered[stage] = sections.index(reviews[position[stage] - 1]) + 1 if position[stage] > 0 else 0
     for step in steps:
         usage, stage = step["usage"], step["stage"]
         sections = findings[stage]["sections"] if findings.get(stage) else []
@@ -540,20 +543,13 @@ def render(item, sessions, start, steps, folder):
             if 0 < position[stage] <= len(reviews):
                 review = reviews[position[stage] - 1]
                 number, result = review["number"], found(review["kinds"])
-                index = sections.index(review)
-                following = []
-                for section in sections[index + 1:]:
-                    if not section["source"]:
-                        break
-                    following.append(section)
-                candidates[stage] = ([review] if review["kinds"] else []) + following
+                candidates[stage] = sections[answered[stage]:sections.index(review) + 1]
             else:
                 result = "not recorded"
                 candidates[stage] = []
         elif step["step"] == "resolve" and candidates.get(stage):
-            number = candidates[stage][0]["number"]
-            if len(candidates[stage]) > 1:
-                candidates[stage].pop(0)
+            number = ", ".join(section["number"] for section in candidates[stage] if section["kinds"])
+            answered[stage] = sections.index(candidates[stage][-1]) + 1
         agent = step["agent"] + (f" (+{usage['helpers']} subagent{'s' if usage['helpers'] > 1 else ''})" if usage["helpers"] else "")
         lines.append(" | ".join([
             f"| {stage}", step["step"], number, agent, ", ".join(sorted(usage["models"])) or "–",
