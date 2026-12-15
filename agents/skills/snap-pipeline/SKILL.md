@@ -62,13 +62,6 @@ In both modes:
 - Changes to the code are applied and committed without asking, only on the item's branch.
 - The stage's document stays uncommitted, since the run commits it at the end of the stage.
 
-### Return to the task
-
-When feedback of the user at an approval changes the task itself, such as its goal or requirements:
-
-- The run stops the current stage and returns to [Phase 3](#phase-3-task).
-- The run continues with the Plan stage, revising the existing documents and resolving their open findings.
-
 ## Phase 1: Start
 
 - Take the item from the arguments:
