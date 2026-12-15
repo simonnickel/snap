@@ -16,6 +16,7 @@ of this script for another item stops the count until the item is named again.
 
 import argparse
 import glob
+import itertools
 import json
 import os
 import re
@@ -113,17 +114,17 @@ class Transcript:
     def __init__(self):
         self.seen = set()
         self.tool_names = {}
-        self.question_times = {}
+        self.questions = set()
         self.commit_calls = {}
 
 
 def new_usage():
     return {"turns": 0, "input": 0, "cache_write_5m": 0, "cache_write_1h": 0, "cache_read": 0, "output": 0,
-            "tools": {}, "failed": {}, "commits": 0, "amends": 0, "start": None, "end": None,
-            "models": set(), "efforts": set(), "first_context": None, "waiting": 0.0, "tool_ids": set(), "helpers": 0, "intervals": []}
+            "tools": {}, "failed": {}, "commits": 0, "amends": 0, "start": None,
+            "models": set(), "efforts": set(), "first_context": None, "tool_ids": set(), "helpers": 0, "intervals": []}
 
 
-def add_turn(usage, entry, transcript):
+def add_turn(usage, entry, transcript, resumes=False):
     """Adds an assistant entry. Entries of one API response share the message id and its usage."""
     message = entry["message"]
     for part in message.get("content", []):
@@ -133,12 +134,12 @@ def add_turn(usage, entry, transcript):
                 name = "Skill " + part.get("input", {}).get("skill", "")
             transcript.tool_names[part.get("id")] = name
             usage["tool_ids"].add(part.get("id"))
-            if name == "AskUserQuestion" and parse_time(entry):
-                transcript.question_times[part.get("id")] = parse_time(entry)
+            if name == "AskUserQuestion":
+                transcript.questions.add(part.get("id"))
             usage["tools"][name] = usage["tools"].get(name, 0) + 1
             if name == "Bash":
                 transcript.commit_calls[part.get("id")] = (usage, *git_commits(str(part.get("input", {}).get("command", ""))))
-    add_time(usage, entry)
+    add_time(usage, entry, resumes)
     if message.get("id") in transcript.seen:
         return
     transcript.seen.add(message.get("id"))
@@ -160,7 +161,7 @@ def add_turn(usage, entry, transcript):
         usage["efforts"].add(entry["effort"])
 
 
-def add_results(usage, entry, transcript):
+def add_results(usage, entry, transcript, resumes=False):
     content = entry["message"].get("content")
     if isinstance(content, list):
         for part in content:
@@ -171,34 +172,36 @@ def add_results(usage, entry, transcript):
             if not part.get("is_error"):
                 caller["commits"] += commits
                 caller["amends"] += amends
-            asked = transcript.question_times.get(part.get("tool_use_id"))
-            if asked and parse_time(entry):
-                usage["waiting"] += (parse_time(entry) - asked).total_seconds()
+            resumes = resumes or part.get("tool_use_id") in transcript.questions
             if part.get("is_error"):
                 name = transcript.tool_names.get(part.get("tool_use_id"), "unknown")
                 usage["failed"][name] = usage["failed"].get(name, 0) + 1
-    add_time(usage, entry)
+    add_time(usage, entry, resumes)
 
 
-def add_time(usage, entry):
+def add_time(usage, entry, resumes=False):
+    """Extends the latest interval to the entry. An entry that resumes the work, such as after a wait for the user,
+    starts a new interval, so the time before it is not counted."""
     time = parse_time(entry)
     if time:
         usage["start"] = min(usage["start"] or time, time)
-        usage["end"] = max(usage["end"] or time, time)
+        if resumes or not usage["intervals"]:
+            usage["intervals"].append((time, time))
+        else:
+            start, end = usage["intervals"][-1]
+            usage["intervals"][-1] = (min(start, time), max(end, time))
 
 
 def merge(target, source):
-    for key in ("turns", "input", "cache_write_5m", "cache_write_1h", "cache_read", "output", "commits", "amends", "waiting", "helpers"):
+    for key in ("turns", "input", "cache_write_5m", "cache_write_1h", "cache_read", "output", "commits", "amends", "helpers"):
         target[key] += source[key]
     target["tool_ids"] |= source["tool_ids"]
     for key in ("tools", "failed"):
         for name, count in source[key].items():
             target[key][name] = target[key].get(name, 0) + count
-    for time in (source["start"], source["end"]):
-        if time:
-            target["start"] = min(target["start"] or time, time)
-            target["end"] = max(target["end"] or time, time)
-    target["intervals"] += source["intervals"] or ([(source["start"], source["end"])] if source["start"] else [])
+    if source["start"]:
+        target["start"] = min(target["start"] or source["start"], source["start"])
+    target["intervals"] += source["intervals"]
     target["models"] |= source["models"]
     target["efforts"] |= source["efforts"]
 
@@ -271,7 +274,7 @@ def main_steps(path, item):
                 isinstance(part, dict) and metrics_call(part) and names(metrics_call(part), item)
                 for part in entry["message"].get("content", [])):
             end = parse_time(entry)
-    stages, stage, transcript, last_time = {}, None, Transcript(), None
+    stages, stage, previous, transcript = {}, None, None, Transcript()
     for entry in entries:
         time = parse_time(entry)
         if end and time and time > end:
@@ -290,14 +293,11 @@ def main_steps(path, item):
                 if match:
                     stage = stage_and_step(match)[0] if match.group(1) == item else None
             if stage:
-                add_turn(stages.setdefault(stage, new_usage()), entry, transcript)
+                add_turn(stages.setdefault(stage, new_usage()), entry, transcript, resumes=stage != previous)
+            previous = stage
         elif kind == "user" and stage:
-            usage = stages.setdefault(stage, new_usage())
-            if (entry.get("origin") or {}).get("kind") == "human" and last_time and time:
-                usage["waiting"] += (time - last_time).total_seconds()
-            add_results(usage, entry, transcript)
-        if time:
-            last_time = time
+            is_human = (entry.get("origin") or {}).get("kind") == "human"
+            add_results(stages[stage], entry, transcript, resumes=is_human)
     return [{"stage": stage, "step": "run", "agent": "main session", "starts_agent": False, "usage": usage}
             for stage, usage in stages.items()]
 
@@ -380,9 +380,9 @@ def weighted(usage):
 
 
 def duration(usage):
-    """The time covered by the usage's entries, without gaps between them, such as between the sessions of a resumed
-    run, and without the time the run waits for the user."""
-    intervals = sorted(usage["intervals"] or ([(usage["start"], usage["end"])] if usage["start"] else []))
+    """The time covered by the usage's intervals, without the gaps between them, such as between the sessions of a
+    resumed run or while the run waits for the user."""
+    intervals = sorted(usage["intervals"])
     if not intervals:
         return "–"
     covered, current_start, current_end = 0.0, *intervals[0]
@@ -393,7 +393,7 @@ def duration(usage):
         else:
             current_end = max(current_end, end)
     covered += (current_end - current_start).total_seconds()
-    minutes, seconds = divmod(max(0, int(covered - usage["waiting"])), 60)
+    minutes, seconds = divmod(int(covered), 60)
     return f"{minutes}m {seconds:02d}s"
 
 
@@ -450,12 +450,14 @@ def change_size(folder, start):
             files += 1
             added += int(insertions) if insertions.isdigit() else 0
             deleted += int(deletions) if deletions.isdigit() else 0
-        untracked = subprocess.run(["git", "-C", root, "ls-files", "--others", "--exclude-standard", "--", *pathspecs],
-                                   capture_output=True, text=True).stdout.splitlines()
-        for path in untracked:
+        untracked = subprocess.run(["git", "-C", root, "ls-files", "-z", "--others", "--exclude-standard", "--", *pathspecs],
+                                   capture_output=True, text=True).stdout.split("\0")
+        for path in filter(None, untracked):
             files += 1
-            with open(os.path.join(root, path), errors="ignore") as file:
-                added += sum(1 for _ in file)
+            # An untracked path can also be a symlink to a folder or a nested repository, which have no lines.
+            if os.path.isfile(os.path.join(root, path)):
+                with open(os.path.join(root, path), errors="ignore") as file:
+                    added += sum(1 for _ in file)
         return f"{files} files, +{added} −{deleted}" if files else "no changes"
 
     return f"{stat(['.', *[':(exclude)' + path for path in documents]])}. Item documents without `metrics.md`: {stat(documents + outputs)}."
@@ -488,7 +490,7 @@ def render(item, sessions, start, steps, folder):
         f"- **Start commit**: `{start}`" if start else "- **Start commit**: –",
         f"- **Change**: {change_size(folder, start)}",
         "- **Commits**: counted from the git commands of the run up to the call that wrote this file, so the commit that adds this file is not included.",
-        "- **Time**: from the first to the last entry, without the time the run waits for the user.",
+        "- **Time**: from the first to the last entry, without the time the run waits for the user or works on another stage.",
         "- **Cost**: tokens weighted by price relative to an input token: cache write ×1.25 (5 min) or ×2 (1 h), cache read ×0.1, output ×5.",
         f"- **Subagent start**: median context of {tokens(statistics.median(starts))} tokens in the first turn of {len(starts)} subagents." if starts else "- **Subagent start**: –",
         f"- **Main session context**: average {tokens(context(main) / main['turns'])} tokens per turn over {main['turns']} turns." if main["turns"] else "- **Main session context**: –",
@@ -525,7 +527,9 @@ def render(item, sessions, start, steps, folder):
               "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     # Reviews are matched from the end, since the transcripts of an earlier run on the item can be missing. A resolve
     # step answers the review before it and all earlier sections that no resolve step answered yet, such as feedback
-    # of the user recorded before the review. `answered` counts the sections that are answered or of an earlier run.
+    # of the user recorded before the review. Without such a section left, it answers the feedback recorded after the
+    # review: one section if another resolve step follows directly, otherwise all of them. `answered` counts the
+    # sections that are answered or of an earlier run.
     position, answered, candidates = {}, {}, {}
     for stage in stages:
         sections = findings[stage]["sections"] if findings.get(stage) else []
@@ -533,7 +537,7 @@ def render(item, sessions, start, steps, folder):
         review_steps = sum(1 for step in steps if step["stage"] == stage and step["step"] == "review")
         position[stage] = len(reviews) - review_steps
         answered[stage] = sections.index(reviews[position[stage] - 1]) + 1 if position[stage] > 0 else 0
-    for step in steps:
+    for index, step in enumerate(steps):
         usage, stage = step["usage"], step["stage"]
         sections = findings[stage]["sections"] if findings.get(stage) else []
         reviews = [section for section in sections if not section["source"]]
@@ -547,9 +551,15 @@ def render(item, sessions, start, steps, folder):
             else:
                 result = "not recorded"
                 candidates[stage] = []
-        elif step["step"] == "resolve" and candidates.get(stage):
-            number = ", ".join(section["number"] for section in candidates[stage] if section["kinds"])
-            answered[stage] = sections.index(candidates[stage][-1]) + 1
+        elif step["step"] == "resolve":
+            reviewed = sections.index(reviews[position[stage] - 1]) + 1 if position[stage] > 0 else 0
+            if answered[stage] >= reviewed or not any(section["kinds"] for section in candidates.get(stage, [])):
+                feedback = list(itertools.takewhile(lambda section: section["source"], sections[max(answered[stage], reviewed):]))
+                following = next((other["step"] for other in steps[index + 1:] if other["stage"] == stage), None)
+                candidates[stage] = (feedback[:1] if following == "resolve" else feedback) or candidates.get(stage, [])
+            if candidates.get(stage):
+                number = ", ".join(section["number"] for section in candidates[stage] if section["kinds"])
+                answered[stage] = sections.index(candidates[stage][-1]) + 1
         agent = step["agent"] + (f" (+{usage['helpers']} subagent{'s' if usage['helpers'] > 1 else ''})" if usage["helpers"] else "")
         lines.append(" | ".join([
             f"| {stage}", step["step"], number, agent, ", ".join(sorted(usage["models"])) or "–",
@@ -593,8 +603,10 @@ def main():
         sys.exit("metrics.py: no session given and $CLAUDE_CODE_SESSION_ID is not set")
 
     steps = collect_steps(sessions, item)
+    # Rendered before the file is opened, since opening it clears the recorded sessions and start commit.
+    content = render(item, sessions, start, steps, folder)
     with open(output, "w") as file:
-        file.write(render(item, sessions, start, steps, folder))
+        file.write(content)
     print(f"Wrote {output}: {len(steps)} steps from {len(sessions)} session(s).")
     for warning in WARNINGS:
         print(f"Warning: {warning}.")
