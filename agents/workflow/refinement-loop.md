@@ -1,14 +1,14 @@
 # Refinement Loop
 
-A loop that improves an existing result, such as a document or a code change, by alternating two steps: a review finds problems without changing the result, and resolve answers them. It ends when a review finds nothing new or a limit is reached. The setup defines what the loop refines and against which criteria.
+A loop that improves an existing result, such as a document or a code change, by repeating two steps: a review records findings, such as issues to fix or improvements worth making, and resolve answers them.
 
 ## Setup
 
 Whoever runs the loop, such as a person, a skill or an instruction, sets up:
 
-- **Review**: who reviews the result, and the criteria it reviews against.
-- **Resolve**: who resolves the open findings.
-- **Record**: where the findings are recorded, such as a section of a document.
+- **Review**: the instructions for reviewing the result.
+- **Resolve**: the instructions for resolving the open findings.
+- **Record**: where the findings are recorded.
 - **Limit** (optional): the most iterations the loop runs, 3 by default.
 - **End** (optional): what happens with the result and its open findings once the loop ends. Without one, the open findings are presented to the user, who decides how to proceed.
 
@@ -50,9 +50,9 @@ The record holds one section per review. A new loop on the same record continues
   - **Found**: a line on what the review found, or "nothing", added by the review.
   - **Resolved**: a line on what resolving the findings changed, added by resolve, so it shows whether the iterations made progress.
   - **`#### <review>.<n> <Finding>`** — The id of the finding and a headline that names the problem, such as `2.1 Empty input is not handled`.
-    - **Kind**: the name of the review criterion it fails, such as `correctness`.
+    - **Kind**: the name of the review criterion it falls under, such as `correctness`.
     - **Location**: where it applies, such as a file and line or a section.
-    - **Problem**: what is wrong and why, so that it can be resolved without the context it was found in.
+    - **Problem**: what is wrong or could be better and why, so that it can be resolved without the context it was found in.
     - **Suggestion**: how to resolve it.
     - **Repeats** (only for a finding recorded again): the id of the latest finding it repeats.
     - **Resolution**: open, until resolve records how it resolved the finding.
