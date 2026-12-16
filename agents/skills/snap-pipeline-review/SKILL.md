@@ -12,7 +12,7 @@ The change is the commits since the start commit and the uncommitted changes. Wi
 
 - Read `snap/agents/workflow/recording-findings.md`.
 - For an item:
-  - Read `snap/agents/workflow/pipeline.md`, `snap/agents/workflow/pipeline/decisions.md` and the definition of the stage's document.
+  - Read `snap/agents/workflow/pipeline/pipeline-overview.md`, `snap/agents/workflow/recording-decisions.md` and the definition of the stage's document.
   - Read the document of the stage, including the findings of earlier reviews, and the documents of the earlier stages.
   - For the Task stage, look up whether each item the task waits for is in `done/`.
 - For the Implementation stage, or without an item, read the change and the code around it that is needed to understand it.
@@ -27,7 +27,7 @@ The change is the commits since the start commit and the uncommitted changes. Wi
   - For an item, the document of the stage as written content.
   - For the Implementation stage, or without an item, the change: its code and the written content it changes.
   - For the Handover stage, the uncommitted changes, such as the removed mentions of the item.
-- For an item, go through the shared review criteria of `snap/agents/workflow/pipeline.md` and the review criteria of the document's definition, and collect a finding for each one that applies.
+- For an item, go through the shared review criteria of `snap/agents/workflow/pipeline/pipeline-overview.md` and the review criteria of the document's definition, and collect a finding for each one that applies.
 - For the Implementation stage, collect a finding for each check of the plan's `## Verification` that fails or was not done, and for each requirement of the task that the change does not meet.
 - Record a problem that several criteria find only once.
 - Leave out a finding that is already recorded, as described in `snap/agents/workflow/recording-findings.md`.

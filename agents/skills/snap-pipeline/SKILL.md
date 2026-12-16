@@ -4,7 +4,7 @@ description: Take an item of the TODO list of the current project through the st
 argument-hint: [item-id | task description | criteria]
 ---
 
-The stages of the pipeline are described in `snap/agents/workflow/pipeline.md` and the definitions it links to, the TODO list in `snap/docs/documentation.md`. This skill defines how a run takes an item through them.
+The stages of the pipeline are described in `snap/agents/workflow/pipeline/pipeline-overview.md` and the definitions it links to, the TODO list in `snap/docs/documentation.md`. This skill defines how a run takes an item through them.
 
 ## Run
 

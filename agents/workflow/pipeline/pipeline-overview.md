@@ -20,14 +20,14 @@ An item moves through the stages in order.
 
 ## Documents
 
-Each stage writes a document (such as `2-plan.md`) in the folder of the item. Its definition in [`pipeline/documents/`](pipeline/documents/) describes the content and review criteria. Read it before working on the stage. Further sections can be added where needed.
+Each stage writes a document (such as `2-plan.md`) in the folder of the item. Its definition in [`stage-documents/`](stage-documents/) describes the content and review criteria. Read it before working on the stage. Further sections can be added where needed.
 
 ### Shared sections
 
 Additional sections for each stage.
 
-- **`## Decisions`** (optional) — Each decision made in the stage, as described in [pipeline/decisions.md](pipeline/decisions.md).
-- **`## Findings`** (optional) — The findings of each review, as described in [recording-findings.md](recording-findings.md), so that recurring problems point to what the documentation lacks.
+- **`## Decisions`** (optional) — Each decision made in the stage, as described in [recording-decisions.md](../recording-decisions.md).
+- **`## Findings`** (optional) — The findings of each review, as described in [recording-findings.md](../recording-findings.md), so that recurring problems point to what the documentation lacks.
 
 ### Shared review criteria
 
@@ -36,4 +36,4 @@ What a review checks in every document, in addition to the review criteria in it
 - **Missing section**: a required section is missing.
 - **Open question**: the document has an open question, other than one the item exists to answer.
 - **Contradicts earlier stage**: the document contradicts the documents of earlier stages, and no decision records why.
-- **Missing decision**: a decision worth recording, as described in [pipeline/decisions.md](pipeline/decisions.md), is missing from `## Decisions`, or its reason does not hold.
+- **Missing decision**: a decision worth recording, as described in [recording-decisions.md](../recording-decisions.md), is missing from `## Decisions`, or its reason does not hold.

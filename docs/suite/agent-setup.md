@@ -8,7 +8,7 @@ Only Claude Code is fully supported. Other tools get the skills, but the setup d
 
 Each session loads the layers that apply to where it was started, through the files in "Expected setup".
 
-- **Global** — `snap/agents/AGENTS-global.md`, `snap/docs/documentation.md`, every convention file via `snap/docs/conventions/index.md` and `snap/agents/workflow/pipeline.md`.
+- **Global** — `snap/agents/AGENTS-global.md`, `snap/docs/documentation.md`, every convention file via `snap/docs/conventions/index.md` and `snap/agents/workflow/pipeline/pipeline-overview.md`.
 - **Suite** — `snap/agents/AGENTS-shared.md` and the docs it imports.
 - **Package** — `<package>/AGENTS.md`.
 - **Skills** — `snap/agents/skills/`, copied into the skill folders and available in every project.

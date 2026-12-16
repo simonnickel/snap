@@ -10,7 +10,7 @@ The change is the commits since the start commit and the uncommitted changes. Wi
 
 ## Phase 1: Gather context
 
-- Read `snap/agents/workflow/pipeline.md`, `snap/agents/workflow/pipeline/decisions.md` and `snap/agents/workflow/pipeline/documents/3-implementation.md`.
+- Read `snap/agents/workflow/pipeline/pipeline-overview.md`, `snap/agents/workflow/recording-decisions.md` and `snap/agents/workflow/pipeline/stage-documents/3-implementation.md`.
 - Read the item's `1-task.md`, `2-plan.md` and the code the steps touch.
 - When resolving findings, read `3-implementation.md`, the change and the open findings in `## Findings` of `3-implementation.md`.
 
@@ -37,7 +37,7 @@ Then build and test again.
 
 ## Phase 4: Document
 
-- Write `3-implementation.md` as described in `snap/agents/workflow/pipeline/documents/3-implementation.md`.
+- Write `3-implementation.md` as described in `snap/agents/workflow/pipeline/stage-documents/3-implementation.md`.
 - Record the resolution of each finding and what resolving the findings changed in `## Findings`, as described in `snap/agents/workflow/recording-findings.md`.
 
 ## Phase 5: Report

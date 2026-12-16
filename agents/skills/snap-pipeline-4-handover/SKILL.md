@@ -10,7 +10,7 @@ The change is the commits since the start commit and the uncommitted changes. Wi
 
 ## Phase 1: Gather context
 
-- Read `snap/agents/workflow/pipeline.md` and `snap/agents/workflow/pipeline/documents/4-handover.md`.
+- Read `snap/agents/workflow/pipeline/pipeline-overview.md` and `snap/agents/workflow/pipeline/stage-documents/4-handover.md`.
 - Read every document of the item and the change.
 - If `4-handover.md` exists, read the open findings in its `## Findings`.
 
@@ -23,7 +23,7 @@ The change is the commits since the start commit and the uncommitted changes. Wi
 
 ## Phase 3: Write
 
-- Write `4-handover.md` as described in `snap/agents/workflow/pipeline/documents/4-handover.md`.
+- Write `4-handover.md` as described in `snap/agents/workflow/pipeline/stage-documents/4-handover.md`.
 - When making the handover:
   - Remove the mentions of the item, such as `TODO-<id>` comments and the lines of other items that wait for it.
   - Move the item's folder to `done/` and fix the relative links it contains.

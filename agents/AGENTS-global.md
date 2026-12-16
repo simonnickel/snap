@@ -2,7 +2,7 @@
 
 @../docs/conventions/index.md
 
-@workflow/pipeline.md
+@workflow/pipeline/pipeline-overview.md
 
 # Agent Instructions
 

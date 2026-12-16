@@ -18,7 +18,7 @@ Loaded in every project on this machine, as described in `snap/docs/suite/agent-
 - **`snap/docs/conventions/`** — Rules for the work itself in any project, such as code and writing style. They bind every author, human or agent.
   - **`snap/docs/conventions/index.md`** — Imports every convention file. A new file only loads once listed here.
 - **`snap/agents/workflow/`** — Processes an agent follows across several skills.
-  - **`snap/agents/workflow/pipeline.md`** — Loaded in every project. Describes the stages an item of the TODO list moves through and links to the definitions of their documents, which are read when needed.
+  - **`snap/agents/workflow/pipeline/pipeline-overview.md`** — Loaded in every project. Describes the stages an item of the TODO list moves through and links to the definitions of their documents, which are read when needed.
 - **`snap/agents/skills/`** — Recurring multi-step workflows.
 
 ## SNAP suite
@@ -65,7 +65,7 @@ Add one when there is content for it, not upfront.
   - **`<id>/`** — One item, with a short slug as its id, such as `error-handling`.
     - Documentation that an item affects links to its folder, such as `see [error-handling](docs/todo/error-handling/)`.
   - **`done/`** — Finished items, kept for reference.
-  - Its items move through the pipeline in `snap/agents/workflow/pipeline.md`.
+  - Its items move through the pipeline in `snap/agents/workflow/pipeline/pipeline-overview.md`.
 
 ## Source comments
 
