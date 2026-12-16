@@ -38,7 +38,7 @@ Then build and test again.
 ## Phase 4: Document
 
 - Write `3-implementation.md` as described in `snap/agents/workflow/pipeline/documents/3-implementation.md`.
-- Record the resolution of each finding and what resolving the findings changed in `## Findings`, as described in `snap/agents/workflow/review-findings.md`.
+- Record the resolution of each finding and what resolving the findings changed in `## Findings`, as described in `snap/agents/workflow/recording-findings.md`.
 
 ## Phase 5: Report
 

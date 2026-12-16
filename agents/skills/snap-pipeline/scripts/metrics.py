@@ -337,7 +337,7 @@ def stage_index(stage):
 # MARK: - Findings
 
 def document_findings(folder, stage):
-    """Counts the findings in `## Findings` of the stage's document, as review-findings.md records them."""
+    """Counts the findings in `## Findings` of the stage's document, as recording-findings.md records them."""
     path = os.path.join(folder, DOCUMENTS[stage])
     if not os.path.exists(path):
         return None

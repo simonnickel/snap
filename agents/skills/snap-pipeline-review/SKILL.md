@@ -10,7 +10,7 @@ The change is the commits since the start commit and the uncommitted changes. Wi
 
 ## Phase 1: Gather context
 
-- Read `snap/agents/workflow/review-findings.md`.
+- Read `snap/agents/workflow/recording-findings.md`.
 - For an item:
   - Read `snap/agents/workflow/pipeline.md`, `snap/agents/workflow/pipeline/decisions.md` and the definition of the stage's document.
   - Read the document of the stage, including the findings of earlier reviews, and the documents of the earlier stages.
@@ -30,11 +30,11 @@ The change is the commits since the start commit and the uncommitted changes. Wi
 - For an item, go through the shared review criteria of `snap/agents/workflow/pipeline.md` and the review criteria of the document's definition, and collect a finding for each one that applies.
 - For the Implementation stage, collect a finding for each check of the plan's `## Verification` that fails or was not done, and for each requirement of the task that the change does not meet.
 - Record a problem that several criteria find only once.
-- Leave out a finding that is already recorded, as described in `snap/agents/workflow/review-findings.md`.
+- Leave out a finding that is already recorded, as described in `snap/agents/workflow/recording-findings.md`.
 
 ## Phase 3: Report
 
-- For an item, record the findings as one new review in `## Findings` of the stage's document, as described in `snap/agents/workflow/review-findings.md`, with each resolution open. Without a finding, record the review without findings.
+- For an item, record the findings as one new review in `## Findings` of the stage's document, as described in `snap/agents/workflow/recording-findings.md`, with each resolution open. Without a finding, record the review without findings.
 - Without an item, report the findings in the same format, or report that there is no finding.
 - With `--brief`, reply only with the `Found` summary of the review and the ids of all open findings, including those of earlier reviews.
 

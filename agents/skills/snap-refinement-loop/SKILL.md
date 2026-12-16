@@ -13,7 +13,7 @@ Take the settings from the arguments, or from the skill that runs the loop:
 | **Subject** | What to refine | — |
 | **Review** | The instructions for reviewing the subject | [Default rules](#review) |
 | **Resolve** | The instructions for resolving the open findings | [Default rules](#resolve) |
-| **Record** | Where the findings are recorded, as described in `snap/agents/workflow/review-findings.md` | A temporary file outside the project |
+| **Record** | Where the findings are recorded, as described in `snap/agents/workflow/recording-findings.md` | A temporary file outside the project |
 | **Limit** | The most iterations the loop runs | 3 |
 
 ## Phase 2: Iterate

@@ -1,10 +1,16 @@
-# Review Findings
+# Recording Findings
 
-How the findings of a review and their resolutions are recorded. The record is the place that holds them.
+Which findings of a review are recorded, and how they and their resolutions are recorded. The record is the place that holds them.
 
-## Record
+## What to record
 
-A finding is recorded once. A review leaves out a finding that is still open, or that a resolution or a recorded decision already covers. It records the finding again, with the reason, only if its fix did not work or the reason of its resolution or decision does not hold.
+Don't record a finding that:
+
+- Is already recorded and open.
+- Was rejected, unless its reason does not hold.
+- Is covered by a recorded decision, unless the reason of the decision does not hold.
+
+## How to record
 
 The record holds one section per review, numbered across all reviews on the same record. The headings assume a record in a `##` section of a document, and shift with it.
 

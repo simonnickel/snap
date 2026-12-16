@@ -35,7 +35,7 @@ argument-hint: <item-id | idea | task description>
 - Write `docs/todo/<id>/1-task.md`. Keep the other files of the item.
 - Record each decision, including those of the user, as described in `snap/agents/workflow/pipeline/decisions.md`.
 - For an idea, remove its bullet from `ideas.md`.
-- Record the resolution of each finding and what resolving the findings changed in `## Findings`, as described in `snap/agents/workflow/review-findings.md`.
+- Record the resolution of each finding and what resolving the findings changed in `## Findings`, as described in `snap/agents/workflow/recording-findings.md`.
 - Present the task in full.
 
 ## Constraints
