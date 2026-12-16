@@ -1,30 +1,30 @@
 # Pipeline
 
-How an item of the TODO list moves from an idea to a finished change.
+The pipeline defines how to move an item of the TODO list from an idea to a finished change.
 
 ## Goals
 
-- **Resumable** — The work can be continued from the documents alone, without the conversation that produced them.
+- **Resumable** — The work can be continued from the documents alone.
 - **Verifiable** — The result of each stage can be checked against the documents of the earlier stages.
-- **Traceable** — The reasons behind the change can be followed from the task through the decisions.
-- **Self-improving** — Knowledge gained while working flows back into the documentation of the repository.
+- **Traceable** — Decisions are recorded with their reasons.
+- **Self-improving** — Knowledge gained while working flows back into the documentation.
 
 ## Stages
 
 An item moves through the stages in order.
 
-1. **Task** — Defines what to do and the context needed for it.
-2. **Plan** — Decides how to reach the goal of the task.
-3. **Implementation** — Makes and documents the change that the plan describes.
-4. **Handover** — Hands the finished change over to the user, moves the item to `done/` and removes its mentions.
+1. **Task** — Define what to do and the necessary context.
+2. **Plan** — Decide how to reach the goal of the task.
+3. **Implementation** — Make and document the change that the plan describes.
+4. **Handover** — Clean up and present the finished change to the user.
 
 ## Documents
 
-Each stage writes a document named after its number and name, such as `2-plan.md` for the Plan stage, in the folder of the item. [`pipeline/documents/`](pipeline/documents/) holds the definition of each document under the same name, describing its content and review criteria. Read it before working on the stage.
+Each stage writes a document (such as `2-plan.md`) in the folder of the item. Its definition in [`pipeline/documents/`](pipeline/documents/) describes the content and review criteria. Read it before working on the stage. Further sections can be added where needed.
 
 ### Shared sections
 
-In addition to the sections of its definition, every document can add these sections. It can also add further sections as it needs them.
+Additional sections for each stage.
 
 - **`## Decisions`** (optional, not in `1-task.md`) — Each decision made in the stage, as described in [pipeline/decisions.md](pipeline/decisions.md).
 - **`## Findings`** (optional) — The findings of each review, as described in [review-findings.md](review-findings.md#record), so that recurring problems point to what the documentation lacks.
