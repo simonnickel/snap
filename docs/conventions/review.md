@@ -28,6 +28,8 @@ Written content covers documentation, comments, AGENTS.md, README, skills and si
 - **Conventions**: code samples that violate them.
 - **Misplaced**: content that belongs in another file.
 - **Redundant**: content already covered elsewhere.
+- **Missing context**: content that cannot be understood without context it does not contain or reference.
+- **Self-contradiction**: parts of the file that contradict each other.
 
 ### Against the source
 

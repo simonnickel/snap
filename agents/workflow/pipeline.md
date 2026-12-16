@@ -35,7 +35,5 @@ What a review checks in every document, in addition to the review criteria in it
 
 - **Missing section**: a required section is missing.
 - **Open question**: the document has an open question, other than one the item exists to answer.
-- **Missing context**: the document cannot be understood without context it does not contain or reference.
-- **Self-contradiction**: parts of the document contradict each other.
 - **Contradicts earlier stage**: the document contradicts the documents of earlier stages, and no decision records why.
 - **Missing decision**: a decision worth recording, as described in [pipeline/decisions.md](pipeline/decisions.md), is missing from `## Decisions`, or its reason does not hold.
