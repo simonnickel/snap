@@ -4,11 +4,11 @@ Which findings of a review are recorded, and how they and their resolutions are 
 
 ## What to record
 
-Don't record a finding that:
-
-- Is already recorded and open.
-- Was rejected, unless its reason does not hold.
-- Is covered by a recorded decision, unless the reason of the decision does not hold.
+- **Record** every finding of the review that is not skipped below, including one of doubtful value.
+- **Skip** a finding that:
+  - Is already recorded and open.
+  - Was rejected, unless its reason does not hold.
+  - Is covered by a recorded decision, unless the reason of the decision does not hold.
 
 ## How to record
 
