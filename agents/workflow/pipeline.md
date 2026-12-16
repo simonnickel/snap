@@ -26,7 +26,7 @@ Each stage writes a document (such as `2-plan.md`) in the folder of the item. It
 
 Additional sections for each stage.
 
-- **`## Decisions`** (optional, not in `1-task.md`) — Each decision made in the stage, as described in [pipeline/decisions.md](pipeline/decisions.md).
+- **`## Decisions`** (optional) — Each decision made in the stage, as described in [pipeline/decisions.md](pipeline/decisions.md).
 - **`## Findings`** (optional) — The findings of each review, as described in [review-findings.md](review-findings.md#record), so that recurring problems point to what the documentation lacks.
 
 ### Shared review criteria
