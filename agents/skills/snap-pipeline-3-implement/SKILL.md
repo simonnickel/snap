@@ -29,9 +29,8 @@ When implementing the plan:
 
 When resolving findings, decide for each finding how to resolve it:
 
-- **Fix**: change the code and amend the commit it belongs to, as described in `snap/docs/conventions/git.md`.
-- **Record**: keep the code and record the limitation or deviation as a decision.
-- **Reject**: record why the finding does not hold or is not worth the change as its resolution, so a later review leaves it out.
+- **Fix**: change the code and amend the commit it belongs to, as described in `snap/docs/conventions/git.md`. For a deviation that only lacks a decision, keep the code and record the decision.
+- **Reject**: record why the finding does not hold or is not worth the change as its resolution, so a later review leaves it out. Record an accepted limitation as a decision.
 
 Then build and test again.
 

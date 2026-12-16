@@ -24,4 +24,5 @@ The record holds one section per review, numbered across all reviews on the same
     - **Problem**: what is wrong or could be better and why, so that it can be resolved without the context it was found in.
     - **Suggestion**: how to resolve it.
     - **Repeats** (only for a finding recorded again): the id of the latest finding it repeats.
-    - **Resolution**: open, until the finding is resolved. Then fixed, rejected with the reason or, where decisions are recorded, recorded as a decision.
+    - **Resolution**: open, until the finding is resolved. Then fixed, or rejected with the reason.
+      - A finding alone is no reason to record a decision. If the resolution makes one that is [worth recording](recording-decisions.md) on its own, name its question here instead of the reason.
