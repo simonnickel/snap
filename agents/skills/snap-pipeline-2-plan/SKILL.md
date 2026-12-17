@@ -17,7 +17,7 @@ argument-hint: <item-id> [--brief]
 - Answer each one, weighing the options against the conventions and principles.
 - Verify the assumptions the plan relies on where possible, such as how a tool or an API behaves.
 - Record each decision as described in `snap/agents/workflow/recording-decisions.md`.
-- When resolving findings, resolve each one.
+- When resolving findings, resolve each open finding as described in `snap/agents/workflow/resolving-findings.md`.
 
 ## Phase 3: Write
 

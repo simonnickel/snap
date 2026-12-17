@@ -4,6 +4,8 @@
 
 @workflow/pipeline/pipeline-overview.md
 
+@workflow/resolving-findings.md
+
 # Agent Instructions
 
 ## Responses

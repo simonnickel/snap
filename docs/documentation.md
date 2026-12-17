@@ -19,6 +19,7 @@ Loaded in every project on this machine, as described in `snap/docs/suite/agent-
   - **`snap/docs/conventions/index.md`** — Imports every convention file. A new file only loads once listed here.
 - **`snap/agents/workflow/`** — Processes an agent follows across several skills.
   - **`snap/agents/workflow/pipeline/pipeline-overview.md`** — Loaded in every project. Describes the stages an item of the TODO list moves through and links to the definitions of their documents, which are read when needed.
+  - **`snap/agents/workflow/resolving-findings.md`** — Loaded in every project. How to resolve the findings of a review, in a skill or in a conversation.
 - **`snap/agents/skills/`** — Recurring multi-step workflows.
 
 ## SNAP suite

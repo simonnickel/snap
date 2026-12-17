@@ -27,10 +27,10 @@ When implementing the plan:
 
 ## Phase 3: Resolve findings
 
-When resolving findings, decide for each finding how to resolve it:
+When resolving findings, resolve each open finding as described in `snap/agents/workflow/resolving-findings.md`:
 
 - **Fix**: change the code and amend the commit it belongs to, as described in `snap/docs/conventions/git.md`. For a deviation that only lacks a decision, keep the code and record the decision.
-- **Reject**: record why the finding does not hold or is not worth the change as its resolution, so a later review leaves it out. Record an accepted limitation as a decision.
+- **Reject**: record the reason as its resolution, so a later review leaves it out. Record an accepted limitation as a decision.
 
 Then build and test again.
 

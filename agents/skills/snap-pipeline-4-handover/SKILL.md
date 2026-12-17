@@ -27,7 +27,8 @@ The change is the commits since the start commit and the uncommitted changes. Wi
 - When making the handover:
   - Remove the mentions of the item, such as `TODO-<id>` comments and the lines of other items that wait for it.
   - Move the item's folder to `done/` and fix the relative links it contains.
-- Resolve the open findings of `4-handover.md` itself, and record their resolution and what resolving the findings changed in its `## Findings`, as described in `snap/agents/workflow/recording-findings.md`.
+- Resolve each open finding of `4-handover.md` itself as described in `snap/agents/workflow/resolving-findings.md`.
+- Record the resolution of each finding and what resolving the findings changed in `## Findings`, as described in `snap/agents/workflow/recording-findings.md`.
 
 ## Phase 4: Report
 

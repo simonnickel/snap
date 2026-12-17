@@ -36,9 +36,8 @@ A subagent does not see this skill, so its prompt names the settings and rules t
 - Resolve all open findings.
 - Record the resolution of each finding and what resolving the findings changed.
 - Default rules, unless the instructions say otherwise:
-  - Fix each finding, or reject it and record why it does not hold or is not worth the change.
+  - Resolve as described in `snap/agents/workflow/resolving-findings.md`.
   - Decide where a finding leaves a choice, without asking the user.
-  - Reject a finding outside the subject as out of scope, and add it to the TODO list.
   - Apply the changes without asking and leave them uncommitted.
 
 ### Check
