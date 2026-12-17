@@ -1,6 +1,6 @@
 # Recording Findings
 
-Which findings of a review are recorded, and how they and their resolutions are recorded. The record is the place that holds them.
+Which findings of a review are recorded, and how they and their resolutions are recorded.
 
 ## What to record
 
@@ -12,7 +12,9 @@ Which findings of a review are recorded, and how they and their resolutions are 
 
 ## How to record
 
-The record holds one section per review, numbered across all reviews on the same record. The headings assume a record in a `##` section of a document, and shift with it.
+The record is the place that holds the findings. It has one section per review, numbered in the order of the reviews.
+
+The headings assume a record in a `##` section of a document, and shift with it.
 
 - **`### Review <n>`** — The findings of one review and their resolution.
   - **Source** (only for findings from another source than a review): the source, such as `user`.

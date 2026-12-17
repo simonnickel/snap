@@ -1,6 +1,6 @@
 # Recording Decisions
 
-Which decisions are recorded, and how. The record is the place that holds them, such as a section of a document.
+Which decisions are recorded, and how.
 
 ## What to record
 
@@ -18,7 +18,7 @@ Which decisions are recorded, and how. The record is the place that holds them, 
 
 ## How to record
 
-The record holds the decisions that currently apply. A decision that replaces another one in the same record takes its place, and lists the replaced choice in its options.
+The record is the place that holds the decisions that currently apply. A decision that replaces another one in the record takes its place, and lists the replaced choice in its options.
 
 The heading assumes a record in a `##` section of a document, and shifts with it.
 
