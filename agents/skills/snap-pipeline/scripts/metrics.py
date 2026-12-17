@@ -494,7 +494,7 @@ def render(item, sessions, start, steps, folder):
         "- **Cost**: tokens weighted by price relative to an input token: cache write ×1.25 (5 min) or ×2 (1 h), cache read ×0.1, output ×5.",
         f"- **Subagent start**: median context of {tokens(statistics.median(starts))} tokens in the first turn of {len(starts)} subagents." if starts else "- **Subagent start**: –",
         f"- **Main session context**: average {tokens(context(main) / main['turns'])} tokens per turn over {main['turns']} turns." if main["turns"] else "- **Main session context**: –",
-        "- **Limit**: `(limit)` after the reviews of a stage marks a loop that ended by its limit, so the resolutions of its last review were not checked.",
+        "- **Limit**: `(limit)` after the reviews of a stage marks a loop that ended by its limit with findings in its last review, so their resolutions were not checked.",
         "",
         "## Summary",
         "",

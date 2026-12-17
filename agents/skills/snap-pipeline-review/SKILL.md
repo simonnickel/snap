@@ -1,7 +1,7 @@
 ---
 name: snap-pipeline-review
 description: Review the result of a stage of an item of the TODO list of the current project against the review conventions, the review criteria of the stage's document and, for the Implementation stage, the task and the plan, or review a change without an item. Records the findings in the stage's document, or reports them without an item, and changes nothing else. Use for requests to review a stage of an item of the TODO list, a change or a branch, or to check whether a stage is ready.
-argument-hint: [item-id stage] [start-commit] [--brief]
+argument-hint: [item-id stage] [start-commit] [scope] [--brief]
 ---
 
 ## Change
@@ -23,6 +23,7 @@ The change is the commits since the start commit and the uncommitted changes. Wi
 
 ## Phase 2: Analyze
 
+- Limit this phase to the scope from the arguments, if one is given.
 - Review as described in `snap/docs/conventions/review.md`:
   - For an item, the document of the stage as written content.
   - For the Implementation stage, or without an item, the change: its code and the written content it changes.

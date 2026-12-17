@@ -18,7 +18,7 @@ Take the settings from the arguments, or from the skill that runs the loop:
 
 ## Phase 2: Iterate
 
-Repeat these steps until no finding is open after a review, or until the limit is reached.
+Repeat these steps until the review step finds nothing, or until the limit is reached.
 
 A subagent does not see this skill, so its prompt names the settings and rules that apply to its step.
 
@@ -41,11 +41,17 @@ A subagent does not see this skill, so its prompt names the settings and rules t
   - Reject a finding outside the subject as out of scope, and add it to the TODO list.
   - Apply the changes without asking and leave them uncommitted.
 
+### Check
+
+- Review with a scope of the changes the resolve made to the subject and how they fit the rest of it, so a problem the resolve introduced is fixed in the same iteration.
+- Review in the subagent of the review, since it knows the subject and did not make the changes.
+- Resolve the findings as in the resolve step.
+
 ## Phase 3: Report
 
 When the loop runs on its own, report:
 
-- The scope of the review.
+- The subject.
 - A summary of the findings and their resolutions.
 - The findings that are still open or whose resolution was not reviewed.
 - The path of the record.
