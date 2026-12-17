@@ -16,15 +16,19 @@ The record is the place that holds the findings. It has one section per review, 
 
 The headings assume a record in a `##` section of a document, and shift with it.
 
-- **`### Review <n>`** — The findings of one review and their resolution.
+- **`### Review <n>`** — The findings of one review and their resolutions.
   - **Source** (only for findings from another source than a review): the source, such as `user`.
-  - **Found**: a summary of what the review found, or "nothing", added by the review.
+  - **Scope** (only for a review limited to a part): the part it covers, such as the changes of the latest resolve.
+  - **Found**: the number of findings and what they concern in a few words, or "nothing", added by the review.
   - **Resolved**: a summary of what resolving the findings changed, added once they are resolved, so it shows whether the reviews lead to progress.
   - **`#### <review>.<n> <Finding>`** — The id of the finding and a headline that names the problem, such as `2.1 Empty input is not handled`.
     - **Kind**: the name of the review criterion it falls under, such as `correctness`.
-    - **Location**: where it applies, such as a file and line or a section.
+    - **Location**: where it applies, such as a section of a document or a file and line of code.
+    - **Repeats** (only for a finding recorded again): the id of the latest finding it repeats.
     - **Problem**: what is wrong or could be better and why, so that it can be resolved without the context it was found in.
     - **Suggestion**: how to resolve it.
-    - **Repeats** (only for a finding recorded again): the id of the latest finding it repeats.
-    - **Resolution**: open, until the finding is resolved. Then fixed, or rejected with the reason.
+    - **Doubt** (only if there is one): why the finding may not hold or not be worth the change.
+    - **Resolution**: open, until the finding is resolved. Then:
+      - Fixed, with the option chosen and how the fix differs from the suggestion, where either applies.
+      - Rejected, with the reason and the TODO it was added to, if any.
       - A finding alone is no reason to record a decision. If the resolution makes one that is [worth recording](recording-decisions.md) on its own, name its question here instead of the reason.
