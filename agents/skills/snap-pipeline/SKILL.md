@@ -11,9 +11,9 @@ The stages of the pipeline are described in `snap/agents/workflow/pipeline/pipel
 The mode sets where the user approves:
 
 - **Step by step**: the user approves the result of each stage before the next stage starts, or sends it back with feedback.
-- **Autonomous**: the user approves only the task, since every later stage is checked against it.
+- **Autonomous**: the user approves no stage.
 
-The user chooses the mode when approving the task.
+The user chooses the mode at the start of the run.
 
 ## Subagents
 
@@ -27,18 +27,13 @@ The user chooses the mode when approving the task.
   - The start commit of the item's branch, for the steps that read the change.
   - Whether it makes the result or resolves its open findings.
   - As its first line, `Pipeline step: <item-id>, <stage>, <step>`, with the stage `Task`, `Plan`, `Execution` or `Handover` and the step `make`, `review` or `resolve`, so `metrics.py` can assign its usage. A message that continues a subagent for another step starts with its own step line, such as `Pipeline step: <item-id>, Plan, resolve`.
-  - The [rules for Plan and Execution](#rules-for-plan-and-execution), for a step of these stages.
+  - That it works without asking the user:
+    - It answers the questions that come up itself.
+    - It commits changes to the code without asking, only on the item's branch.
+    - It leaves the stage's document uncommitted, since the run commits it at the end of the stage.
   - The argument `--brief`, so it replies only with what the run needs.
 - The documents of the item are the handover between the steps, including the findings to resolve. A report of a subagent is not passed on.
 - The main session reads only what decides the next step, such as which findings are open after the latest review, and leaves the documents and the stage definitions to the subagents.
-
-## Rules for Plan and Execution
-
-In both modes:
-
-- The agent answers the questions that come up itself.
-- Changes to the code are applied and committed without asking, only on the item's branch.
-- The stage's document stays uncommitted, since the run commits it at the end of the stage.
 
 ## Phase 1: Start
 
@@ -47,6 +42,7 @@ In both modes:
   - **A rough task description**: a new item.
   - **Criteria or no input**: run `snap-pipeline-pick` with the criteria.
 - For an idea or a rough task description, choose the id of the new item, as described in `snap/docs/documentation.md`.
+- Ask the user to choose the mode.
 - Set up the branch with `snap-pipeline-branch` in the main session, given the id of the item.
 - Work in the worktree for the rest of the run.
 
@@ -72,10 +68,10 @@ For each stage:
 
 The Task stage differs:
 
-- Its skill runs in the main session, since it asks the user.
-- If its skill drops the idea, commit the removal and end the run.
-- Present a finding that refining cannot resolve, such as an item the task waits for, to the user right away.
-- The user always approves it and chooses the mode for the rest of the run at that approval.
+- If the item has a `1-task.md`, skip the stage.
+- Its skill runs with `--autonomous`.
+- If its skill recommends dropping the idea, end the run and report the recommendation.
+- If a finding that refining cannot resolve stays open, such as an item the task waits for, end the run and report it.
 
 ## Phase 3: Report
 

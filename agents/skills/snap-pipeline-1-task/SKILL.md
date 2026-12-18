@@ -1,7 +1,7 @@
 ---
 name: snap-pipeline-1-task
-description: Create or refine the 1-task.md of an item of the TODO list of the current project with the user, as described in the Task stage of the pipeline. Turns an idea or a rough description into an item, or drops an idea. Use for requests to create, refine or define the task of an item of the TODO list.
-argument-hint: <item-id | idea | task description>
+description: Create or refine the 1-task.md of an item of the TODO list of the current project with the user, or on its own with --autonomous, as described in the Task stage of the pipeline. Turns an idea or a rough description into an item, or drops an idea. Use for requests to create, refine or define the task of an item of the TODO list.
+argument-hint: <item-id | idea | task description> [--autonomous] [--brief]
 ---
 
 ## Phase 1: Gather context
@@ -24,6 +24,13 @@ argument-hint: <item-id | idea | task description>
 
 ## Phase 3: Clarify
 
+With `--autonomous`:
+
+- Answer each open question, weighing the options against the conventions and principles.
+- If dropping the idea is recommended, report the recommendation and end without changing anything.
+
+Otherwise:
+
 - Ask the open questions, one per response, each with options and a recommendation.
 - Don't ask what the research can answer.
 - If the user decides to drop the idea:
@@ -36,9 +43,13 @@ argument-hint: <item-id | idea | task description>
 - Record each decision, including those of the user, as described in `snap/agents/workflow/recording-decisions.md`.
 - For an idea, remove its bullet from `ideas.md`.
 - Record the resolution of each finding and what resolving the findings changed in `## Findings`, as described in `snap/agents/workflow/recording-findings.md`.
-- Present the task in full.
+
+## Phase 5: Report
+
+- With `--brief`, reply `done`, or why the task could not be finished.
+- Otherwise, present the task in full.
 
 ## Constraints
 
-- Runs in the main session, since it asks the user.
+- Without `--autonomous`, runs in the main session, since it asks the user.
 - Changes only the item's folder and `ideas.md`.
