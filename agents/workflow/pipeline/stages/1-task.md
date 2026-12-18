@@ -26,8 +26,6 @@ Defines what to do and the context needed for it.
 ## Approach
 
 - Research what the task touches: the code, the documentation, related items and the history of the repository.
-- For an idea, decide whether it is worth doing. Recommend dropping one that is resolved, obsolete or not worth its cost.
-- Only the user drops an idea. Without the user, report the recommendation and change nothing.
 
 ## Review criteria
 

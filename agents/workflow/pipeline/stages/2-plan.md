@@ -4,7 +4,7 @@ Decides how to reach the goal of the task.
 
 ## Input
 
-- `1-task.md`
+- `1-task.md`.
 
 ## Output
 

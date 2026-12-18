@@ -265,6 +265,16 @@ def metrics_call(part):
     return command if "metrics.py" in command else None
 
 
+def skill_stage(arguments, stage):
+    """Returns the stage a call of a pipeline skill starts, or the current one for a skill outside the stages."""
+    skill = arguments["skill"]
+    if skill == "snap-pipeline-stage":
+        words = str(arguments.get("args", "")).split()
+        named = words[0].capitalize() if words else ""
+        return named if named in DOCUMENTS else stage or "Start"
+    return STAGE_SKILLS.get(skill, stage or "Start")
+
+
 def main_steps(path, item):
     """Assigns each turn of the main session to the stage of the latest step it started for the item."""
     entries = read_entries(path)
@@ -286,7 +296,7 @@ def main_steps(path, item):
                     continue
                 arguments = part.get("input", {})
                 if part["name"] == "Skill" and arguments.get("skill", "").startswith("snap-pipeline"):
-                    stage = STAGE_SKILLS.get(arguments["skill"], stage or "Start") if names(str(arguments.get("args", "")), item) else None
+                    stage = skill_stage(arguments, stage) if names(str(arguments.get("args", "")), item) else None
                 if metrics_call(part) and not names(metrics_call(part), item):
                     stage = None
                 match = TAG.search(json.dumps(arguments).replace("\\n", "\n"))
