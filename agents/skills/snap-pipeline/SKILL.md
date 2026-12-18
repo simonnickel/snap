@@ -13,7 +13,7 @@ The stages of the pipeline are described in `snap/agents/workflow/pipeline/pipel
 The mode sets where the user approves:
 
 - **Step by step**: the user approves the result of each stage before the next stage starts, or sends it back with feedback.
-- **Autonomous**: the user approves only the task.
+- **Autonomous**: the user approves only the task, since every later stage is checked against it.
 
 The user chooses the mode when approving the task. At each later approval, the user can switch to autonomous for the rest of the run.
 
@@ -80,7 +80,7 @@ In both modes:
 - Make and refine the task with `snap-pipeline-1-refine-task` in the main session, with the id of the item:
   - If it drops the idea, commit the removal and end the run.
   - Present a finding that refining cannot resolve, such as an item the task waits for, to the user right away.
-- At the end, ask the user to approve the task and to choose the mode for the rest of the run, in both modes.
+- At the end, ask the user to approve the task and to choose the mode for the rest of the run.
 
 ## Phase 4: Plan
 
