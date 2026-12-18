@@ -36,6 +36,10 @@ Take the item through the stages in the order of `pipeline-overview.md`, startin
 
 ## Phase 3: Report
 
-- Report the item's branch and worktree, the commits of the run and `4-handover.md` without its `## Findings`.
-- End the report with the `## Summary` table of `metrics.md`, so the cost and the reviews of the run can be judged at a glance.
-- Leave the branch and the worktree in place. The run does not merge, push or clean up.
+Report:
+
+- The item's branch and worktree.
+- `4-handover.md` without its `## Findings`, and the open findings of the Handover stage, which it cannot list itself.
+- The `## Summary` table of `metrics.md`.
+
+Leave the branch and the worktree in place. The run does not merge, push or clean up.
