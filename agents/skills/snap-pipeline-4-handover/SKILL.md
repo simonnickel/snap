@@ -14,23 +14,15 @@ The change is the commits since the start commit and the uncommitted changes. Wi
 - Read every document of the item and the change.
 - If `4-handover.md` exists, read the open findings in its `## Findings`.
 
-## Phase 2: Analyze
-
-- Summarize what changed and how it reaches the goal.
-- Select the recorded decisions the user is most likely to question.
-- Collect the checks of the plan's `## Verification` that the run could not do.
-- Collect the findings the documents of earlier stages record as open.
-
-## Phase 3: Write
+## Phase 2: Write
 
 - Write `4-handover.md` as described in `snap/agents/workflow/pipeline/stage-documents/4-handover.md`.
 - When making the handover:
   - Remove the mentions of the item, such as `TODO-<id>` comments and the lines of other items that wait for it.
   - Move the item's folder to `done/` and fix the relative links it contains.
-- Resolve each open finding of `4-handover.md` itself as described in `snap/agents/workflow/resolving-findings.md`.
-- Record the resolution of each finding and what resolving the findings changed in `## Findings`, as described in `snap/agents/workflow/recording-findings.md`.
+- Resolve the open findings as described in `snap/agents/workflow/resolving-findings.md`, only those of `4-handover.md` itself.
 
-## Phase 4: Report
+## Phase 3: Report
 
 - With `--brief`, reply `done`, or why the handover could not be finished.
 - Otherwise, present `4-handover.md`.

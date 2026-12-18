@@ -13,6 +13,7 @@ The name of a skill in `snap/agents/skills/` states where it works:
 
 A skill defines only the workflow: its steps, their order and where the user decides.
 
+- A step states its outcome, not how to reach it. It names a method only where an agent would get the outcome wrong without it, or where the outcome cannot show that the method was followed.
 - Document anything that also applies outside the skill, and reference it by path.
 	- Repeat it in the skill only where an explicit list makes the workflow clearer.
 - A skill states what to present and where to ask the user, not how. The global rules define how.

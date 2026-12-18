@@ -13,17 +13,14 @@ argument-hint: <item-id> [--brief]
 
 ## Phase 2: Analyze
 
-- Find the questions the steps depend on, such as the scope of a step or a choice between valid approaches.
-- Answer each one, weighing the options against the conventions and principles.
+- Decide each question the steps depend on, such as the scope of a step or a choice between valid approaches, weighing the options against the conventions and principles.
 - Verify the assumptions the plan relies on where possible, such as how a tool or an API behaves.
 - Record each decision as described in `snap/agents/workflow/recording-decisions.md`.
-- When resolving findings, resolve each open finding as described in `snap/agents/workflow/resolving-findings.md`.
+- When resolving findings, resolve the open findings as described in `snap/agents/workflow/resolving-findings.md`.
 
 ## Phase 3: Write
 
 - Write `2-plan.md` as described in `snap/agents/workflow/pipeline/stage-documents/2-plan.md`.
-- Cover each requirement of the task by a step and a verification.
-- Record the resolution of each finding and what resolving the findings changed in `## Findings`, as described in `snap/agents/workflow/recording-findings.md`.
 
 ## Phase 4: Report
 

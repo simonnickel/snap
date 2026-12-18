@@ -18,21 +18,19 @@ argument-hint: <item-id | idea | task description> [--autonomous] [--brief]
 
 - Draft the task as described in `snap/agents/workflow/pipeline/stage-documents/1-task.md`, using what the research found.
 - For a new item without a given id, choose its id: a short slug, as described in `snap/docs/documentation.md`.
-- Collect the open questions: what the research cannot settle, such as the scope, a priority or a choice between outcomes.
-- Resolve each open finding as described in `snap/agents/workflow/resolving-findings.md`.
+- Resolve the open findings as described in `snap/agents/workflow/resolving-findings.md`.
 - For an idea, decide whether it is worth doing. Recommend dropping one that is resolved, obsolete or not worth its cost.
 
 ## Phase 3: Clarify
 
 With `--autonomous`:
 
-- Answer each open question, weighing the options against the conventions and principles.
+- Decide what the research cannot settle, such as the scope, a priority or a choice between outcomes, weighing the options against the conventions and principles.
 - If dropping the idea is recommended, report the recommendation and end without changing anything.
 
 Otherwise:
 
-- Ask the open questions, one per response, each with options and a recommendation.
-- Don't ask what the research can answer.
+- Ask the user about what the research cannot settle, such as the scope, a priority or a choice between outcomes.
 - If the user decides to drop the idea:
   - Remove its bullet from `ideas.md`.
   - Report that the idea was dropped and end.
@@ -42,7 +40,6 @@ Otherwise:
 - Write `docs/todo/<id>/1-task.md`. Keep the other files of the item.
 - Record each decision, including those of the user, as described in `snap/agents/workflow/recording-decisions.md`.
 - For an idea, remove its bullet from `ideas.md`.
-- Record the resolution of each finding and what resolving the findings changed in `## Findings`, as described in `snap/agents/workflow/recording-findings.md`.
 
 ## Phase 5: Report
 
