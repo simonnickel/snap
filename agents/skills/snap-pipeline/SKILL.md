@@ -21,14 +21,15 @@ The user chooses the mode at the start of the run.
   - **The id of an item or an idea**: that item or idea.
   - **A rough task description**: a new item.
   - **Criteria or no input**: run `snap-pipeline-pick` with the criteria.
+- If the item has a branch in progress, ask the user whether to continue it in its worktree or to start a new branch.
 - For an idea or a rough task description, choose the id of the new item, as described in `snap/docs/documentation.md`.
 - Ask the user to choose the mode.
-- Set up the branch with `snap-pipeline-branch` in the main session, given the id of the item.
+- For a new branch, set it up with `snap-pipeline-branch` in the main session, given the id of the item.
 - Work in the worktree for the rest of the run.
 
 ## Phase 2: Stages
 
-Take the item through the stages in the order of `pipeline-overview.md`, starting with the Plan stage when the item already has a `1-task.md`. For each stage:
+Take the item through the stages in the order of `pipeline-overview.md`, starting with the first stage whose document is not committed on the item's branch. For each stage:
 
 1. Run `snap-pipeline-stage` in the main session, given the stage, the id of the item and, for a new item, the idea or the description it starts from, the start commit of the item's branch and, in the autonomous mode, `--autonomous`.
 2. Write `metrics.md` in the item's folder with `scripts/metrics.py` of this skill, given the item's folder and the start commit of the item's branch.
