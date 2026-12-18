@@ -28,7 +28,7 @@ from datetime import datetime
 STAGES = ["Start", "Task", "Plan", "Execution", "Handover"]
 DOCUMENTS = {"Task": "1-task.md", "Plan": "2-plan.md", "Execution": "3-execution.md", "Handover": "4-handover.md"}
 STAGE_SKILLS = {
-    "snap-pipeline-1-refine-task": "Task",
+    "snap-pipeline-1-task": "Task",
     "snap-pipeline-2-plan": "Plan",
     "snap-pipeline-3-execution": "Execution",
     "snap-pipeline-4-handover": "Handover",
