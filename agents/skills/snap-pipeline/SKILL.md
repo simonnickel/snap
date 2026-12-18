@@ -1,7 +1,7 @@
 ---
 name: snap-pipeline
-description: Take an item of the TODO list of the current project through the stages of the pipeline, from the task to the handover, with a subagent for each autonomous step. Use for requests to work on an item or idea of the TODO list with the pipeline, or to start a pipeline run.
-argument-hint: [item-id | task description | criteria]
+description: Take an item of the TODO list of the current project through the stages of the pipeline to the handover, with a subagent for each step. Starts from the item's task, or makes the task from an idea or a rough description. Use for requests to work on an item or idea of the TODO list with the pipeline, or to start a pipeline run.
+argument-hint: [item-id | idea | task description | criteria]
 ---
 
 The stages of the pipeline are described in `snap/agents/workflow/pipeline/pipeline-overview.md` and the definitions it links to, the TODO list in `snap/docs/documentation.md`. This skill defines how a run takes an item through them.
