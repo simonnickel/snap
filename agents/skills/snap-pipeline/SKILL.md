@@ -21,7 +21,7 @@ The user chooses the mode at the start of the run.
   - **The id of an item or an idea**: that item or idea.
   - **A rough task description**: a new item.
   - **Criteria or no input**: run `snap-pipeline-pick` with the criteria.
-- If the item has a branch in progress, ask the user whether to continue it in its worktree or to start a new branch.
+- If a worktree already works on the item or idea, ask the user whether to continue there or to start a new branch.
 - For an idea or a rough task description, choose the id of the new item, as described in `snap/docs/documentation.md`.
 - Ask the user to choose the mode.
 - For a new branch, set it up with `snap-pipeline-branch` in the main session, given the id of the item.
