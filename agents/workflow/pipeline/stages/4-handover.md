@@ -1,8 +1,18 @@
-# 4-handover.md
+# Handover
 
-Hands the finished change over to the user.
+Finalizes the item and hands the finished change over to the user.
 
-## Content
+## Input
+
+- The documents of the earlier stages and the change.
+
+## Output
+
+- No mention of the item remains, such as a `TODO-<id>` comment or a line of another item that waits for it.
+- The item's folder is in `done/`.
+- `4-handover.md` is written in the folder of the item, as described in [Document](#document).
+
+### Document
 
 - **`## Summary`** (required)
   - What changed and how it reaches the goal, so the change can be followed without reading all of it.
@@ -13,8 +23,10 @@ Hands the finished change over to the user.
 - **`## Open findings`** (optional)
   - The findings the documents of earlier stages record as open, each with its id and stage.
 
+## Approach
+
+Nothing specific to this stage.
+
 ## Review criteria
 
-- **Remaining mention**: a mention of the item remains, such as a `TODO-<id>` comment or a line of another item that waits for it.
-- **Missing item**: the item's folder is not in `done/`.
 - **Broken link**: a relative link in the item's folder is broken.

@@ -1,8 +1,16 @@
-# 2-plan.md
+# Plan
 
-Describes how to reach the goal of the task.
+Decides how to reach the goal of the task.
 
-## Content
+## Input
+
+- `1-task.md`
+
+## Output
+
+- `2-plan.md` is written in the folder of the item, as described in [Document](#document).
+
+### Document
 
 - **`## Approach`** (required)
   - The chosen way to reach the goal.
@@ -12,6 +20,10 @@ Describes how to reach the goal of the task.
   - How to confirm that the goal is reached and the requirements are met, such as tests or checks.
 - **`## Out of scope`** (optional)
   - What the plan leaves out on purpose, and why.
+
+## Approach
+
+- Verify the assumptions the plan relies on where possible, such as how a tool or an API behaves.
 
 ## Review criteria
 

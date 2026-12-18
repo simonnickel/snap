@@ -1,34 +1,14 @@
 ---
 name: snap-pipeline-2-plan
-description: Write the 2-plan.md of an item of the TODO list of the current project, as described in the Plan stage of the pipeline. Answers the questions the steps depend on itself and records the decisions. Use for requests to plan an item of the TODO list.
+description: Plan an item of the TODO list of the current project, as defined in the Plan stage of the pipeline. Use for requests to plan an item of the TODO list.
 argument-hint: <item-id> [--brief]
 ---
 
-## Phase 1: Gather context
+## Phase 1: Work
 
-- Read `snap/agents/workflow/pipeline/pipeline-overview.md`, `snap/agents/workflow/recording-decisions.md` and `snap/agents/workflow/pipeline/stage-documents/2-plan.md`.
-- Read the item's `1-task.md` and every file and item it references.
-- Read the code and documentation the task touches.
-- When resolving findings, read the existing `2-plan.md` and the open findings in its `## Findings`.
+- Work on the Plan stage of the item as described in `snap/agents/workflow/pipeline/stages/2-plan.md`.
 
-## Phase 2: Analyze
-
-- Decide each question the steps depend on, such as the scope of a step or a choice between valid approaches, weighing the options against the conventions and principles.
-- Verify the assumptions the plan relies on where possible, such as how a tool or an API behaves.
-- Record each decision as described in `snap/agents/workflow/recording-decisions.md`.
-- When resolving findings, resolve the open findings as described in `snap/agents/workflow/resolving-findings.md`.
-
-## Phase 3: Write
-
-- Write `2-plan.md` as described in `snap/agents/workflow/pipeline/stage-documents/2-plan.md`.
-
-## Phase 4: Report
+## Phase 2: Report
 
 - With `--brief`, reply `done`, or why the plan could not be finished.
-- Otherwise, report the approach, the decisions and how each finding was resolved.
-
-## Constraints
-
-- Changes only `2-plan.md`, and the TODO list for a finding that is out of scope.
-- Does not ask the user.
-- Does not commit.
+- Otherwise, report the approach and the decisions.

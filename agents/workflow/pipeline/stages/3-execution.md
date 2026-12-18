@@ -1,0 +1,30 @@
+# Execution
+
+Makes the change that the plan describes.
+
+## Input
+
+- `2-plan.md` and the item's branch.
+
+## Output
+
+- The change the plan describes, in commits on the item's branch.
+- `3-execution.md` is written in the folder of the item, as described in [Document](#document).
+
+### Document
+
+Accompanies the change, with the decisions made while making it and how the run went.
+
+- **`## Metrics`** (required)
+  - How the run went, so that recurring problems point to what the conventions, the plan or the pipeline lack.
+  - **Build and test failures**: the number of failed builds and test runs, and their causes.
+  - **Plan deviations**: the number of steps that were changed, added or left out.
+
+## Approach
+
+- Build and test after each step that affects the build, since the metrics count the failures.
+
+## Review criteria
+
+- **Failed verification**: a check of the plan's `## Verification` fails or was not done.
+- **Unmet requirement**: the change does not meet a requirement of the task.

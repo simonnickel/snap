@@ -1,48 +1,14 @@
 ---
 name: snap-pipeline-3-execution
-description: Execute the plan of an item of the TODO list of the current project and write its 3-execution.md, as described in the Execution stage of the pipeline. Also resolves the findings of a review. Use for requests to execute or implement a planned item of the TODO list.
+description: Execute the plan of an item of the TODO list of the current project, as defined in the Execution stage of the pipeline. Use for requests to execute or implement a planned item of the TODO list.
 argument-hint: <item-id> [start-commit] [--brief]
 ---
 
-## Change
+## Phase 1: Work
 
-The change is the commits since the start commit and the uncommitted changes. Without a start commit, the commits since the current branch diverged from the default branch.
+- Work on the Execution stage of the item as described in `snap/agents/workflow/pipeline/stages/3-execution.md`.
 
-## Phase 1: Gather context
-
-- Read `snap/agents/workflow/pipeline/pipeline-overview.md`, `snap/agents/workflow/recording-decisions.md` and `snap/agents/workflow/pipeline/stage-documents/3-execution.md`.
-- Read the item's `1-task.md`, `2-plan.md` and the code the steps touch.
-- When resolving findings, read `3-execution.md`, the change and the open findings in `## Findings` of `3-execution.md`.
-
-## Phase 2: Execute
-
-When executing the plan:
-
-- Reproduce a bug with a failing test before fixing it. If it cannot be reproduced, record a decision why.
-- Make the changes the steps of the plan describe. Record a step that is changed, added or left out as a decision.
-- Build and test after each step that affects the build. Fix each failure and note its cause.
-- Update the documentation the change affects.
-- Do every check of the plan's `## Verification`.
-- Split the change into commits, as described in `snap/docs/conventions/git.md`.
-
-## Phase 3: Resolve findings
-
-When resolving findings, resolve the open findings as described in `snap/agents/workflow/resolving-findings.md`:
-
-- To fix a finding, change the code and amend the commit it belongs to, as described in `snap/docs/conventions/git.md`.
-- For a deviation that only lacks a decision, keep the code and record the decision.
-- Then build and test again.
-
-## Phase 4: Document
-
-- Write `3-execution.md` as described in `snap/agents/workflow/pipeline/stage-documents/3-execution.md`.
-
-## Phase 5: Report
+## Phase 2: Report
 
 - With `--brief`, reply `done`, or why the change could not be finished.
-- Otherwise, report the commits, the decisions and how each finding was resolved.
-
-## Constraints
-
-- Does not commit `3-execution.md`.
-- Does not push.
+- Otherwise, report the commits and the decisions.

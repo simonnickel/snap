@@ -12,4 +12,4 @@
 
 ## References
 
-- [stage-documents/3-execution.md](../../../agents/workflow/pipeline/stage-documents/3-execution.md)
+- [stages/3-execution.md](../../../agents/workflow/pipeline/stages/3-execution.md)
