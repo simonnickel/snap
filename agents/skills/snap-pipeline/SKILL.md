@@ -15,7 +15,7 @@ The mode sets where the user approves:
 - **Step by step**: the user approves the result of each stage before the next stage starts, or sends it back with feedback.
 - **Autonomous**: the user approves only the task, since every later stage is checked against it.
 
-The user chooses the mode when approving the task. At each later approval, the user can switch to autonomous for the rest of the run.
+The user chooses the mode when approving the task.
 
 ### Refinement loop
 
