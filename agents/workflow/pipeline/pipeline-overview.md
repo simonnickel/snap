@@ -15,7 +15,7 @@ An item moves through the stages in order.
 
 1. **Task** — Define what to do and the necessary context.
 2. **Plan** — Decide how to reach the goal of the task.
-3. **Implementation** — Make and document the change that the plan describes.
+3. **Execution** — Make and document the change that the plan describes.
 4. **Handover** — Finalize the item and present the finished change to the user.
 
 ## Documents

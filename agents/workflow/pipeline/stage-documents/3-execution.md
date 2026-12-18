@@ -1,4 +1,4 @@
-# 3-implementation.md
+# 3-execution.md
 
 Accompanies the change that the plan describes, with the decisions made while making it and how the run went.
 
@@ -11,4 +11,4 @@ Accompanies the change that the plan describes, with the decisions made while ma
 
 ## Review criteria
 
-- **Unrecorded deviation**: the change deviates from the plan or the conventions, such as a step that is not implemented, and no decision records why.
+- **Unrecorded deviation**: the change deviates from the plan or the conventions, such as a step that is not carried out, and no decision records why.

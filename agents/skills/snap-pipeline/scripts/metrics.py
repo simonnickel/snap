@@ -25,12 +25,12 @@ import subprocess
 import sys
 from datetime import datetime
 
-STAGES = ["Start", "Task", "Plan", "Implementation", "Handover"]
-DOCUMENTS = {"Task": "1-task.md", "Plan": "2-plan.md", "Implementation": "3-implementation.md", "Handover": "4-handover.md"}
+STAGES = ["Start", "Task", "Plan", "Execution", "Handover"]
+DOCUMENTS = {"Task": "1-task.md", "Plan": "2-plan.md", "Execution": "3-execution.md", "Handover": "4-handover.md"}
 STAGE_SKILLS = {
     "snap-pipeline-1-refine-task": "Task",
     "snap-pipeline-2-plan": "Plan",
-    "snap-pipeline-3-implement": "Implementation",
+    "snap-pipeline-3-execution": "Execution",
     "snap-pipeline-4-handover": "Handover",
 }
 TAG = re.compile(r"Pipeline step: ([\w.-]+), (\w+), (\w+)")

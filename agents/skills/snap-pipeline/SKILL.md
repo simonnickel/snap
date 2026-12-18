@@ -48,13 +48,13 @@ After the loop:
   - The id of the item and the path of the item's worktree, which is the only place it changes.
   - The start commit of the item's branch, for the steps that read the change.
   - Whether it makes the result or resolves its open findings.
-  - As its first line, `Pipeline step: <item-id>, <stage>, <step>`, with the stage `Task`, `Plan`, `Implementation` or `Handover` and the step `make`, `review` or `resolve`, so `metrics.py` can assign its usage. A message that continues a subagent for another step starts with its own step line, such as `Pipeline step: <item-id>, Plan, resolve`.
-  - The rules of [Plan and Implementation](#plan-and-implementation), for a step of these stages.
+  - As its first line, `Pipeline step: <item-id>, <stage>, <step>`, with the stage `Task`, `Plan`, `Execution` or `Handover` and the step `make`, `review` or `resolve`, so `metrics.py` can assign its usage. A message that continues a subagent for another step starts with its own step line, such as `Pipeline step: <item-id>, Plan, resolve`.
+  - The rules of [Plan and Execution](#plan-and-execution), for a step of these stages.
   - The argument `--brief`, so it replies only with what the run needs.
 - The documents of the item are the handover between the steps, including the findings to resolve. A report of a subagent is not passed on.
 - The main session reads only what decides the next step, such as which findings are open after the latest review, and leaves the documents and the stage definitions to the subagents.
 
-### Plan and Implementation
+### Plan and Execution
 
 In both modes:
 
@@ -86,10 +86,10 @@ In both modes:
 
 - Make and refine the plan with `snap-pipeline-2-plan` in a subagent.
 
-## Phase 5: Implementation
+## Phase 5: Execution
 
-- Make and refine the change and its `3-implementation.md` with `snap-pipeline-3-implement` in a subagent.
-- At an approval, present the commits of the change along with `3-implementation.md`.
+- Make and refine the change and its `3-execution.md` with `snap-pipeline-3-execution` in a subagent.
+- At an approval, present the commits of the change along with `3-execution.md`.
 
 ## Phase 6: Handover
 
