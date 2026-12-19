@@ -108,7 +108,7 @@ Coding agent sessions in the suite share instructions and skills from this repos
 ### Contents
 
 - **Instructions** in [agents/](./agents/): how an agent works and collaborates in any project, and what is specific to the suite.
-- **Conventions** in [docs/conventions/](./docs/conventions/): the rules for code and writing, binding agents and humans alike.
+- **Conventions** in [docs/conventions/](./docs/conventions/): the rules for code, writing and UX, binding agents and humans alike.
 - **Documentation map** in [documentation.md](./docs/documentation.md): where each kind of knowledge, decision or convention lives in a project.
 - **Pipeline** in [agents/workflow/pipeline/](./agents/workflow/pipeline/pipeline-overview.md): the stages that take an item of the TODO list from a task to a finished change.
 - **Skills** in [agents/skills/](./agents/skills/): recurring workflows, such as running the pipeline, reviewing a change or maintaining documentation and comments. Their naming and structure are described in [skills.md](./docs/suite/skills.md).

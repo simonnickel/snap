@@ -2,6 +2,8 @@
 
 Conventions for all written content: documentation, code comments, AGENTS.md, README, skills and similar.
 
+Text shown in an app follows `## Writing` of `ux.md` where it differs.
+
 ## Language
 
 - Use American English.

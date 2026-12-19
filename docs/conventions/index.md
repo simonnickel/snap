@@ -7,5 +7,6 @@
 @view-composition.md
 @code-comments.md
 @writing-style.md
+@ux.md
 @review.md
 @git.md
