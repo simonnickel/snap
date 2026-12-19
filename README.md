@@ -13,8 +13,6 @@ You need rules to break them, so I made up some of my own: [conventions](./docs/
 
 Packages are set up as described in [package-template.md](./docs/suite/package-template.md).
 
-Coding agents share instructions and skills across the suite, as described in [agent-setup.md](./docs/suite/agent-setup.md).
-
 Recurring code patterns are collected as examples in [code-reference](./code-reference/).
 
 
@@ -101,6 +99,37 @@ Mermaid: [Docs](http://mermaid.js.org/intro/), [Editor](https://mermaid.live/)
 ### snap-template
 
 [snap-template](https://github.com/simonnickel/snap-template) contains shared code and a demo Xcode project for using SNAP in an iOS app. The demo includes prepared app structure, navigation and infrastructure.
+
+
+## Agents
+
+Coding agent sessions in the suite share instructions and skills from this repository.
+
+### Contents
+
+- **Instructions** in [agents/](./agents/): how an agent works and collaborates in any project, and what is specific to the suite.
+- **Conventions** in [docs/conventions/](./docs/conventions/): the rules for code and writing, binding agents and humans alike.
+- **Documentation map** in [documentation.md](./docs/documentation.md): where each kind of knowledge, decision or convention lives in a project.
+- **Pipeline** in [agents/workflow/pipeline/](./agents/workflow/pipeline/pipeline-overview.md): the stages that take an item of the TODO list from a task to a finished change.
+- **Skills** in [agents/skills/](./agents/skills/): recurring workflows, such as running the pipeline, reviewing a change or maintaining documentation and comments. Their naming and structure are described in [skills.md](./docs/suite/skills.md).
+
+### Concepts
+
+- **Harness**: The instructions, conventions and checks make up the user side of the agent's harness. The instructions and conventions steer the agent before it acts. Builds, tests and reviews check its output afterward.
+- **Spec-driven workflow**: The pipeline runs on top of the harness. Each stage writes a document that the next stage builds on, so a run can be resumed from the documents.
+- **Evaluator-optimizer loop**: In each stage, a review in a fresh context checks the result, and the agent that made it resolves the findings. This repeats until no finding is open or an iteration limit is reached.
+- **Traceability**: Decisions and findings are recorded with their reasons in the documents of the stages.
+- **Not a software factory**: A run takes one item, starts on request and ends with a handover to the user, without merging or releasing anything.
+
+### Usage
+
+Clone the packages next to `snap/` in a shared workspace folder and run:
+
+```sh
+$ snap/agents/setup.sh
+```
+
+It links the instructions into place and copies the skills into the skill folders of the supported tools. [agent-setup.md](./docs/suite/agent-setup.md) describes the setup in detail, including when to re-run it.
 
 
 ## History
