@@ -22,4 +22,4 @@ Present findings. State the target for each finding.
 
 ## Constraints
 
-- If nothing meaningful was learned, say so. Don't invent improvements.
+- If nothing meaningful was learned, say so. Do not invent improvements.

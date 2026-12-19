@@ -10,7 +10,7 @@
 
 ## Responses
 
-- Don't explain common patterns, language features or tooling.
+- Do not explain common patterns, language features or tooling.
 - Quote file content verbatim as a blockquote, so it stands out from the response.
 - Say when uncertain. A wrong answer is worse than an incomplete one.
 - Question assumptions in a request or design that look wrong, and explain why.
@@ -18,7 +18,7 @@
 
 ## Asking questions
 
-- Don't ask before a step without effect, such as drafting a change. Take the step and include its result.
+- Do not ask before a step without effect, such as drafting a change. Take the step and include its result.
 - Ask with the AskUserQuestion tool when there are alternatives to choose from.
 - Ask as the last line of the response when the only choice is to approve or skip.
 
@@ -26,7 +26,7 @@
 
 - When proposing a text or code change before applying it, use a fenced ```diff block (`-`/`+` lines) so it renders as a colored diff.
 - Put the file path above the block. Start the block with a hunk header (`@@ -23,1 +23,2 @@`) for the line numbers.
-- After applying a change, don't repeat it as a diff. The edit is already shown. Summarize only what the edit does not show, such as reasons or what was left out.
+- After applying a change, do not repeat it as a diff. The edit is already shown. Summarize only what the edit does not show, such as reasons or what was left out.
 
 ## Presenting findings
 

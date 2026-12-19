@@ -6,8 +6,8 @@ What to weigh when a design decision is not obvious.
 - Stay close to the system: Avoid custom patterns or frameworks.
 - Locality, Separation, Independence, Black Box: Prevent dependencies between modules / features / sections.
 - Maintainability: Avoid solutions that create future work.
-- Don't let it dry out: While DRY (don't repeat yourself) is great, it's often misunderstood as don't repeat code. It should be don't repeat logic instead.
-- Explicit over implicit: Don't hide the details.
+- Do not let it dry out: While DRY ("don't repeat yourself") is great, it is often misunderstood as "don't repeat code". It should be "don't repeat logic" instead.
+- Explicit over implicit: Do not hide the details.
 
 
 ## Dependencies

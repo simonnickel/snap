@@ -38,7 +38,7 @@ Complete the full analysis before presenting anything.
 - External dependencies that a simpler built-in solution could replace
 
 **API design** (`snap/docs/conventions/api-design.md`, `snap/docs/conventions/naming.md`, `snap/docs/conventions/swiftui.md`, `snap/docs/conventions/view-composition.md`)
-- Names that don't follow the Swift API Design Guidelines or the project's naming patterns
+- Names that do not follow the Swift API Design Guidelines or the project's naming patterns
 - Public API that is easy to misuse, where a compile-time error could replace a runtime failure
 - Public API larger than the problem needs
 - View modifiers without an inert variant

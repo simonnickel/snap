@@ -10,7 +10,7 @@ argument-hint: <item-id>
   - The branch shows that the item is in progress.
   - Another branch for an item in progress adds a suffix that describes how it differs, such as `pipeline/error-handling-typed-throws`.
 - **Worktree**: as described in `snap/docs/conventions/git.md`, such as `.worktrees/pipeline/error-handling-typed-throws`.
-  - Each branch has a worktree of its own, so parallel work on items doesn't share a working tree.
+  - Each branch has a worktree of its own, so parallel work on items does not share a working tree.
 
 ## Phase 1: Gather context
 

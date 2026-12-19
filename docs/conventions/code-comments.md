@@ -10,7 +10,7 @@ Write a comment when it explains something the code cannot show:
 - Non-obvious constraints or invariants
 - How to use a public declaration whose purpose is not obvious from its name
 
-Don't write a comment that describes what the code does. Naming should do that.
+Do not write a comment that describes what the code does. Naming should do that.
 
 ## Content
 

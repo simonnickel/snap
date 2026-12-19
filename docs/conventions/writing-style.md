@@ -8,6 +8,7 @@ Conventions for all written content: documentation, code comments, AGENTS.md, RE
 - No Oxford comma.
 - Avoid semicolons and mid-sentence dashes. Consider a new sentence, conjunction, colon, comma, parentheses or rewording instead.
 - Describe behavior in present tense: "Returns the cached value", not "Will return the cached value".
+- Write full forms instead of contractions: "does not", not "doesn't". A quoted phrase keeps its original form.
 
 ## Headings
 
