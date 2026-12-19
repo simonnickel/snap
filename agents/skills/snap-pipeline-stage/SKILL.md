@@ -36,6 +36,11 @@ The stages are described in `snap/agents/workflow/pipeline/pipeline-overview.md`
   - **Review**: `snap-pipeline-review`.
   - **Resolve**: as described in `### Working on a stage` of `snap/agents/workflow/pipeline/pipeline-overview.md` and the stage's definition, in the subagent that produced the output.
   - **Record**: `## Findings` of the stage's document.
+  - **Limit**: by stage:
+    - Task: 2
+    - Plan: 4
+    - Execution: 4
+    - Handover: 2
 
 ## Phase 3: Approve
 
