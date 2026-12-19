@@ -22,7 +22,8 @@ The definition of each stage in [stages/](stages/) is the main source for the st
 
 ### Working on a stage
 
-- A stage changes only what its definition describes, and the TODO list for a finding that is out of scope.
+- A stage changes only what its definition describes and the TODO list.
+- Work that is out of scope of the item goes to the TODO list.
 - No stage pushes, merges or cleans up the item's branch.
 - A stage resolves only the findings of its own review, as described in [resolving-findings.md](../resolving-findings.md).
 - A check the agent cannot do, such as whether an animation runs smoothly, is left to the user at the handover.
