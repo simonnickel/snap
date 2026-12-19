@@ -17,7 +17,7 @@ Finalizes the item and hands the finished change over to the user.
 - **`## Summary`** (required)
   - What changed and how it reaches the goal, so the change can be followed without reading all of it.
 - **`## Decisions to check`** (optional)
-  - The recorded decisions the user is most likely to question.
+  - Each recorded decision with its question and choice, without its reason, grouped by the document it is recorded in.
 - **`## Checks for the user`** (optional)
   - The checks the earlier stages left to the user.
 - **`## Open findings`** (optional)
