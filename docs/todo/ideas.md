@@ -2,6 +2,7 @@
 
 - **Inert modifier reference**: Add an example of a `ViewModifier` with its inert variant to `code-reference/`, as `swiftui.md` requires.
 - **Git location**: Reconsider where `git.md` belongs, now that `agents/workflow/` holds the processes an agent follows. Its rules also bind people working without an agent.
+- **Generic agent support**: Make the agent setup work for any coding agent, not only Claude Code. Other tools get the skills, but the setup doesn't make sure they load the global instructions or resolve `@` imports, as `docs/suite/agent-setup.md` notes.
 - **Resolve guidance**: Extend `agents/workflow/resolving-findings.md` with how to approach an open question and when to ask the user.
 
 ## Pipeline
