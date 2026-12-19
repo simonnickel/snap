@@ -19,7 +19,7 @@ The headings assume a record in a `##` section of a document, and shift with it.
 - **`### Review <n>`** — The findings of one review and their resolutions.
   - **Source** (only for findings from another source than a review): the source, such as `user`.
   - **Scope** (only for a review limited to a part): the part it covers, such as the changes of the latest resolve.
-  - **Found**: the number of findings and what they concern in a few words, or "nothing", added by the review.
+  - **Found**: the number of findings, or "nothing", added by the review.
   - **Resolved**: a summary of what resolving the findings changed, added once they are resolved, so it shows whether the reviews lead to progress.
   - **`#### <review>.<n> <Finding>`** — The id of the finding and a headline that names the problem, such as `2.1 Empty input is not handled`.
     - **Kind**: the name of the review criterion it falls under, such as `correctness`.
