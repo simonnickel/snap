@@ -27,7 +27,7 @@ The headings assume a record in a `##` section of a document, and shift with it.
     - **Repeats** (only for a finding recorded again): the id of the latest finding it repeats.
     - **Problem**: what is wrong or could be better and why, so that it can be resolved without the context it was found in.
     - **Suggestion**: how to resolve it.
-    - **Doubt** (only if there is one): why the finding may not hold or not be worth the change.
+    - **Doubt** (only for a finding of doubtful value): why the finding may not hold or not be worth the change.
     - **Resolution**: open, until the finding is resolved. Then:
       - Fixed, with the option chosen and how the fix differs from the suggestion, where either applies.
       - Rejected, with the reason and the TODO it was added to, if any.
