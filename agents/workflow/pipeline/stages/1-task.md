@@ -21,11 +21,12 @@ Defines what to do and the context needed for it.
 - **`## Requirements`** (optional)
   - What a solution has to meet, such as constraints or acceptance criteria.
 - **`## References`** (optional)
-  - Further context for working on the task, such as related code, documentation, links or the items it waits for.
+  - Further context for working on the task, such as related code, existing approaches to build on, documentation, links or the items it waits for.
 
 ## Approach
 
 - Research what the task touches: the code, the documentation, related items and the history of the repository.
+- Leave how to reach the goal to the Plan stage. An approach the user chooses is recorded as a decision with the user as its source.
 
 ## Review criteria
 
