@@ -13,8 +13,10 @@ Makes the change that the plan describes.
 
 ### Document
 
-Accompanies the change, with the decisions made while making it and how the run went.
+Accompanies the change, with how it was verified, the decisions made while making it and how the run went.
 
+- **`## Verification`** (required)
+  - The result of each check of the plan's `## Verification`, and the checks left to the user.
 - **`## Metrics`** (required)
   - How the run went, so that recurring problems point to what the conventions, the plan or the pipeline lack.
   - **Build and test failures**: the number of failed builds and test runs, and their causes.
