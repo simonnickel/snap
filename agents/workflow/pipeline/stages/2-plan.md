@@ -17,7 +17,7 @@ Decides how to reach the goal of the task.
 - **`## Steps`** (required)
   - The changes to make, in order: the files and the behavior each one adds or changes. The wording of code, comments and text is left to the Execution stage.
 - **`## Verification`** (required)
-  - How to confirm that the goal is reached and the requirements are met, such as tests or checks.
+  - How to confirm that the goal is reached and the requirements are met.
 - **`## Out of scope`** (optional)
   - What the plan leaves out on purpose, and why.
 
