@@ -26,8 +26,8 @@ Written content covers documentation, comments, AGENTS.md, README, skills and si
 - **Wording**: issues against `writing-style.md`.
 - **Leftovers**: placeholder text or unresolved markers.
 - **Conventions**: code samples that violate them.
-- **Misplaced**: content that belongs in another file.
-- **Redundant**: content already covered elsewhere.
+- **Misplaced**: content that belongs in another file or section, following `snap/docs/documentation.md`.
+- **Redundant**: content already covered elsewhere, including in the same file.
 - **Missing context**: content that cannot be understood without context it does not contain or reference.
 - **Self-contradiction**: parts of the file that contradict each other.
 

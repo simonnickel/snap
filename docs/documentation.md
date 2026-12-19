@@ -2,9 +2,18 @@
 
 Where each kind of knowledge, decision or convention lives in a project. Use it to decide where to write or find something, depending on its kind and scope.
 
-- Split a section that mixes content of different scopes.
+## Choosing a location
+
+- Decide the location from the statement itself, not from the file that is open, the task that led to it or the place where a problem showed up.
+- Take the widest scope in which a statement holds without exception, from any project down to one section of a file.
 - Keep one topic per file.
+- A section with a defined role, such as a format, a list of review criteria or a description of what a document holds, contains only statements that fill that role.
+- Split a section or a statement that mixes different scopes.
+
+## Adding and changing entries
+
 - Before adding to a documentation file, check the related ones, following the "Across files" content checks in `review.md`.
+- Refer to a statement instead of repeating it or its examples in another place.
 - Prefer updating an existing entry over adding a new one.
 - Delete an entry that is redundant or no longer holds.
 - An entry of a folder kept for reference, such as the finished items of the TODO list, stays unchanged once added, even when its links or claims go out of date. The rules above do not apply to it.
