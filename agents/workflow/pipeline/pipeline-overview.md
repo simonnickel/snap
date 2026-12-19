@@ -18,7 +18,12 @@ An item moves through the stages in order.
 3. **Execution** — Make and document the change that the plan describes.
 4. **Handover** — Finalize the item and present the finished change to the user.
 
-The definition of each stage in [stages/](stages/) is the main source for the stage, including its document and its review criteria.
+The definition of each stage in [stages/](stages/) is the main source for the stage. Each of its sections has a role:
+
+- **`## Input`** — What the stage starts from.
+- **`## Output`** — What the stage produces. Its `### Document` states what each section of the stage's document holds.
+- **`## Approach`** — How to work on the stage.
+- **`## Review criteria`** — What a review of the stage flags.
 
 ### Working on a stage
 
