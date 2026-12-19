@@ -353,7 +353,7 @@ def document_findings(folder, stage):
         return None
     with open(path) as file:
         text = file.read()
-    findings = {"sections": [], "reviews": [], "kinds": {}, "resolutions": {}, "repeats": 0, "other": 0}
+    findings = {"sections": [], "reviews": [], "kinds": {}, "resolutions": {}, "repeats": 0, "other": 0, "iterations": 0, "limit": False}
     section = re.search(r"^## Findings\n(.*?)(?=^## |\Z)", text, re.M | re.S)
     if not section:
         return findings
@@ -368,12 +368,16 @@ def document_findings(folder, stage):
         repeats = len(re.findall(r"^\s*- \*\*Repeats\*\*:", review, re.M))
         findings["repeats"] += repeats
         is_source = bool(re.search(r"^- \*\*Source\*\*:", review, re.M))
-        findings["sections"].append({"number": number, "kinds": kinds, "source": is_source})
+        is_scoped = bool(re.search(r"^- \*\*Scope\*\*:", review, re.M))
+        findings["sections"].append({"number": number, "kinds": kinds, "source": is_source, "scoped": is_scoped})
         if is_source:
             findings["other"] += len(kinds)
         else:
             findings["reviews"].append(kinds)
-            findings["limit"] = bool(kinds)
+    # The loop ends on its own only after a full review that finds nothing. A scoped check, marked by `Scope`, does not end it.
+    last = next((review for review in reversed(findings["sections"]) if not review["source"]), None)
+    findings["limit"] = last is not None and (bool(last["kinds"]) or last["scoped"])
+    findings["iterations"] = sum(1 for review in findings["sections"] if not review["source"] and not review["scoped"])
     return findings
 
 
@@ -504,31 +508,31 @@ def render(item, sessions, start, steps, folder):
         "- **Cost**: tokens weighted by price relative to an input token: cache write ×1.25 (5 min) or ×2 (1 h), cache read ×0.1, output ×5.",
         f"- **Subagent start**: median context of {tokens(statistics.median(starts))} tokens in the first turn of {len(starts)} subagents." if starts else "- **Subagent start**: –",
         f"- **Main session context**: average {tokens(context(main) / main['turns'])} tokens per turn over {main['turns']} turns." if main["turns"] else "- **Main session context**: –",
-        "- **Limit**: `(limit)` after the reviews of a stage marks a loop that ended by its limit with findings in its last review, so their resolutions were not checked.",
+        "- **Iterations**: the full reviews of a stage, each of which starts an iteration of its loop and counts toward its limit. `(limit)` marks a loop that stopped early at its limit.",
         "",
         "## Summary",
         "",
-        "| Stage | Steps | Reviews | Findings | Time | Cost | Commits | Failed tool calls |",
+        "| Stage | Steps | Iterations | Findings | Time | Cost | Commits | Failed tool calls |",
         "|---|---|---|---|---|---|---|---|",
     ]
     for stage in stages:
         stage_findings = findings.get(stage)
-        reviews = len(stage_findings["reviews"]) if stage_findings else 0
-        reviews_cell = f"{reviews} (limit)" if stage_findings and stage_findings.get("limit") else reviews
+        iterations = stage_findings["iterations"] if stage_findings else 0
+        iterations_cell = f"{iterations} (limit)" if stage_findings and stage_findings.get("limit") else iterations
         found_count = sum(len(kinds) for kinds in stage_findings["reviews"]) + stage_findings["other"] if stage_findings else 0
         step_count = sum(1 for step in steps if step["stage"] == stage and step["step"] in STEPS)
-        lines.append(f"| {stage} | {step_count} | {reviews_cell} | {found_count} | {duration(usages[stage])} | {cost(usages[stage], total)} | "
+        lines.append(f"| {stage} | {step_count} | {iterations_cell} | {found_count} | {duration(usages[stage])} | {cost(usages[stage], total)} | "
                      f"{commit_counts(usages[stage])} | {failures(usages[stage])} |")
-    all_reviews = sum(len(value["reviews"]) for value in findings.values() if value)
+    all_iterations = sum(value["iterations"] for value in findings.values() if value)
     all_found = sum(sum(len(kinds) for kinds in value["reviews"]) + value["other"] for value in findings.values() if value)
-    lines.append(f"| **Total** | {sum(1 for step in steps if step['step'] in STEPS)} | {all_reviews} | {all_found} | {duration(total)} | {cost(total, total)} | "
+    lines.append(f"| **Total** | {sum(1 for step in steps if step['step'] in STEPS)} | {all_iterations} | {all_found} | {duration(total)} | {cost(total, total)} | "
                  f"{commit_counts(total)} | {failures(total)} |")
 
-    lines += ["", "## Findings", "", "| Stage | Reviews | Findings | Repeats | Kinds | Resolutions |", "|---|---|---|---|---|---|"]
+    lines += ["", "## Findings", "", "| Stage | Iterations | Findings | Repeats | Kinds | Resolutions |", "|---|---|---|---|---|---|"]
     for stage, value in findings.items():
         if value is not None:
             found_count = sum(len(kinds) for kinds in value["reviews"]) + value["other"]
-            lines.append(f"| {stage} | {len(value['reviews'])} | {found_count} | {value['repeats']} | "
+            lines.append(f"| {stage} | {value['iterations']} | {found_count} | {value['repeats']} | "
                          f"{counts(value['kinds'])} | {counts(value['resolutions'])} |")
 
     lines += ["", "## Steps", "",
