@@ -32,11 +32,10 @@ as long as they start from the same working tree, since the folder of the experi
 A call from another checkout, such as the worktree of a change, needs the folder copied there and back, or committed,
 or it starts an experiment of its own under the same name.
 
-A session uses the pipeline of the main checkout: the global instructions and the skills as `setup.sh` installed them,
-and the stage definitions and conventions as its working tree holds them. A change to the pipeline is tested by
-applying it in the working tree of the main checkout and running `setup.sh` there before `run`, and by restoring the
-main checkout and running `setup.sh` again once the runs end. `setup.sh` run from another worktree installs that
-worktree's skills and global instructions for every session. The notes of the experiment record the change.
+A session uses the pipeline of the main checkout, as `snap/docs/suite/agent-setup.md` describes. A change to the
+pipeline is tested by applying it in the working tree of the main checkout and running `setup.sh` there before `run`,
+and by restoring the main checkout and running `setup.sh` again once the runs end. The notes of the experiment record
+the change.
 
 `compare` finds the branch of each run through its session id in the committed `metrics.md` of the local `pipeline/`
 branches, and reads `metrics.md` and `4-handover.md` from that branch, without a checkout of it.
