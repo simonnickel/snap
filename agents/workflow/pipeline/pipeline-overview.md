@@ -49,6 +49,8 @@ What a review checks in the result of every stage, in addition to the review cri
 
 Each document is titled with its stage and the title of the item, such as `Plan: Error Handling`. The Task stage sets the title of the item.
 
+A document does not name the hash of a commit on the item's branch, since such a commit changes when it is amended.
+
 Any document can contain these sections, and further ones where needed.
 
 - **`## Decisions`** (optional) — Each decision made in the stage, as described in [recording-decisions.md](../recording-decisions.md).
