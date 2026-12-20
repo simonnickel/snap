@@ -113,7 +113,7 @@ Each case runs in a temp folder made with `mktemp -d`, with `HOME` pointing to a
   - It reports the checkout as behind after a commit is added to its remote, and leaves the checkout at its commit. With an unreachable remote, it ends within the timeout and reports the failed fetch.
   - The command of the hook, run after the checkout is moved, prints the report that names the expected path.
   - The output with `--hook` is valid JSON with both fields.
-- **`experiment.py`** (scenario **Experiment run**, requirement on experiment runs), with a stub `claude` on the `PATH`, as in the verification of [pipeline-evals](../done/pipeline-evals/2-plan.md), that records its arguments and working folder:
+- **`experiment.py`** (scenario **Experiment run**, requirement on experiment runs), with a stub `claude` on the `PATH`, as in the verification of [pipeline-evals](../pipeline-evals/2-plan.md), that records its arguments and working folder:
   - Two options, one naming an earlier commit that has the committed setup and one without a commit: each run starts in a worktree of its own, detached at the commit of its option, under `.worktrees/` of the main checkout, with `--add-dir` to the main checkout. The records hold `pipeline` and `commit`.
   - A commit without `CLAUDE.md` and an item folder missing at the commit are rejected before any run starts.
   - The branch, the `HEAD` and `git status` of the main checkout are the same before and after the runs.
@@ -132,7 +132,7 @@ Each case runs in a temp folder made with `mktemp -d`, with `HOME` pointing to a
 ## Out of scope
 
 - **Generic agent support** of `ideas.md`, as `### How does the setup stay open to other agents?` of [1-task.md](1-task.md) decides.
-- The options of [action-modes-settings](../action-modes-settings/) and [claude-permissions](../claude-permissions/). This item changes what they can build on, which they already state.
+- The options of [action-modes-settings](../../action-modes-settings/) and [claude-permissions](../../claude-permissions/). This item changes what they can build on, which they already state.
 - A status for a session in a subfolder of `snap/`, as `### Does a session in a subfolder of snap/ show a status?` of [1-task.md](1-task.md) decides.
 - Adding missing lines to an `AGENTS.md` that already imports from `.snap/`, such as the import of the suite layer when a project becomes a package. It is rare, and the user adds the line.
 

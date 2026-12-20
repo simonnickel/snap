@@ -2,7 +2,7 @@
 
 - **Inert modifier reference**: Add an example of a `ViewModifier` with its inert variant to `code-reference/`, as `swiftui.md` requires.
 - **Git location**: Reconsider where `git.md` belongs, now that `agents/workflow/` holds the processes an agent follows. Its rules also bind people working without an agent.
-- **Generic agent support**: Make the agent setup work for any coding agent, not only Claude Code, so other agents, such as Codex, get the skills, the status and the instructions of a project that enables SNAP. `agent-setup` commits the lines that import the layers in `AGENTS.md`, which other agents read as well. Claude Code resolves the `@` imports. Whether another agent resolves them or reads the files of `.snap/` from the committed sentence is untested. `agent-setup` limits the skills, the status hook and the approval to Claude Code.
+- **Generic agent support**: Make the agent setup work for any coding agent, not only Claude Code, so other agents, such as Codex, get the skills, the status and the instructions of a project that enables SNAP. An enabled project commits the lines that import the layers in `AGENTS.md`, which other agents read as well. Claude Code resolves the `@` imports. Whether another agent resolves them or reads the files of `.snap/` from the committed sentence is untested. The skills, the status hook and the approval are specific to Claude Code.
 - **Full forms in packages**: Replace the contractions in the docs and comments of the packages with full forms, as `writing-style.md` requires. Five packages have them, in about 11 files.
 - **Resolve guidance**: Extend `agents/workflow/resolving-findings.md` with how to approach an open question and when to ask the user.
 
