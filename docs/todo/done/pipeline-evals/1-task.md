@@ -22,10 +22,10 @@
 
 ## References
 
-- [snap-pipeline](../../../agents/skills/snap-pipeline/SKILL.md) — The skill a run starts, and its mode.
-- [metrics.py](../../../agents/skills/snap-pipeline/scripts/metrics.py) — Writes the `metrics.md` that the comparison reads, including the sessions, the start commit and the end of a run.
-- [4-handover.md](../../../agents/workflow/pipeline/stages/4-handover.md) — Defines `## Checks for the user` of the handover document.
-- [execution-metrics](../execution-metrics/) — Checks the metrics of `3-execution.md` against real runs.
+- [snap-pipeline](../../../../agents/skills/snap-pipeline/SKILL.md) — The skill a run starts, and its mode.
+- [metrics.py](../../../../agents/skills/snap-pipeline/scripts/metrics.py) — Writes the `metrics.md` that the comparison reads, including the sessions, the start commit and the end of a run.
+- [4-handover.md](../../../../agents/workflow/pipeline/stages/4-handover.md) — Defines `## Checks for the user` of the handover document.
+- [execution-metrics](../../execution-metrics/) — Checks the metrics of `3-execution.md` against real runs.
 - `pipeline-test-runs.md` in the workspace folder, outside the repository — Notes of the inert modifier baseline runs: how they were started, their results and the issues they found. Notes of this kind become part of the record of an experiment.
 - Branches `pipeline/inert-modifier-reference-baseline-2` and `pipeline/inert-modifier-reference-baseline-3` — Two baseline runs started headless, as an example of a run and its documents. They are not input to a comparison, since a fresh baseline starts once the scripts exist, and their `metrics.md` is in the format of an earlier `metrics.py`.
 
