@@ -8,12 +8,14 @@ Usage:
 An experiment is the folder `docs/pipeline/experiments/<experiment>/` of the checkout the script is started from:
 
 - `options.json`, the options to test, written by hand before `run`. A list of objects, each with a unique `label`
-  and optionally `instructions` appended to the system prompt of the run, a `model` and an `effort` for the session.
-  An option without instructions, model and effort serves as the baseline. For example:
+  and optionally `instructions` appended to the system prompt of the run, a `model` and an `effort` for the session
+  and a `commit` of `snap/` whose pipeline the run reads. An option without instructions, model, effort and commit
+  serves as the baseline. For example:
 
       [
         {"label": "baseline"},
-        {"label": "sonnet-reviews", "instructions": "Start every review subagent with the model sonnet."}
+        {"label": "sonnet-reviews", "instructions": "Start every review subagent with the model sonnet."},
+        {"label": "new-review", "commit": "pipeline/new-review"}
       ]
 
 - `runs.jsonl`, the record of what each run ran with, one JSON object per run, appended by `run`.
@@ -21,29 +23,39 @@ An experiment is the folder `docs/pipeline/experiments/<experiment>/` of the che
 - Notes written by hand, under any name.
 
 `run` starts `--runs` runs of the input, such as an idea, an item id or a task description, for each option, one
-after the other. Each run is a headless `claude -p` session with `/snap-pipeline <input>` as its prompt, started in
-the workspace folder, the parent of the main worktree. The autonomous mode, the checkout the item belongs to and the
-option's instructions are appended to the system prompt, so they do not become part of the item. Claude Code records
-the appended system prompt with the session and sends it again when the session is resumed, until the conversation is
-compacted, so a run resumed after a compaction loses them. The item's branch starts from the current commit of the
-checkout the script is started from. The record of a run is written before the session starts, so a run that is
-interrupted or still running is part of the experiment. Calls from different commits can add to the same experiment,
-as long as they start from the same working tree, since the folder of the experiment is the one of that working tree.
-A call from another checkout, such as the worktree of a change, needs the folder copied there and back, or committed,
-or it starts an experiment of its own under the same name.
+after the other. Each run is a headless `claude -p` session with `/snap-pipeline <input>` as its prompt.
 
-A session uses the pipeline of the main checkout, as `snap/docs/suite/agent-setup.md` describes. A change to the
-pipeline is tested by applying it in the working tree of the main checkout and running `setup.sh` there before `run`,
-and by restoring the main checkout and running `setup.sh` again once the runs end. The notes of the experiment record
-the change.
+A run reads the pipeline of `snap/` at the commit of its option, or without one at the current commit of the checkout
+of `snap/` the script lies in. Its session starts in a worktree of its own, detached at that commit, under
+`.worktrees/experiments/<experiment>/` of the main checkout of `snap/`. The worktree carries the setup of SNAP as
+committed files, so the session reads the instructions and the skills of that commit, while the main checkout and the
+sessions of other projects keep reading theirs. A change to the pipeline is tested by committing it, such as on a
+branch, and naming the commit in an option. A commit without the committed `CLAUDE.md` of `snap/` carries no setup, so
+`run` rejects it before any run starts.
+
+The item belongs to the repository of the checkout the script is started from. The session gets access to the main
+checkout of that repository with `--add-dir`, and the appended system prompt names it, so the run reads its input there
+and creates the item's branch and worktree in that repository. The item's branch starts from the commit under test for
+an item of `snap/`, so its worktree holds the pipeline under test, and from the current commit of the checkout the
+script is started from otherwise. For an item of `snap/`, `run` rejects an input that names an item whose folder is
+committed in the main checkout but missing at the commit under test, since the item's branch would hold no task.
+
+The autonomous mode, the checkout and the start commit of the item and the option's instructions are appended to the
+system prompt, so they do not become part of the item. Claude Code records the appended system prompt with the session
+and sends it again when the session is resumed, until the conversation is compacted, so a run resumed after a
+compaction loses them. The record of a run is written before the session starts, so a run that is interrupted or still
+running is part of the experiment. It holds `pipeline`, the commit the run read, next to `commit`, the commit the
+item's branch starts from. Calls from different commits can add to the same experiment, as long as they start from the
+same working tree, since the folder of the experiment is the one of that working tree. A call from another checkout
+needs the folder copied there and back, or committed, or it starts an experiment of its own under the same name.
 
 `compare` finds the branch of each run through its session id in the committed `metrics.md` of the local `pipeline/`
 branches, and reads `metrics.md` and `4-handover.md` from that branch, without a checkout of it.
 
 An experiment ends with a `compare`, a judgment of the handovers and changes of its runs in the notes and a commit of
-its folder, before the branches and worktrees of its runs are cleaned up. `comparison.md` then holds the only copy of
-their metrics and checks: a later `compare` would replace their rows with ones without a branch, and its links to the
-handovers break once the worktrees are removed.
+its folder, before the branches and worktrees of its runs are cleaned up, including the worktrees the runs started in.
+`comparison.md` then holds the only copy of their metrics and checks: a later `compare` would replace their rows with
+ones without a branch, and its links to the handovers break once the worktrees are removed.
 """
 
 import argparse
@@ -60,7 +72,11 @@ EXPERIMENTS = os.path.join("docs", "pipeline", "experiments")
 STAGES = ["Task", "Plan", "Execution", "Handover"]
 # The kinds of step that `compare` shows the cost and models of, with the steps of `## Steps` of `metrics.md` they cover.
 KINDS = {"Make": ["make"], "Review": ["review", "check"], "Resolve": ["resolve"], "Main session": ["run"]}
-OPTION_FIELDS = ["label", "instructions", "model", "effort"]
+OPTION_FIELDS = ["label", "instructions", "model", "effort", "commit"]
+# The folder of the worktrees the runs start in, below `.worktrees/` of the main checkout of `snap/`.
+RUN_WORKTREES = os.path.join(".worktrees", "experiments")
+# The checkout of `snap/` the script lies in: `agents/skills/snap-pipeline-experiment/scripts/experiment.py`.
+SNAP = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))))
 
 
 def git(folder, *arguments):
@@ -113,11 +129,45 @@ def read_records(folder):
 
 # MARK: - Run
 
+def main_worktree(folder):
+    """The path of the main worktree of the repository of a folder."""
+    for line in (git(folder, "worktree", "list", "--porcelain") or "").splitlines():
+        if line.startswith("worktree "):
+            return line[len("worktree "):]
+    sys.exit(f"experiment.py: no worktree of the repository of {folder}")
+
+
+def pipeline_commit(option, default):
+    """The full hash of the commit of `snap/` whose pipeline the run of an option reads."""
+    if not option.get("commit"):
+        return default
+    commit = git(SNAP, "rev-parse", "--verify", "--quiet", f"{option['commit']}^{{commit}}")
+    if not commit:
+        sys.exit(f"experiment.py: option `{option['label']}` names `{option['commit']}`, which is no commit of {SNAP}")
+    return commit.strip()
+
+
+def check_pipeline(option, pipeline, item_main, of_snap, item_input):
+    """Rejects a commit without the committed setup, and an item of `snap/` whose folder the commit lacks."""
+    label = option["label"]
+    if git(SNAP, "cat-file", "-e", f"{pipeline}:CLAUDE.md") is None:
+        sys.exit(f"experiment.py: option `{label}` reads `{pipeline[:7]}`, which has no committed CLAUDE.md, so its run "
+                 "would read neither the instructions nor the skills of SNAP")
+    if not of_snap or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", item_input):
+        return
+    folder = f"docs/todo/{item_input}"
+    if git(item_main, "ls-tree", "-d", "HEAD", folder) and not git(SNAP, "ls-tree", "-d", pipeline, folder):
+        sys.exit(f"experiment.py: option `{label}` reads `{pipeline[:7]}`, which lacks `{folder}/` of the main checkout, "
+                 "so the item's branch would hold no task")
+
+
 def run_instructions(checkout, commit, instructions):
     """How to run, appended to the system prompt, so the Task stage does not take it as part of the input."""
     text = (f"This session is a run of a pipeline experiment. Mode: autonomous. The item belongs to the checkout "
-            f"`{checkout}`, and its branch starts from the current commit of that checkout, `{commit}`. Start a new "
-            "branch, even if a worktree already works on the item. Follow the skills as written, without asking.")
+            f"`{checkout}`, which is the working folder of the item: read its input there, and create the item's branch "
+            f"and worktree in it, as `snap-pipeline-branch` describes, with the branch starting from the commit "
+            f"`{commit}`. Start a new branch, even if a worktree already works on the item. Follow the skills as "
+            "written, without asking.")
     return text + (f"\n\n{instructions}" if instructions else "")
 
 
@@ -130,20 +180,28 @@ def run(arguments):
     claude = shutil.which("claude")
     if not claude:
         sys.exit("experiment.py: no `claude` on the PATH")
-    commit = git(root, "rev-parse", "HEAD").strip()
-    common = git(root, "rev-parse", "--path-format=absolute", "--git-common-dir").strip()
-    # The workspace folder is the parent of the main worktree, whose `.git` is the common folder of all worktrees.
-    workspace = os.path.dirname(os.path.dirname(common))
-    checkout = os.path.relpath(root, workspace)
+    current = git(SNAP, "rev-parse", "HEAD").strip()
+    snap_main = main_worktree(SNAP)
+    item_main = main_worktree(root)
+    of_snap = git(root, "rev-parse", "--path-format=absolute", "--git-common-dir") == \
+        git(SNAP, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    item_commit = git(root, "rev-parse", "HEAD").strip()
+    pipelines = {option["label"]: pipeline_commit(option, current) for option in options}
+    for option in options:
+        check_pipeline(option, pipelines[option["label"]], item_main, of_snap, arguments.input)
     version = subprocess.run([claude, "--version"], capture_output=True, text=True).stdout.strip()
 
     failed = []
     for option in options:
+        pipeline = pipelines[option["label"]]
+        commit = pipeline if of_snap else item_commit
         for number in range(1, arguments.runs + 1):
             session = str(uuid.uuid4())
+            worktree = os.path.join(snap_main, RUN_WORKTREES, arguments.experiment, session)
             record = {
                 "option": option,
                 "input": arguments.input,
+                "pipeline": pipeline,
                 "commit": commit,
                 "version": version,
                 "session": session,
@@ -151,16 +209,22 @@ def run(arguments):
             }
             with open(os.path.join(folder, "runs.jsonl"), "a") as file:
                 file.write(json.dumps(record, ensure_ascii=False) + "\n")
+            if git(SNAP, "worktree", "add", "--detach", worktree, pipeline) is None:
+                print(f"experiment.py: no worktree at {worktree} for session {session}", flush=True)
+                failed.append(session)
+                continue
             command = [claude, "-p", f"/snap-pipeline {arguments.input}",
-                       "--append-system-prompt", run_instructions(checkout, commit, option.get("instructions")),
+                       "--append-system-prompt", run_instructions(item_main, commit, option.get("instructions")),
+                       "--add-dir", item_main,
                        "--session-id", session, "--permission-mode", "auto"]
             if option.get("model"):
                 command += ["--model", option["model"]]
             if option.get("effort"):
                 command += ["--effort", option["effort"]]
-            print(f"experiment.py: run {number} of {arguments.runs} of option `{option['label']}`, session {session}", flush=True)
+            print(f"experiment.py: run {number} of {arguments.runs} of option `{option['label']}`, session {session}, "
+                  f"pipeline {pipeline[:7]}", flush=True)
             # The output of the session goes to the output of the script.
-            status = subprocess.run(command, cwd=workspace).returncode
+            status = subprocess.run(command, cwd=worktree).returncode
             if status != 0:
                 print(f"experiment.py: session {session} ended with status {status}", flush=True)
                 failed.append(session)
@@ -278,7 +342,9 @@ def step_values(metrics, marks):
 
 def run_row(root, folder, number, record, open_worktrees):
     session = record.get("session", "")
-    ran_with = f"`{record.get('commit', '')[:7]}`, {record.get('version', '')}<br>{cell(record.get('input'))}"
+    pipeline = record.get("pipeline")
+    read = f", pipeline `{pipeline[:7]}`" if pipeline and pipeline != record.get("commit") else ""
+    ran_with = f"`{record.get('commit', '')[:7]}`{read}, {record.get('version', '')}<br>{cell(record.get('input'))}"
     empty = [""] * (5 + len(KINDS))
     branches = branches_of(root, session)
     if not branches:
@@ -328,7 +394,8 @@ def compare(arguments):
         "",
         "Generated by `experiment.py` of `snap-pipeline-experiment` from `options.json`, `runs.jsonl` and the branches of the runs. Do not edit.",
         "",
-        "- **Ran with**: the commit the branch of the run starts from, the version of Claude Code and the input.",
+        "- **Ran with**: the commit the branch of the run starts from, the commit of `snap/` whose pipeline it read where "
+        "that differs, the version of Claude Code and the input.",
         "- **Time** and **Cost**: of the whole run, from `## Summary` of its `metrics.md`.",
         "- **Findings**: the findings and the iterations of each stage, such as `Plan 7 / 2`.",
         "- **Make**, **Review**, **Resolve** and **Main session**: the cost of each kind of step and the models that ran it, "
