@@ -1,4 +1,8 @@
-@../snap/agents/AGENTS-shared.md
+This repository uses SNAP and is set up through its committed files.
+
+@agents/AGENTS-global.md
+
+@agents/AGENTS-shared.md
 
 ## Repository
 

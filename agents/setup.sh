@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Applies the agent setup described in snap/docs/suite/agent-setup.md.
+# Applies the setup of the machine and the workspace folder described in snap/docs/suite/agent-setup.md,
+# from the checkout it runs from.
 # Usage: setup.sh [--check]
 #   --check  Report what differs from the expected setup without changing anything.
 
@@ -12,21 +13,14 @@ case "${1:-}" in
     *) echo "Usage: $(basename "$0") [--check]" >&2; exit 2 ;;
 esac
 
-AGENTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+AGENTS_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SNAP_DIR="$(dirname "$AGENTS_DIR")"
-WORKSPACE_DIR="$(dirname "$SNAP_DIR")"
-SKILLS_DIR="$AGENTS_DIR/skills"
-
-# Skill folders of Claude Code, Claude in Xcode, Codex CLI and Codex in Xcode.
-SKILL_DESTINATIONS=(
-    "$HOME/.claude/skills"
-    "$HOME/Library/Developer/Xcode/CodingAssistant/ClaudeAgentConfig/skills"
-    "${CODEX_HOME:-$HOME/.codex}/skills"
-    "$HOME/Library/Developer/Xcode/CodingAssistant/codex/skills"
-)
-
-# Every skill is named snap-*, so the script owns all folders with that prefix in a destination.
-SKILL_PREFIX="snap-"
+SETUP_DIR="$AGENTS_DIR/setup"
+SETUP_PROJECT="$SETUP_DIR/snap-setup/scripts/setup-project.sh"
+# The workspace folder holds the main worktree of snap/, also when the script runs from another worktree.
+MAIN_DIR="$(git -C "$SNAP_DIR" worktree list --porcelain | sed -n '1s/^worktree //p')"
+WORKSPACE_DIR="$(cd -P "$(dirname "$MAIN_DIR")" && pwd)"
+SNAP_RELATIVE="${SNAP_DIR#"$WORKSPACE_DIR"/}"
 
 PROBLEMS=0
 
@@ -34,112 +28,77 @@ ok() { echo "✓ $1"; }
 fixed() { echo "+ $1"; }
 problem() { echo "✗ $1"; PROBLEMS=$((PROBLEMS + 1)); }
 
-# Global instructions: ~/.claude/CLAUDE.md links to AGENTS-global.md.
-# An existing regular file is never replaced, it may hold instructions of its own.
-global_link="$HOME/.claude/CLAUDE.md"
-global_target="$AGENTS_DIR/AGENTS-global.md"
-if [[ -L "$global_link" && "$(readlink "$global_link")" == "$global_target" ]]; then
-    ok "$global_link links to AGENTS-global.md"
-elif [[ -e "$global_link" && ! -L "$global_link" ]]; then
-    problem "$global_link is a regular file. Move it away and re-run."
-elif $CHECK_ONLY; then
-    problem "$global_link does not link to $global_target"
-else
-    mkdir -p "$(dirname "$global_link")"
-    ln -sfn "$global_target" "$global_link"
-    fixed "$global_link linked to AGENTS-global.md"
-fi
-
-# Workspace: AGENTS.md contains only the import of AGENTS-shared.md.
-workspace_file="$WORKSPACE_DIR/AGENTS.md"
-workspace_content="@snap/agents/AGENTS-shared.md"
-if [[ -f "$workspace_file" && "$(cat "$workspace_file")" == "$workspace_content" ]]; then
-    ok "$workspace_file imports AGENTS-shared.md"
-elif [[ -e "$workspace_file" ]]; then
-    problem "$workspace_file should contain only '$workspace_content'"
-elif $CHECK_ONLY; then
-    problem "$workspace_file is missing"
-else
-    echo "$workspace_content" > "$workspace_file"
-    fixed "$workspace_file created"
-fi
-
-# Workspace: .claude/settings.json links to workspace/settings.json.
-# An existing regular file is never replaced, it may hold settings of its own.
-settings_link="$WORKSPACE_DIR/.claude/settings.json"
-settings_target="$AGENTS_DIR/workspace/settings.json"
-if [[ -L "$settings_link" && "$(readlink "$settings_link")" == "$settings_target" ]]; then
-    ok "$settings_link links to workspace/settings.json"
-elif [[ -e "$settings_link" && ! -L "$settings_link" ]]; then
-    problem "$settings_link is a regular file. Move its settings into workspace/settings.json, remove it and re-run."
-elif $CHECK_ONLY; then
-    problem "$settings_link does not link to $settings_target"
-else
-    mkdir -p "$(dirname "$settings_link")"
-    ln -sfn "$settings_target" "$settings_link"
-    fixed "$settings_link linked to workspace/settings.json"
-fi
-
-# Skills: each direct child of ./skills is copied into every destination.
-shopt -s nullglob
-SKILL_NAMES=()
-for dir in "$SKILLS_DIR"/*/; do
-    name="$(basename "$dir")"
-    if [[ "$name" != "$SKILL_PREFIX"* ]]; then
-        echo "Skill $name is not prefixed with $SKILL_PREFIX" >&2
-        exit 1
+# Links a path the setup owns to its target. A folder in its place is replaced, a regular file only where it is owned.
+ensure_link() {
+    local path="$1" target="$2" owned_file="$3" hint="$4"
+    if [[ -L "$path" && "$(readlink "$path")" == "$target" ]]; then
+        ok "$path links to $target"
+    elif [[ -f "$path" && ! -L "$path" ]] && ! $owned_file; then
+        problem "$path is a regular file. $hint"
+    elif $CHECK_ONLY; then
+        problem "$path does not link to $target"
+    else
+        mkdir -p "$(dirname "$path")"
+        # A link created inside an existing folder would leave the folder in place.
+        [[ -L "$path" ]] || rm -rf "$path"
+        ln -sfn "$target" "$path"
+        fixed "$path linked to $target"
     fi
-    SKILL_NAMES+=("$name")
-done
-if [[ ${#SKILL_NAMES[@]} -eq 0 ]]; then
-    echo "No skills found in $SKILLS_DIR" >&2
-    exit 1
-fi
-
-is_skill() {
-    local name
-    for name in "${SKILL_NAMES[@]}"; do
-        [[ "$name" == "$1" ]] && return 0
-    done
-    return 1
 }
 
-for destination in "${SKILL_DESTINATIONS[@]}"; do
-    # A destination linked to the source folder already is in sync, copying would delete the source.
-    if [[ -d "$destination" && "$(cd "$destination" && pwd -P)" == "$(cd "$SKILLS_DIR" && pwd -P)" ]]; then
-        ok "$destination links to the skills folder"
-        continue
-    fi
+# MARK: - Machine
 
-    stale=()
-    for dir in "$destination/$SKILL_PREFIX"*/; do
-        name="$(basename "$dir")"
-        is_skill "$name" || stale+=("$name")
-    done
+# ~/.claude/CLAUDE.md holds only the check. A regular file may hold instructions of the user, so it is never replaced.
+ensure_link "$HOME/.claude/CLAUDE.md" "$SETUP_DIR/check.md" false \
+    "Move its instructions elsewhere, remove it and re-run."
+ensure_link "$HOME/.claude/skills/snap-setup" "$SETUP_DIR/snap-setup" true ""
 
-    outdated=()
-    for name in "${SKILL_NAMES[@]}"; do
-        diff -rq "$SKILLS_DIR/$name" "$destination/$name" > /dev/null 2>&1 || outdated+=("$name")
-    done
+# MARK: - Workspace folder
 
-    if [[ ${#stale[@]} -eq 0 && ${#outdated[@]} -eq 0 ]]; then
-        ok "$destination is in sync"
-    elif $CHECK_ONLY; then
-        if [[ ${#outdated[@]} -gt 0 ]]; then
-            problem "$destination has missing or outdated skills: ${outdated[*]}"
+workspace_file="$WORKSPACE_DIR/AGENTS.md"
+workspace_content="@$SNAP_RELATIVE/agents/AGENTS-global.md
+
+@$SNAP_RELATIVE/agents/AGENTS-shared.md"
+if [[ -f "$workspace_file" && ! -L "$workspace_file" && "$(cat "$workspace_file")" == "$workspace_content" ]]; then
+    ok "$workspace_file imports the global and the suite layer"
+elif $CHECK_ONLY; then
+    problem "$workspace_file does not import only the global and the suite layer of $SNAP_DIR"
+else
+    rm -rf "$workspace_file"
+    echo "$workspace_content" > "$workspace_file"
+    fixed "$workspace_file written"
+fi
+
+ensure_link "$WORKSPACE_DIR/.claude/skills" "$AGENTS_DIR/skills" true ""
+# A regular settings file may hold settings of the user, so it is never replaced.
+ensure_link "$WORKSPACE_DIR/.claude/settings.json" "$SETUP_DIR/workspace-settings.json" false \
+    "Move its settings into snap/agents/setup/workspace-settings.json, remove it and re-run."
+
+# MARK: - Packages
+
+# Every repository of the workspace folder whose origin is listed in packages.json, set up with this checkout.
+for dir in "$WORKSPACE_DIR"/*/; do
+    dir="${dir%/}"
+    [[ -e "$dir/.git" ]] || continue
+    [[ "$(cd -P "$dir" && pwd)" == "$(cd -P "$MAIN_DIR" && pwd)" ]] && continue
+    "$SETUP_PROJECT" --check-package --checkout "$SNAP_DIR" "$dir" > /dev/null 2>&1 || continue
+    if $CHECK_ONLY; then
+        if output="$("$SETUP_PROJECT" --check --checkout "$SNAP_DIR" "$dir" 2>&1)"; then
+            ok "$(basename "$dir") is set up"
+            continue
         fi
-        if [[ ${#stale[@]} -gt 0 ]]; then
-            problem "$destination has removed skills: ${stale[*]}"
-        fi
+        # In the state enabled, only the lines marked ✗ are problems. Otherwise the state itself is the problem.
+        state="$(sed -n 's/^State: //p' <<< "$output" | head -n 1)"
+        while IFS= read -r line; do
+            case "$line" in
+                "State: "*|"Checkout: "*|"✓ "*) ;;
+                "✗ "*) problem "$(basename "$dir"): ${line#✗ }" ;;
+                *) [[ "$state" == "enabled" ]] || problem "$(basename "$dir"): $line" ;;
+            esac
+        done <<< "$output"
     else
-        mkdir -p "$destination"
-        for dir in "$destination/$SKILL_PREFIX"*/; do
-            rm -rf "${dir%/}"
-        done
-        for name in "${SKILL_NAMES[@]}"; do
-            cp -R "$SKILLS_DIR/$name" "$destination/$name"
-        done
-        fixed "$destination synced (updated: ${outdated[*]:-none}, removed: ${stale[*]:-none})"
+        echo "Setting up $(basename "$dir"):"
+        "$SETUP_PROJECT" --checkout "$SNAP_DIR" "$dir" | sed 's/^/  /' || problem "$(basename "$dir") is not fully set up, see above"
     fi
 done
 
@@ -147,4 +106,4 @@ if [[ $PROBLEMS -gt 0 ]]; then
     echo "$PROBLEMS problem(s) found."
     exit 1
 fi
-$CHECK_ONLY || echo "Done. Restart the relevant tools if they are already running."
+$CHECK_ONLY || echo "Done. Start a new session to load the setup."

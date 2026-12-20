@@ -12,4 +12,4 @@ Decide whether to bring back the rule to use Xcode MCP for building and testing.
   1. In Xcode > Settings > Intelligence, enable "Allow external agents to use Xcode tools". The label is unverified.
   2. Register it for all projects: `claude mcp add --scope user xcode -- xcrun mcpbridge`.
   3. Open the project in Xcode and approve the connection prompt.
-- If the rule comes back, list the registration under "Expected setup" in `docs/suite/agent-setup.md`.
+- If the rule comes back, list the registration under `## Global` in `docs/suite/agent-setup.md`.

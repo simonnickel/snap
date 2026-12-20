@@ -20,20 +20,21 @@ Where each kind of knowledge, decision or convention lives in a project. Use it 
 
 ## Global
 
-Loaded in every project on this machine, as described in `snap/docs/suite/agent-setup.md`.
+Loaded in every project that enables SNAP, as described in `snap/docs/suite/agent-setup.md`. What every project of the machine gets is only the check and `snap-setup` of `snap/agents/setup/`.
 
 - **`snap/agents/AGENTS-global.md`** — Instructions for how an agent works and collaborates in any project, such as communication and workflow. They do not bind a human working on the project.
 - **`snap/docs/documentation.md`** — Where each kind of knowledge, decision or convention lives in a project.
 - **`snap/docs/conventions/`** — Rules for the work itself in any project, such as code and writing style. They bind every author, human or agent.
   - **`snap/docs/conventions/index.md`** — Imports every convention file. A new file only loads once listed here.
 - **`snap/agents/workflow/`** — Processes an agent follows across several skills.
-  - **`snap/agents/workflow/pipeline/pipeline-overview.md`** — Loaded in every project. Describes the stages an item of the TODO list moves through and links to the definitions of the stages, which are read when needed.
-  - **`snap/agents/workflow/resolving-findings.md`** — Loaded in every project. How to resolve the findings of a review, in a skill or in a conversation.
+  - **`snap/agents/workflow/pipeline/pipeline-overview.md`** — Loaded in every enabled project. Describes the stages an item of the TODO list moves through and links to the definitions of the stages, which are read when needed.
+  - **`snap/agents/workflow/resolving-findings.md`** — Loaded in every enabled project. How to resolve the findings of a review, in a skill or in a conversation.
 - **`snap/agents/skills/`** — Recurring multi-step workflows.
+- **`snap/agents/setup/`** — The setup of SNAP on a machine and in a project: the check, the skill `snap-setup` and the status.
 
 ## SNAP suite
 
-Loaded in every SNAP package and the workspace, as described in `snap/docs/suite/agent-setup.md`.
+Loaded in `snap/`, every SNAP package and the workspace folder, as described in `snap/docs/suite/agent-setup.md`.
 
 - **`snap/agents/AGENTS-shared.md`** — What is specific to the SNAP suite.
 - **`snap/docs/suite/`** — Documentation about the suite as a whole.

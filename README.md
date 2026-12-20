@@ -103,7 +103,7 @@ Mermaid: [Docs](http://mermaid.js.org/intro/), [Editor](https://mermaid.live/)
 
 ## Agents
 
-Coding agent sessions in the suite share instructions and skills from this repository.
+Coding agent sessions in the suite, and in every project that enables SNAP, share instructions and skills from this repository.
 
 ### Contents
 
@@ -111,6 +111,7 @@ Coding agent sessions in the suite share instructions and skills from this repos
 - **Conventions** in [docs/conventions/](./docs/conventions/): the rules for code, writing and UX, binding agents and humans alike.
 - **Documentation map** in [documentation.md](./docs/documentation.md): where each kind of knowledge, decision or convention lives in a project.
 - **Pipeline** in [agents/workflow/pipeline/](./agents/workflow/pipeline/pipeline-overview.md): the stages that take an item of the TODO list from a task to a finished change.
+- **Setup** in [agents/setup/](./agents/setup/): the check, the skill `snap-setup` and the status that bring SNAP into a project that enables it.
 - **Skills** in [agents/skills/](./agents/skills/): recurring workflows, such as running the pipeline, reviewing a change or maintaining documentation and comments. Their naming and structure are described in [skills.md](./docs/suite/skills.md).
 
 ### Concepts
@@ -129,7 +130,7 @@ Clone the packages next to `snap/` in a shared workspace folder and run:
 $ snap/agents/setup.sh
 ```
 
-It links the instructions into place and copies the skills into the skill folders of the supported tools. [agent-setup.md](./docs/suite/agent-setup.md) describes the setup in detail, including when to re-run it.
+It sets up the check and the skill `snap-setup` for every project of the machine, the workspace folder and every package. Another project enables SNAP by running `/snap-setup` in a session there. [agent-setup.md](./docs/suite/agent-setup.md) describes the setup in detail.
 
 
 ## History

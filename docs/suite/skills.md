@@ -39,4 +39,6 @@ Each phase is a `## Phase <n>: <name>` section. Skills use this structure and di
 
 ## Setup
 
-- After changing a skill in `snap/agents/skills/`, run `snap/agents/setup.sh`, as described in `snap/docs/suite/agent-setup.md`.
+- A change to a skill in `snap/agents/skills/` reaches the next session without a re-run of `snap/agents/setup.sh`.
+- A skill that is added or removed is reported by the status, and running `snap-setup` again in each enabled project brings it in step, as described in `snap/docs/suite/agent-setup.md`.
+- `snap-setup` lives in `snap/agents/setup/snap-setup/`, outside `snap/agents/skills/`, since it is the only skill available in every project.

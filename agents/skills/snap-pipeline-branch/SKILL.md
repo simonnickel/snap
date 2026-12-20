@@ -24,10 +24,12 @@ argument-hint: <item-id>
 - If the project does not ignore `.worktrees/`, as described in `snap/docs/conventions/git.md`, warn that the main worktree would list the new worktree as untracked.
 - Create the branch and its worktree from the start branch with `git worktree add -b <branch> <path>`.
 - Move the uncommitted changes of the item's folder from the main worktree into the new worktree, uncommitted.
+- If the `AGENTS.md` of the new worktree imports from `.snap/`, set up its local files: run `agents/setup/snap-setup/scripts/setup-project.sh --keep-approval --checkout <checkout>` of the checkout in the new worktree. The checkout is the checkout of SNAP that the folder of this skill resolves to, with its links resolved, since the session reads its skills from there.
 
 ## Phase 3: Report
 
 - Report the branch, the path of the worktree, the start branch and the start commit, which is the commit the branch starts from.
+- Report what the setup of the worktree changed or the problems it reported, if it ran.
 
 ## Constraints
 

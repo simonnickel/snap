@@ -8,10 +8,10 @@ argument-hint: [docs] [skills] [setup] [template] [other]
 
 - `docs` — the suite documentation:
   - every file in `snap/docs/`
-  - every Markdown file in `snap/agents/` outside `snap/agents/skills/`
+  - every Markdown file in `snap/agents/` outside `snap/agents/skills/` and `snap/agents/setup/`
   - `snap/README.md`
-- `skills` — every skill in `snap/agents/skills/`
-- `setup` — the output of `snap/agents/setup.sh --check` and the imports of every `AGENTS.md` in the workspace
+- `skills` — every skill in `snap/agents/skills/` and `snap/agents/setup/snap-setup/`
+- `setup` — the output of `snap/agents/setup.sh --check`, every file in `snap/agents/setup/`, the committed setup of `snap/` (`AGENTS.md`, `CLAUDE.md` and `.claude/`) and the committed lines of every `AGENTS.md` in the workspace
 - `template` — `snap/package-template/` with its hidden files, `snap/docs/suite/package-template.md` and the files of every package that correspond to them
 - `other` — every file in `snap/` that no other part covers
 
