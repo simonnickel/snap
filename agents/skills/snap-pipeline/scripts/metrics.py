@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """Writes metrics.md for an item of a pipeline run, from the Claude Code transcripts and the item's documents.
 
-Usage: metrics.py <item-folder> [--start <commit>] [--session <id> ...]
+Usage: metrics.py <item-folder> [--start <commit>] [--session <id> ...] [--end <time>]
 
-The sessions default to $CLAUDE_CODE_SESSION_ID. The start commit of the item's branch is needed for the size of
-the change. Both are kept in metrics.md, so a later call or a resumed run can leave them out. The file is
-regenerated as a whole on every call.
+The start commit of the item's branch is needed for the size of the change. The sessions, the start commit and the
+end of the run are kept in metrics.md, so a later call or a resumed run can leave them out. Without `--session`, the
+sessions are the recorded ones and $CLAUDE_CODE_SESSION_ID. The file is regenerated as a whole on every call.
 
 A step is assigned through the line `Pipeline step: <item-id>, <stage>, <step>` that starts the prompt or message
-of each subagent. A subagent without the line counts toward the step that started it. In the main session, each
-turn counts toward the stage of the latest step it started for the item, from the first pipeline skill call or step
-line that names the item up to its latest call of this script for the item. A pipeline skill call, step line or call
-of this script for another item stops the count until the item is named again.
+of each subagent. A subagent without the line counts toward the step that started it. The main session counts as a
+whole, from its first tool call that names the item up to the end of the run. A call from a session of the run
+ends it at the time of the call. Any other call keeps the end that metrics.md records, and `--end` sets it, such as
+to regenerate the file from a session of the run after the run. A session holds one run at a time, since the main
+session of runs in parallel cannot be told apart.
 """
 
 import argparse
@@ -25,35 +26,13 @@ import subprocess
 import sys
 from datetime import datetime
 
-STAGES = ["Start", "Task", "Plan", "Execution", "Handover"]
+STAGES = ["Task", "Plan", "Execution", "Handover"]
+# The main session is listed like a stage, after the stages, since its turns are not split between them.
+MAIN = "Main session"
 DOCUMENTS = {"Task": "1-task.md", "Plan": "2-plan.md", "Execution": "3-execution.md", "Handover": "4-handover.md"}
-STAGE_SKILLS = {
-    "snap-pipeline-1-task": "Task",
-    "snap-pipeline-2-plan": "Plan",
-    "snap-pipeline-3-execution": "Execution",
-    "snap-pipeline-4-handover": "Handover",
-}
 TAG = re.compile(r"Pipeline step: ([\w.-]+), (\w+), (\w+)")
 STEPS = ["make", "review", "resolve"]
 WARNINGS = []
-GIT_COMMIT = re.compile(r"^\s*(?:\w+=\S*\s+)*git(?:\s+-[Cc]\s+\S+)*\s+commit\b")
-HEREDOC = re.compile(r"<<-?\s*(['\"]?)(\w+)\1.*?\n.*?^\s*\2\s*$", re.M | re.S)
-QUOTED = re.compile(r"'[^']*'|\"(?:\\.|[^\"\\])*\"", re.S)
-
-
-def git_commits(command):
-    """The new commits and the amends or fixups that a shell command makes, leaving out mentions in quoted text,
-    such as a commit message or a search pattern."""
-    command = QUOTED.sub("''", HEREDOC.sub("", command))
-    commits, amends = 0, 0
-    for segment in re.split(r"&&|\|\||;|\||\n", command):
-        if GIT_COMMIT.match(segment):
-            if "--amend" in segment or "--fixup" in segment:
-                amends += 1
-            else:
-                commits += 1
-    return commits, amends
-
 # Price of each token kind relative to an input token, so steps can be compared by cost.
 WEIGHTS = {"input": 1.0, "cache_write_5m": 1.25, "cache_write_1h": 2.0, "cache_read": 0.1, "output": 5.0}
 
@@ -115,12 +94,11 @@ class Transcript:
         self.seen = set()
         self.tool_names = {}
         self.questions = set()
-        self.commit_calls = {}
 
 
 def new_usage():
     return {"turns": 0, "input": 0, "cache_write_5m": 0, "cache_write_1h": 0, "cache_read": 0, "output": 0,
-            "tools": {}, "failed": {}, "commits": 0, "amends": 0, "start": None,
+            "tools": {}, "failed": {}, "start": None,
             "models": set(), "efforts": set(), "first_context": None, "tool_ids": set(), "helpers": 0, "intervals": []}
 
 
@@ -137,8 +115,6 @@ def add_turn(usage, entry, transcript, resumes=False):
             if name == "AskUserQuestion":
                 transcript.questions.add(part.get("id"))
             usage["tools"][name] = usage["tools"].get(name, 0) + 1
-            if name == "Bash":
-                transcript.commit_calls[part.get("id")] = (usage, *git_commits(str(part.get("input", {}).get("command", ""))))
     add_time(usage, entry, resumes)
     if message.get("id") in transcript.seen:
         return
@@ -167,11 +143,6 @@ def add_results(usage, entry, transcript, resumes=False):
         for part in content:
             if not isinstance(part, dict) or part.get("type") != "tool_result":
                 continue
-            # A commit counts toward the step that made the call, once its result shows it succeeded.
-            caller, commits, amends = transcript.commit_calls.pop(part.get("tool_use_id"), (usage, 0, 0))
-            if not part.get("is_error"):
-                caller["commits"] += commits
-                caller["amends"] += amends
             resumes = resumes or part.get("tool_use_id") in transcript.questions
             if part.get("is_error"):
                 name = transcript.tool_names.get(part.get("tool_use_id"), "unknown")
@@ -193,7 +164,7 @@ def add_time(usage, entry, resumes=False):
 
 
 def merge(target, source):
-    for key in ("turns", "input", "cache_write_5m", "cache_write_1h", "cache_read", "output", "commits", "amends", "helpers"):
+    for key in ("turns", "input", "cache_write_5m", "cache_write_1h", "cache_read", "output", "helpers"):
         target[key] += source[key]
     target["tool_ids"] |= source["tool_ids"]
     for key in ("tools", "failed"):
@@ -220,7 +191,7 @@ def read_meta(path):
         return json.load(file)
 
 
-def subagent_steps(path, item):
+def subagent_steps(path, item, end):
     """Splits a subagent transcript at each message that starts a step of the item.
 
     Returns the steps, and the usage of the whole transcript if no message starts a step of any item.
@@ -229,6 +200,9 @@ def subagent_steps(path, item):
     steps, current, transcript, tagged = [], None, Transcript(), False
     whole, whole_transcript = new_usage(), Transcript()
     for entry in read_entries(path):
+        time = parse_time(entry)
+        if end and time and time > end:
+            break
         kind = entry.get("type")
         if kind == "assistant":
             add_turn(whole, entry, whole_transcript)
@@ -257,80 +231,36 @@ def names(text, item):
     return re.search(rf"(?<![\w-]){re.escape(item)}(?![\w-])", text) is not None
 
 
-METRICS_RUN = re.compile(r"^\s*(?:\w+=\S*\s+)*(?:(?:\S*/)?(?:env\s+)?python3?(?:\.\d+)?\s+(?:-\w+\s+)*)?\S*metrics\.py\b")
-HELP = re.compile(r"\s(?:-h|--help)\b")
-
-
-def metrics_calls(part):
-    """The parts of a Bash command that run this script, empty for any other tool call. A command that only reads
-    the script, such as `head metrics.py` to look up its usage, does not run it."""
-    if part.get("type") != "tool_use" or part.get("name") != "Bash":
-        return []
-    command = str(part.get("input", {}).get("command", ""))
-    # Separators inside quotes, such as in a commit message, do not split the command. The quoted text stays, since it can name the item.
-    command = QUOTED.sub(lambda match: re.sub(r"[;&|\n]", " ", match.group(0)), HEREDOC.sub("", command))
-    return [segment for segment in re.split(r"&&|\|\||;|\||\n", command) if METRICS_RUN.match(segment)]
-
-
-def skill_stage(arguments, stage):
-    """Returns the stage a call of a pipeline skill starts, or the current one for a skill outside the stages."""
-    skill = arguments["skill"]
-    if skill == "snap-pipeline-stage":
-        # The stage leads the arguments, also when they are labeled, such as `Stage: Plan`.
-        words = [word.strip(".,:;`'\"*").capitalize() for word in str(arguments.get("args", "")).split()[:3]]
-        return next((word for word in words if word in DOCUMENTS), stage or "Start")
-    return STAGE_SKILLS.get(skill, stage or "Start")
-
-
-def main_steps(path, item):
-    """Assigns each turn of the main session to the stage of the latest step it started for the item."""
-    entries = read_entries(path)
-    end = None
-    for entry in entries:
-        if entry.get("type") == "assistant" and any(
-                isinstance(part, dict) and any(names(call, item) for call in metrics_calls(part))
-                for part in entry["message"].get("content", [])):
-            end = parse_time(entry)
-    stages, stage, previous, transcript = {}, None, None, Transcript()
-    for entry in entries:
+def main_steps(path, item, end):
+    """The main session as one step, from its first tool call that names the item up to the end of the run."""
+    usage, transcript, started = new_usage(), Transcript(), False
+    for entry in read_entries(path):
         time = parse_time(entry)
         if end and time and time > end:
             break
         kind = entry.get("type")
         if kind == "assistant":
-            for part in entry["message"].get("content", []):
-                if not isinstance(part, dict) or part.get("type") != "tool_use":
-                    continue
-                arguments = part.get("input", {})
-                if part["name"] == "Skill" and arguments.get("skill", "").startswith("snap-pipeline"):
-                    stage = skill_stage(arguments, stage) if names(str(arguments.get("args", "")), item) else None
-                # A call for another item stops the count. A call for help, such as `--help` to look up the usage, names no item.
-                calls = [call for call in metrics_calls(part) if not HELP.search(call)]
-                if calls and not any(names(call, item) for call in calls):
-                    stage = None
-                match = TAG.search(json.dumps(arguments).replace("\\n", "\n"))
-                if match:
-                    stage = stage_and_step(match)[0] if match.group(1) == item else None
-            if stage:
-                add_turn(stages.setdefault(stage, new_usage()), entry, transcript, resumes=stage != previous)
-            previous = stage
-        elif kind == "user" and stage:
+            started = started or any(
+                isinstance(part, dict) and part.get("type") == "tool_use" and names(json.dumps(part.get("input", {})), item)
+                for part in entry["message"].get("content", []))
+            if started:
+                add_turn(usage, entry, transcript)
+        elif kind == "user" and started:
             is_human = (entry.get("origin") or {}).get("kind") == "human"
-            add_results(stages[stage], entry, transcript, resumes=is_human)
-    return [{"stage": stage, "step": "run", "agent": "main session", "starts_agent": False, "usage": usage}
-            for stage, usage in stages.items()]
+            add_results(usage, entry, transcript, resumes=is_human)
+    return [{"stage": MAIN, "step": "run", "agent": "main session", "starts_agent": False, "usage": usage}] if started else []
 
 
-def collect_steps(sessions, item):
+def collect_steps(sessions, item, end):
     steps, untagged = [], []
     for session in sessions:
         path = find_session(session)
         if path is None:
             WARNINGS.append(f"no transcript of session `{session}`, such as one deleted after `cleanupPeriodDays`, so its usage is left out")
             continue
-        steps += main_steps(path, item)
+        steps += main_steps(path, item, end)
         for subagent in glob.glob(os.path.join(path[:-len(".jsonl")], "subagents", "*.jsonl")):
-            subagent_step_list, whole = subagent_steps(subagent, item)
+            subagent_step_list, whole = subagent_steps(subagent, item, end)
             steps += subagent_step_list
             if whole is not None:
                 untagged.append((read_meta(subagent).get("toolUseId"), whole))
@@ -444,11 +374,12 @@ def failures(usage):
     return f"{count} ({', '.join(sorted(usage['failed']))})" if count else "0"
 
 
-def commit_counts(usage):
-    """New commits, and amends or fixups of an earlier commit."""
-    if not usage["amends"]:
-        return str(usage["commits"])
-    return f"{usage['commits']} (+{usage['amends']} amend{'s' if usage['amends'] > 1 else ''})"
+def commit_count(folder, start):
+    """The commits on the branch since the start commit, without the commit that adds this file."""
+    if not start:
+        return "unknown, no start commit given"
+    count = subprocess.run(["git", "-C", folder, "rev-list", "--count", f"{start}..HEAD"], capture_output=True, text=True)
+    return count.stdout.strip() if count.returncode == 0 else "unknown, " + (count.stderr.strip().splitlines() or ["git rev-list failed"])[0]
 
 
 def change_size(folder, start):
@@ -488,7 +419,7 @@ def change_size(folder, start):
     return f"{stat(['.', *[':(exclude)' + path for path in documents]])}. Item documents without `metrics.md`: {stat(documents + outputs)}."
 
 
-def render(item, sessions, start, steps, folder):
+def render(item, sessions, start, end, steps, folder):
     stages = sorted({step["stage"] for step in steps} | {stage for stage in DOCUMENTS if os.path.exists(os.path.join(folder, DOCUMENTS[stage]))}, key=stage_index)
     findings = {stage: document_findings(folder, stage) for stage in DOCUMENTS}
     usages, total = {}, new_usage()
@@ -502,7 +433,7 @@ def render(item, sessions, start, steps, folder):
     starts = [step["usage"]["first_context"] for step in steps if step["starts_agent"] and step["usage"]["first_context"] is not None]
     main = new_usage()
     for step in steps:
-        if step["agent"] == "main session":
+        if step["stage"] == MAIN:
             merge(main, step["usage"])
 
     lines = [
@@ -513,9 +444,10 @@ def render(item, sessions, start, steps, folder):
         "- **Sessions**: " + ", ".join(f"`{session}`" for session in sessions),
         *[f"- **Warning**: {warning}." for warning in WARNINGS],
         f"- **Start commit**: `{start}`" if start else "- **Start commit**: –",
+        f"- **End**: `{end.isoformat()}`, the latest entry of the main session that counts toward the run." if end else "- **End**: –",
         f"- **Change**: {change_size(folder, start)}",
-        "- **Commits**: counted from the git commands of the run up to the call that wrote this file, so the commit that adds this file is not included.",
-        "- **Time**: from the first to the last entry, without the time the run waits for the user or works on another stage.",
+        f"- **Commits**: {commit_count(folder, start)} on the branch since the start commit, without the commit that adds this file.",
+        "- **Time**: the time of a stage's steps, without the waits between them, such as for the user.",
         "- **Cost**: tokens weighted by price relative to an input token: cache write ×1.25 (5 min) or ×2 (1 h), cache read ×0.1, output ×5.",
         f"- **Subagent start**: median context of {tokens(statistics.median(starts))} tokens in the first turn of {len(starts)} subagents." if starts else "- **Subagent start**: –",
         f"- **Main session context**: average {tokens(context(main) / main['turns'])} tokens per turn over {main['turns']} turns." if main["turns"] else "- **Main session context**: –",
@@ -523,10 +455,14 @@ def render(item, sessions, start, steps, folder):
         "",
         "## Summary",
         "",
-        "| Stage | Steps | Iterations | Findings | Time | Cost | Commits | Failed tool calls |",
-        "|---|---|---|---|---|---|---|---|",
+        "| Stage | Steps | Iterations | Findings | Time | Cost | Failed tool calls |",
+        "|---|---|---|---|---|---|---|",
     ]
     for stage in stages:
+        if stage == MAIN:
+            # Its time spans the run, as the total shows.
+            lines.append(f"| {MAIN} | – | – | – | – | {cost(usages[stage], total)} | {failures(usages[stage])} |")
+            continue
         stage_findings = findings.get(stage)
         iterations = stage_findings["iterations"] if stage_findings else 0
         iterations_cell = iterations
@@ -535,11 +471,11 @@ def render(item, sessions, start, steps, folder):
         found_count = sum(len(kinds) for kinds in stage_findings["reviews"]) + stage_findings["other"] if stage_findings else 0
         step_count = sum(1 for step in steps if step["stage"] == stage and step["step"] in STEPS)
         lines.append(f"| {stage} | {step_count} | {iterations_cell} | {found_count} | {duration(usages[stage])} | {cost(usages[stage], total)} | "
-                     f"{commit_counts(usages[stage])} | {failures(usages[stage])} |")
+                     f"{failures(usages[stage])} |")
     all_iterations = sum(value["iterations"] for value in findings.values() if value)
     all_found = sum(sum(len(kinds) for kinds in value["reviews"]) + value["other"] for value in findings.values() if value)
     lines.append(f"| **Total** | {sum(1 for step in steps if step['step'] in STEPS)} | {all_iterations} | {all_found} | {duration(total)} | {cost(total, total)} | "
-                 f"{commit_counts(total)} | {failures(total)} |")
+                 f"{failures(total)} |")
 
     lines += ["", "## Findings", "", "| Stage | Iterations | Findings | Repeats | Kinds | Resolutions |", "|---|---|---|---|---|---|"]
     for stage, value in findings.items():
@@ -549,11 +485,11 @@ def render(item, sessions, start, steps, folder):
                          f"{counts(value['kinds'])} | {counts(value['resolutions'])} |")
 
     lines += ["", "## Steps", "",
-              "The time of a main session step spans its stage, including the wait for subagents, so it is left out. "
+              "The time of the main session spans the run, including the wait for subagents, so it is left out. "
               "A review step that checks the changes of a resolve, recorded with a `Scope`, is listed as `check`. "
               "`#` is the number of the review or check in `## Findings` of the stage's document that the step records or answers.", "",
-              "| Stage | Step | # | Agent | Model | Effort | Turns | Time | Cost | Found | Tool calls | Failed | Commits |",
-              "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+              "| Stage | Step | # | Agent | Model | Effort | Turns | Time | Cost | Found | Tool calls | Failed |",
+              "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     # Reviews are matched from the end, since the transcripts of an earlier run on the item can be missing. A resolve
     # step answers the review before it and all earlier sections that no resolve step answered yet, such as feedback
     # of the user recorded before the review. Without such a section left, it answers the feedback recorded after the
@@ -596,7 +532,7 @@ def render(item, sessions, start, steps, folder):
             ", ".join(sorted(usage["efforts"])) or "–", str(usage["turns"]),
             "–" if step["agent"] == "main session" else duration(usage), cost(usage, total), result,
             counts({name: count for name, count in usage["tools"].items() if not implied_tool(name)}),
-            failures(usage), f"{commit_counts(usage)} |",
+            f"{failures(usage)} |",
         ]))
 
     lines += ["", "## Tokens", "", "| Stage | Turns | Input | Cache write | Cache read | Output |", "|---|---|---|---|---|---|"]
@@ -621,6 +557,8 @@ def main():
     parser.add_argument("folder", help="the item's folder, such as docs/todo/<id>")
     parser.add_argument("--start", help="the start commit of the item's branch")
     parser.add_argument("--session", action="append", default=[], help="a session of the run, repeatable")
+    parser.add_argument("--end", help="the end of the run as an ISO 8601 time, such as the End that metrics.md records, "
+                                      "to regenerate the file without the turns of the main session after the run")
     arguments = parser.parse_args()
 
     folder = os.path.abspath(arguments.folder.rstrip("/"))
@@ -633,15 +571,26 @@ def main():
             sys.exit(f"metrics.py: no folder {folder}, neither in nor outside `done/`")
         folder = moved
     output = os.path.join(folder, "metrics.md")
-    current = arguments.session or [os.environ.get("CLAUDE_CODE_SESSION_ID", "")]
+    calling = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
     start = arguments.start or next(iter(recorded(output, "Start commit")), None)
-    sessions = list(dict.fromkeys(recorded(output, "Sessions") + [session for session in current if session]))
+    # `--session` names the sessions of the run, such as to regenerate the file from another session. Without it, the
+    # calling session joins the recorded ones, so a run resumed in a new session keeps counting the earlier ones.
+    sessions = list(dict.fromkeys(arguments.session or [*recorded(output, "Sessions"), *filter(None, [calling])]))
     if not sessions:
         sys.exit("metrics.py: no session given and $CLAUDE_CODE_SESSION_ID is not set")
 
-    steps = collect_steps(sessions, item)
+    # A call from a session of the run moves the end of the run forward. Any other call, such as a regeneration
+    # with --session, keeps the end recorded, so the turns of the main session after the run stay out.
+    recorded_end = next(iter(recorded(output, "End")), None)
+    end_value = arguments.end or (recorded_end if calling not in sessions else None)
+    end = datetime.fromisoformat(end_value.replace("Z", "+00:00")) if end_value else None
+    if end and end.tzinfo is None:
+        sys.exit(f"metrics.py: --end {end_value} has no time zone, such as +00:00")
+    steps = collect_steps(sessions, item, end)
+    if end is None:
+        end = max((interval[1] for step in steps if step["stage"] == MAIN for interval in step["usage"]["intervals"]), default=None)
     # Rendered before the file is opened, since opening it clears the recorded sessions and start commit.
-    content = render(item, sessions, start, steps, folder)
+    content = render(item, sessions, start, end, steps, folder)
     with open(output, "w") as file:
         file.write(content)
     print(f"Wrote {output}: {len(steps)} steps from {len(sessions)} session(s).")
