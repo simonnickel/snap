@@ -30,5 +30,5 @@ The headings assume a record in a `##` section of a document, and shift with it.
     - **Doubt** (only for a finding of doubtful value): why the finding may not hold or not be worth the change.
     - **Resolution**: open, until the finding is resolved. Then:
       - Fixed, with the option chosen and how the fix differs from the suggestion, where either applies.
-      - Rejected, with the reason and the TODO it was added to, if any.
+      - Rejected, with the reason, the TODO it was added to and where the problem is recorded as a limit, such as in `## Out of scope`, if any.
       - A finding alone is no reason to record a decision. If the resolution makes one that is [worth recording](recording-decisions.md) on its own, name its question here instead of the reason.
