@@ -55,3 +55,9 @@ Any document can contain these sections, and further ones where needed.
 
 - **`## Decisions`** (optional) — Each decision made in the stage, as described in [recording-decisions.md](../recording-decisions.md).
 - **`## Findings`** (optional) — The findings of each review, as described in [recording-findings.md](../recording-findings.md), so that recurring problems point to what the documentation lacks.
+
+### Research
+
+- Research a stage builds on goes into a file of its own in the folder of the item, named by its topic.
+- It states how the results were found, so they can be checked and repeated.
+- The document of the stage references the file instead of repeating its results.
