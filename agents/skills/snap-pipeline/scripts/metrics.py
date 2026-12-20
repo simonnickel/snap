@@ -286,17 +286,25 @@ def stage_index(stage):
 # MARK: - Findings
 
 def document_findings(folder, stage):
-    """Counts the findings in `## Findings` of the stage's document, as recording-findings.md records them."""
+    """Counts the findings in the findings file of the stage, as recording-findings.md records them.
+
+    An item from before the findings files records them in `## Findings` of the stage's document instead.
+    """
     path = os.path.join(folder, DOCUMENTS[stage])
     if not os.path.exists(path):
         return None
-    with open(path) as file:
-        text = file.read()
     findings = {"sections": [], "reviews": [], "kinds": {}, "resolutions": {}, "repeats": 0, "other": 0, "iterations": 0, "limit": False}
-    section = re.search(r"^## Findings\n(.*?)(?=^## |\Z)", text, re.M | re.S)
-    if not section:
-        return findings
-    parts = re.split(r"^### (?:Review|Iteration) (\d+).*$", section.group(1), flags=re.M)
+    findings_path = path[:-len(".md")] + "-findings.md"
+    if os.path.exists(findings_path):
+        with open(findings_path) as file:
+            record, level = file.read(), "##"
+    else:
+        with open(path) as file:
+            section = re.search(r"^## Findings\n(.*?)(?=^## |\Z)", file.read(), re.M | re.S)
+        if not section:
+            return findings
+        record, level = section.group(1), "###"
+    parts = re.split(rf"^{level} (?:Review|Iteration) (\d+).*$", record, flags=re.M)
     for number, review in zip(parts[1::2], parts[2::2]):
         kinds = [kind.strip().lower() for kind in re.findall(r"^\s*- \*\*Kind\*\*: ([^\n(,]+)", review, re.M)]
         for kind in kinds:
@@ -487,7 +495,7 @@ def render(item, sessions, start, end, steps, folder):
     lines += ["", "## Steps", "",
               "The time of the main session spans the run, including the wait for subagents, so it is left out. "
               "A review step that checks the changes of a resolve, recorded with a `Scope`, is listed as `check`. "
-              "`#` is the number of the review or check in `## Findings` of the stage's document that the step records or answers.", "",
+              "`#` is the number of the review or check in the findings file of the stage that the step records or answers.", "",
               "| Stage | Step | # | Agent | Model | Effort | Turns | Time | Cost | Found | Tool calls | Failed |",
               "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     # Reviews are matched from the end, since the transcripts of an earlier run on the item can be missing. A resolve

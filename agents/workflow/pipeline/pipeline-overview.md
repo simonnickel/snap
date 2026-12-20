@@ -47,14 +47,17 @@ What a review checks in the result of every stage, in addition to the review cri
 
 ## Documents
 
-Each document is titled with its stage and the title of the item, such as `Plan: Error Handling`. The Task stage sets the title of the item.
+Each stage writes a document in the folder of the item, as its definition describes.
 
-A document does not name the hash of a commit on the item's branch, since such a commit changes when it is amended.
+- It is titled with its stage and the title of the item, such as `Plan: Error Handling`. The Task stage sets the title of the item.
+- It does not name the hash of a commit on the item's branch, since such a commit changes when it is amended.
+- It can contain sections beyond those its definition requires, where needed, such as:
+  - **`## Decisions`** (optional) — Each decision made in the stage, as described in [recording-decisions.md](../recording-decisions.md).
 
-Any document can contain these sections, and further ones where needed.
+### Findings
 
-- **`## Decisions`** (optional) — Each decision made in the stage, as described in [recording-decisions.md](../recording-decisions.md).
-- **`## Findings`** (optional) — The findings of each review, as described in [recording-findings.md](../recording-findings.md), so that recurring problems point to what the documentation lacks.
+- The findings of each review of a stage go into a file next to its document, as described in [recording-findings.md](../recording-findings.md), so that recurring problems point to what the documentation lacks.
+- The file is named and titled after the document, such as `2-plan-findings.md` with the title `Plan Findings: Error Handling`.
 
 ### Research
 

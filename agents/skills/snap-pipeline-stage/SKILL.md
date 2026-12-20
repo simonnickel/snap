@@ -35,7 +35,7 @@ The stages are described in `snap/agents/workflow/pipeline/pipeline-overview.md`
   - **Subject**: the stage's output.
   - **Review**: `snap-pipeline-review`.
   - **Resolve**: as described in `### Working on a stage` of `snap/agents/workflow/pipeline/pipeline-overview.md` and the stage's definition, in the subagent that produced the output.
-  - **Record**: `## Findings` of the stage's document.
+  - **Record**: the findings file of the stage, as described in `## Documents` of `snap/agents/workflow/pipeline/pipeline-overview.md`.
   - **Limit**: by stage:
     - Task: 1
     - Plan: 2
@@ -45,7 +45,7 @@ The stages are described in `snap/agents/workflow/pipeline/pipeline-overview.md`
 ## Phase 3: Approve
 
 - With `--autonomous`, skip this phase. Open findings stay recorded.
-- Present the stage's output (its document without `## Findings` and its changes with their commits), its open findings and whether the loop reached its limit.
+- Present the stage's output (its document and its changes with their commits), its open findings and whether the loop reached its limit.
 - Record the user's feedback as findings. The user decides how to handle them, such as only resolving them or running the loop again.
 - End once the user approves the stage.
 

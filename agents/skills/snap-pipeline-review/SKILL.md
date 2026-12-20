@@ -1,6 +1,6 @@
 ---
 name: snap-pipeline-review
-description: Review the result of a stage of an item of the TODO list of the current project against the review conventions, the review criteria of the stage's definition and, for the Execution stage, the task and the plan, or review a change without an item. Records the findings in the stage's document, or reports them without an item, and changes nothing else. Use for requests to review a stage of an item of the TODO list, a change or a branch, or to check whether a stage is ready.
+description: Review the result of a stage of an item of the TODO list of the current project against the review conventions, the review criteria of the stage's definition and, for the Execution stage, the task and the plan, or review a change without an item. Records the findings in the findings file of the stage, or reports them without an item, and changes nothing else. Use for requests to review a stage of an item of the TODO list, a change or a branch, or to check whether a stage is ready.
 argument-hint: [item-id stage] [start-commit] [scope] [--brief]
 ---
 
@@ -33,10 +33,10 @@ The change is defined in `snap/agents/workflow/pipeline/pipeline-overview.md`.
 
 ## Phase 3: Report
 
-- For an item, record the findings as one new review in `## Findings` of the stage's document, as described in `snap/agents/workflow/recording-findings.md`, with each resolution open. Without a finding, record the review without findings.
+- For an item, record the findings as one new review in the findings file of the stage, described in `## Documents` of `snap/agents/workflow/pipeline/pipeline-overview.md`, as `snap/agents/workflow/recording-findings.md` describes, with each resolution open. Without a finding, record the review without findings.
 - Without an item, report the findings in the same format, or report that there is no finding.
 - With `--brief`, reply only with the `Found` summary of the review and the ids of all open findings, including those of earlier reviews.
 
 ## Constraints
 
-- Changes nothing apart from `## Findings` of the stage's document and the output of a build or test run.
+- Changes nothing apart from the findings file of the stage and the output of a build or test run.

@@ -40,7 +40,7 @@ Take the item through the stages in the order of `pipeline-overview.md`, startin
 Report:
 
 - The item's branch and worktree.
-- `4-handover.md` without its `## Findings`, and the open findings of the Handover stage, which it cannot list itself.
+- `4-handover.md`, and the open findings of the Handover stage, which it cannot list itself.
 - The `## Summary` table of `metrics.md`.
 
 Leave the branch and the worktree in place. The run does not merge, push or clean up.
