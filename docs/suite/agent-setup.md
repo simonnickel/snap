@@ -32,11 +32,11 @@ Each package, including `snap/`:
 $ snap/agents/setup.sh
 ```
 
-Creates the symlinks and the workspace `AGENTS.md`, and copies the skills. An existing file it would have to overwrite is reported instead.
+Creates the symlinks and the workspace `AGENTS.md`, and copies the skills, all from the checkout it is run from, so it is run from `snap/` in the workspace folder. An existing regular file it would have to overwrite is reported instead. A link to another target is replaced.
 
 `--check` reports what differs from the expected setup without changing anything.
 
-Re-run it after adding, editing, renaming or removing a skill. Every `snap-*` folder in each skill folder is replaced with the current skills. Other skills in those folders are left untouched. Changes to `AGENTS*.md` and convention files need no re-run, since they are imported directly.
+Re-run it after adding, editing, renaming or removing a skill. Every `snap-*` folder in each skill folder is replaced with the current skills. Other skills in those folders are left untouched. Changes to any other file, such as `AGENTS*.md`, a convention or a stage definition, need no re-run, since a session reads them from the working tree of `snap/`.
 
 ## Package context
 
