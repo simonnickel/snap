@@ -1,6 +1,6 @@
 ---
 name: snap-pipeline-branch
-description: Set up the branch and the worktree an item of the TODO list of the current project is worked on in. Use for requests to start work on an item of the TODO list in its own branch or worktree.
+description: Set up the branch and the worktree an item of the TODO list of the current project is worked on in. Use for requests to set up the branch and the worktree of an item.
 argument-hint: <item-id>
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: snap-check-comments
-description: Maintain the source comments of the current project or a given part of it. Analyzes the code and suggests additions, updates and removals. Use for requests to check, review or update source comments.
+description: Maintain the source comments of the current project or a given part of it. Analyzes the code and suggests additions, updates and removals. Use for requests to check the source comments of a project or a part of it. Not for writing the comments of a change in the conversation.
 argument-hint: [scope]
 ---
 

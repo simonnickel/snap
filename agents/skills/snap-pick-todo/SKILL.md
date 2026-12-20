@@ -1,6 +1,6 @@
 ---
 name: snap-pick-todo
-description: Analyze one item of the project-level TODO list and recommend an option. Takes a TODO id or picks the next item and explains why. Use for requests to pick the next task or look at a TODO.
+description: Analyze one item of the project-level TODO list and recommend an option. Takes a TODO id or picks the next item and explains why. Use for requests to analyze a TODO for a recommendation, or to pick the next one.
 argument-hint: [todo-id]
 ---
 

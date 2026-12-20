@@ -1,6 +1,6 @@
 ---
 name: snap-pipeline-stage
-description: Take an item of the TODO list of the current project through one stage of the pipeline. Produces the stage's output in a subagent, refines it with reviews and lets the user approve it. Use for requests to run one stage of the pipeline on an item.
+description: Take an item of the TODO list of the current project through one stage of the pipeline. Produces the stage's output in a subagent, refines it with reviews and lets the user approve it. Use for requests to run one stage of the pipeline on an item. Not for discussing or drafting the document of a stage in the conversation.
 argument-hint: <stage> [item-id] [idea | task description] [start-commit] [--autonomous]
 ---
 

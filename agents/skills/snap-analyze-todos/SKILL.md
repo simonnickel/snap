@@ -1,6 +1,6 @@
 ---
 name: snap-analyze-todos
-description: Analyze the current project or a given part of it for improvements and record them as TODOs, following the project's documentation style. Does not fix anything. Use for requests to find improvements or record TODOs.
+description: Analyze the current project or a given part of it for improvements and record them as TODOs, following the project's documentation style. Does not fix anything. Use for requests to analyze a project or a part of it for TODOs. Not for recording a single TODO.
 argument-hint: [scope]
 ---
 
