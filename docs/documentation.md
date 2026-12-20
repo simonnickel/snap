@@ -16,7 +16,7 @@ Where each kind of knowledge, decision or convention lives in a project. Use it 
 - Refer to a statement instead of repeating it or its examples in another place.
 - Prefer updating an existing entry over adding a new one.
 - Delete an entry that is redundant or no longer holds.
-- An entry of a folder kept for reference, such as the finished items of the TODO list, stays unchanged once added, even when its links or claims go out of date. The rules above do not apply to it.
+- An entry of a folder kept for reference, such as the finished items of the TODO list, stays unchanged once it is on the default branch, even when its links or claims go out of date. The rules above do not apply to it.
 
 ## Global
 
