@@ -5,7 +5,7 @@
 The alternative is a settings file:
 
 - A JSON file holds one mode per action, such as `{"commit": "ask", "build": "auto"}`.
-- Global defaults live in `agents/`, linked into `~/.claude/` by `setup.sh`.
+- Global defaults live in `agents/`, linked into `~/.claude/` by `setup.sh`. What stays global changes with [agent-setup](../agent-setup/).
 - A project overrides them in `<repo>/.claude/agent-modes.json`, or in a gitignored `agent-modes.local.json` for one machine.
 - Session changes stay in the conversation, since a file would carry over into the next session.
 - A `SessionStart` hook merges the layers and adds a summary to the context.
