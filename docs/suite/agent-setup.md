@@ -11,7 +11,7 @@ SNAP applies only to a project that enables it. Globally, a session only learns 
 - **Project** — the project's own `AGENTS.md`.
 - **Skills** — `snap/agents/skills/`, linked into each enabled project.
 
-Only Claude Code gets the skills, the status and the approval of the import. Another agent that reads `AGENTS.md` sees the committed lines, but whether it follows them to the files of `.snap/` is untested.
+Only Claude Code gets the skills, the status and the approval of the import. Another agent that reads `AGENTS.md` sees the imports, but whether it follows them to the files of `.snap/` is untested.
 
 `.snap/` is the single configuration of which checkout of `snap/` a project reads, also in `snap/` itself.
 
@@ -150,4 +150,4 @@ A test works in a temporary folder of its own, so it leaves the setup of the mac
 
 ## Package context
 
-The content of each package `AGENTS.md` below the committed lines is maintained with the `agents-md` part of the `snap-check-docs` skill. Its lines are checked by `snap-suite-check`.
+The content of each package `AGENTS.md` below the imports of SNAP is maintained with the `agents-md` part of the `snap-check-docs` skill. The imports are checked by `snap-suite-check`.

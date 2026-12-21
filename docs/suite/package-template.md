@@ -59,7 +59,7 @@ I chose to use the MIT License (created by GitHub template) because it is most c
 
 ### AGENTS.md
 
-Holds the committed lines that enable SNAP, with the import of the suite layer, as described in [agent-setup.md](agent-setup.md) (see [AGENTS.md](../../package-template/AGENTS.md)).
+The imports that load the global and the suite instructions of SNAP, as described in [agent-setup.md](agent-setup.md) (see [AGENTS.md](../../package-template/AGENTS.md)).
 
 
 ### README.md

@@ -11,7 +11,7 @@ argument-hint: [docs] [skills] [setup] [template] [other]
   - every Markdown file in `snap/agents/` outside `snap/agents/skills/` and `snap/agents/setup/`
   - `snap/README.md`
 - `skills` — every skill in `snap/agents/skills/` and `snap/agents/setup/snap-setup-project/`
-- `setup` — the output of `snap/agents/setup/setup-machine.sh --check`, every file in `snap/agents/setup/`, the hook in `snap/.claude/settings.json` and the committed lines of the `AGENTS.md` of `snap/` and every package
+- `setup` — the output of `snap/agents/setup/setup-machine.sh --check`, every file in `snap/agents/setup/`, the hook in `snap/.claude/settings.json` and the imports of SNAP in the `AGENTS.md` of `snap/` and every package
 - `template` — `snap/package-template/` with its hidden files, `snap/docs/suite/package-template.md` and the files of every package that correspond to them
 - `other` — every file in `snap/` that no other part covers
 
