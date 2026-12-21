@@ -11,7 +11,8 @@ The user reviews the change in a worktree of its own, the review worktree, betwe
 A fix the user agrees to during the review goes to both worktrees:
 
 - Apply it in the review worktree and leave it unstaged, so the user sees it there.
-- Make the same change in the worktree of the branch and commit it there without asking, as described in `snap/docs/conventions/git.md`.
+- Make the same change in the worktree of the branch and commit it there without asking.
+- Commit each fix as a commit of its own, also where `### Amending` of `snap/docs/conventions/git.md` would amend, so the history keeps the reviewed change apart from the fixes of the review.
 - Check that the files of the review worktree match the branch. If they differ through an edit of the user, ask whether to commit it as well.
 
 ## Phase 1: Set up
