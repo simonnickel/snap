@@ -238,25 +238,27 @@ report_missing_layers() {
     done < <(imported_layers)
 }
 
-# Links names in a folder to the same names in a source folder, and removes other links that match the pattern.
+# Links names in a folder to the same names in a source folder, and removes other links into a checkout that match the pattern.
 sync_links() {
-    local dir="$1" source="$2" pattern="$3" name path outdated=() unused=()
+    local dir="$1" source="$2" pattern="$3" own name path outdated=() unused=()
     shift 3
     if [[ -L "$dir" || ( -e "$dir" && ! -d "$dir" ) ]]; then
         problem "$dir is no folder. Move it away and re-run."
         return 0
     fi
+    # What the target of a link into any checkout ends with. Another link belongs to the project.
+    own="${source#"$CHECKOUT"}"
     for name in "$@"; do
         path="$dir/$name"
-        if [[ -e "$path" && ! -L "$path" ]]; then
-            problem "$path is no link. Move it away and re-run."
+        if [[ -e "$path" || -L "$path" ]] && [[ "$(readlink "$path")" != *"$own/$name" ]]; then
+            problem "$path is no link into a checkout of snap/. Move it away and re-run."
         elif [[ "$(readlink "$path")" != "$source/$name" ]]; then
             outdated+=("$name")
         fi
     done
     for path in "$dir"/$pattern; do
         name="$(basename "$path")"
-        if [[ -L "$path" ]] && ! contains "$name" "$@"; then unused+=("$name"); fi
+        if [[ "$(readlink "$path")" == *"$own/$name" ]] && ! contains "$name" "$@"; then unused+=("$name"); fi
     done
 
     if [[ ${#outdated[@]} -gt 0 ]] &&

@@ -57,6 +57,20 @@ test_enabling() {
     check "Its main worktree stays as it is" not test -e "$project/.snap" -o -e "$project/.claude"
 }
 
+# The files a project has on its own.
+test_own_files() {
+    local project="$WORKSPACE/own"
+    create_repository "$project" "$ROOT/project.md"
+    mkdir -p "$project/.claude/skills" "$project/skills/own"
+    ln -s ../../skills/own "$project/.claude/skills/snap-own"
+    ln -s ../../skills/own "$project/.claude/skills/snap-reflect"
+    run "$SETUP_PROJECT" "$project"
+    check "A link of the project is kept" test -L "$project/.claude/skills/snap-own"
+    check "A link of the project with the name of a skill of SNAP is reported" has "snap-reflect is no link into a checkout"
+    check "It is kept as well" links_to "$project/.claude/skills/snap-reflect" ../../skills/own
+    rm "$project/.claude/skills/snap-reflect"
+}
+
 test_worktrees_of_snap() {
     local worktree="$SNAP/.worktrees/branch"
     git -C "$SNAP" worktree add -q -b branch "$worktree"
@@ -112,6 +126,7 @@ for repository in "$SNAP" "$CORE" "$STYLE"; do
 done
 test_approval
 test_enabling
+test_own_files
 test_worktrees_of_snap
 test_repair
 finish
