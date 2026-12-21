@@ -360,10 +360,13 @@ set_up() {
     if [[ "$answer" == "declined" ]]; then
         # Claude Code does not ask again after a declined answer, so no dialog follows.
         report_approval
-    elif $CHANGED && [[ "$answer" != "approved" ]]; then
-        echo "The next session asks \"Allow external CLAUDE.md file imports?\". Choose \"Yes, allow external imports\", so it loads the layers of $CHECKOUT."
-    elif ! $CHANGED && [[ $PROBLEMS -eq 0 ]]; then
+        return 0
+    fi
+    if ! $CHANGED && [[ $PROBLEMS -eq 0 ]]; then
         echo "✓ $TOP is set up with $CHECKOUT. Nothing to change."
+    fi
+    if [[ "$answer" != "approved" ]]; then
+        echo "The next session asks \"Allow external CLAUDE.md file imports?\". Choose \"Yes, allow external imports\", so it loads the layers of $CHECKOUT."
     fi
 }
 

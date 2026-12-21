@@ -26,6 +26,8 @@ test_approval() {
     check "Setting up resets a declined approval" json "$CLAUDE_JSON" '.projects[].hasClaudeMdExternalIncludesWarningShown == false'
     check "It announces the question of the next session" has "The next session asks"
     check "It keeps the rest of the file" json "$CLAUDE_JSON" '.other == 1'
+    run "$SETUP_PROJECT" "$CORE"
+    check "A run without a change repeats it" has "Nothing to change." "The next session asks"
 
     write_approval '{hasClaudeMdExternalIncludesApproved: false, hasClaudeMdExternalIncludesWarningShown: true}'
     mv "$CLAUDE_JSON" "$ROOT/linked.json"
