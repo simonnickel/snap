@@ -11,7 +11,7 @@ SNAP applies only to a project that enables it. Globally, a session only learns 
 - **Project** — the project's own `AGENTS.md`.
 - **Skills** — `snap/agents/skills/`, linked into each enabled project.
 
-Only Claude Code gets the skills, the status and the approval of the import. The committed lines of `AGENTS.md` work for any agent that reads `AGENTS.md`, which then reads the files of `.snap/` itself.
+Only Claude Code gets the skills, the status and the approval of the import. Another agent that reads `AGENTS.md` sees the committed lines, but whether it follows them to the files of `.snap/` is untested.
 
 `.snap/` is the single configuration of which checkout of `snap/` a project reads, also in `snap/` itself.
 
