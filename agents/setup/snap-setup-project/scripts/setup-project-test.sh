@@ -52,7 +52,7 @@ test_enabling() {
     check "The permissions of the file are kept" test "$(stat -f %Lp "$file")" = 644
     run "$SETUP_PROJECT" "$project" "$CORE"
     check "A second folder is rejected" has "Usage: setup-project.sh"
-    check "A project outside the suite gets no suite skill" not test -e "$project/.claude/skills/snap-suite-check"
+    check "A project outside the suite gets no suite skill" not test -e "$project/.claude/skills/snap-suite-audit"
 
     project="$WORKSPACE/not-enabled"
     git -C "$project" worktree add -q -b enable "$project/.worktrees/enable"

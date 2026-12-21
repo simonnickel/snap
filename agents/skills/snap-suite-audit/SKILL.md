@@ -1,5 +1,5 @@
 ---
-name: snap-suite-check
+name: snap-suite-audit
 description: Audit the suite documentation, skills and remaining repository files of the whole suite, including the agent setup, and compare every package against the package template. Use for requests to check or audit the suite documentation, conventions, skills, agent setup, repository files or the match of packages with the template.
 argument-hint: [docs] [skills] [template] [other]
 ---

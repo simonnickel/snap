@@ -26,8 +26,8 @@ test_machine() {
     check "The workspace folder gets no files" not test -e "$WORKSPACE/AGENTS.md" -o -e "$WORKSPACE/.claude"
     check "snap/ has no change to commit" is_clean "$SNAP"
     check "A package has no change to commit" is_clean "$CORE"
-    check "snap/ gets the suite skills" test -L "$SNAP/.claude/skills/snap-suite-check"
-    check "A package gets the suite skills" test -L "$CORE/.claude/skills/snap-suite-check"
+    check "snap/ gets the suite skills" test -L "$SNAP/.claude/skills/snap-suite-audit"
+    check "A package gets the suite skills" test -L "$CORE/.claude/skills/snap-suite-audit"
     check "A repository that is no package stays as it is" not test -e "$WORKSPACE/project/.snap"
 }
 
