@@ -123,13 +123,13 @@ repositories_report() {
 
 # The problems with the setup of the machine. The full output is available through setup-machine.sh --check.
 machine_report() {
-    local problems
-    problems="$("$SCRIPT_DIR/setup-machine.sh" --check | grep '^✗')"
-    if [[ -z "$problems" ]]; then
+    local output
+    if output="$("$SCRIPT_DIR/setup-machine.sh" --check 2>&1)"; then
         echo "✓ The machine is set up."
     else
         echo "Setup of the machine, run $SCRIPT_DIR/setup-machine.sh:"
-        echo "$problems"
+        # Without a reported problem, the check itself failed.
+        grep '^✗' <<< "$output" || echo "✗ $output"
     fi
 }
 
