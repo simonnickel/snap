@@ -111,7 +111,6 @@ Coding agent sessions in the suite, and in every project that enables SNAP, shar
 - **Conventions** in [docs/conventions/](./docs/conventions/): the rules for code, writing and UX, binding agents and humans alike.
 - **Documentation map** in [documentation.md](./docs/documentation.md): where each kind of knowledge, decision or convention lives in a project.
 - **Pipeline** in [agents/workflow/pipeline/](./agents/workflow/pipeline/pipeline-overview.md): the stages that take an item of the TODO list from a task to a finished change.
-- **Setup** in [agents/setup/](./agents/setup/): the skill `snap-setup-project`, which brings SNAP into a project, and the status a session starts with.
 - **Skills** in [agents/skills/](./agents/skills/): recurring workflows, such as running the pipeline, reviewing a change or maintaining documentation and comments. Their naming and structure are described in [skills.md](./docs/suite/skills.md).
 
 ### Concepts
@@ -132,7 +131,7 @@ $ git clone https://github.com/simonnickel/snap
 $ snap/agents/setup/setup-machine.sh
 ```
 
-It sets up the status and the skill `snap-setup-project` for every project of the machine, and SNAP for `snap/` and every package. A session in `snap/` shows the status of all packages and can work across them. Another project enables SNAP by running `/snap-setup-project` in a session there. [agent-setup.md](./docs/suite/agent-setup.md) describes the setup in detail.
+It sets up the status and the skill `snap-setup-project` from [agents/setup/](./agents/setup/) for every project of the machine, and SNAP for `snap/` and every package. A session in `snap/` shows the status of all packages and can work across them. Another project enables SNAP by running `/snap-setup-project` in a session there. [agent-setup.md](./docs/suite/agent-setup.md) describes the setup in detail.
 
 
 ## History
