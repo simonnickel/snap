@@ -23,7 +23,9 @@ An experiment is the folder `docs/pipeline/experiments/<experiment>/` of the che
 - Notes written by hand, under any name.
 
 `run` starts `--runs` runs of the input, such as an idea, an item id or a task description, for each option, one
-after the other. Each run is a headless `claude -p` session with `/snap-pipeline <input>` as its prompt.
+after the other. Each run is a headless `claude -p` session with `/snap-pipeline <input>` as its prompt. It runs
+without hooks, such as the status hooks of SNAP, since a commit under test has the hooks of its own time, so the
+options would start with different context.
 
 A run reads the pipeline of `snap/` at the commit of its option, or without one at the current commit of the checkout
 of `snap/` the script lies in. Its session starts in a worktree of its own, detached at that commit, under
@@ -230,6 +232,7 @@ def run(arguments):
             command = [claude, "-p", f"/snap-pipeline {arguments.input}",
                        "--append-system-prompt", run_instructions(item_main, commit, option.get("instructions")),
                        "--add-dir", item_main,
+                       "--settings", json.dumps({"disableAllHooks": True}),
                        "--session-id", session, "--permission-mode", "auto"]
             if option.get("model"):
                 command += ["--model", option["model"]]

@@ -15,6 +15,7 @@ test_experiment() {
 #!/bin/sh
 [ "$1" = --version ] && { echo stand-in; exit; }
 readlink .snap/AGENTS-global.md .claude/skills/snap-pipeline
+printf '%s\n' "$@" > "$(dirname "$0")/arguments"
 CLAUDE
     chmod +x "$ROOT/bin/claude"
 
@@ -23,6 +24,7 @@ CLAUDE
     check "A run succeeds" succeeds
     check "A run reads the instructions and the skills of its own worktree" \
         test "$(grep -c '/\.worktrees/experiments/test/.*/agents/' <<< "$OUTPUT")" = 2
+    check "A run starts without hooks" grep -qxF '{"disableAllHooks": true}' "$ROOT/bin/arguments"
 
     git -C "$SNAP" worktree add -q -b without-import "$SNAP/.worktrees/without-import"
     echo "# No import" > "$SNAP/.worktrees/without-import/AGENTS.md"
