@@ -73,7 +73,8 @@ test_repair() {
     rm "$STYLE/.claude/skills/snap-reflect"
     ln -s /nowhere/agents/skills/snap-old "$STYLE/.claude/skills/snap-old"
     run "$SETUP_PROJECT" --check "$STYLE"
-    check "Broken links of skills are reported" has "The skill snap-reflect has no link" "snap-old points to /nowhere"
+    check "Broken links of skills are reported" has "has no link to $SNAP/agents/skills for: snap-reflect." "do not apply: snap-old."
+    check "--check leaves them as they are" test ! -e "$STYLE/.claude/skills/snap-reflect" -a -L "$STYLE/.claude/skills/snap-old"
 
     run "$SETUP_PROJECT" "$STYLE"
     run "$SETUP_PROJECT" --check "$STYLE"
@@ -91,6 +92,10 @@ test_repair() {
     run "$SETUP_PROJECT" --check "$STYLE"
     check "A CLAUDE.md that keeps AGENTS.md from loading is reported" has "$WORKSPACE/CLAUDE.md in a parent folder"
     rm "$WORKSPACE/CLAUDE.md"
+
+    echo "@.snap/AGENTS-gone.md" >> "$STYLE/AGENTS.md"
+    run "$SETUP_PROJECT" --check "$STYLE"
+    check "An import the checkout does not have is reported" has "AGENTS.md imports .snap/AGENTS-gone.md"
 
     echo "# Package" > "$STYLE/AGENTS.md"
     run "$SETUP_PROJECT" --check "$STYLE"

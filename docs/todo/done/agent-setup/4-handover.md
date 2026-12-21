@@ -10,7 +10,7 @@
   - It creates local files, listed in `.git/info/exclude`: `.snap/` with a link for each layer into the checkout, and a link in `.claude/skills/` for each skill next to the project's own skills.
   - In a worktree it sets up only the worktree's own local files.
   - It resets a declined approval of the external imports in `~/.claude.json`, unless `--keep-approval` is given, and reports a `CLAUDE.md` that keeps `AGENTS.md` from loading.
-  - With `--check`, it reports the state of a folder and each broken local file without changing anything.
+  - With `--check`, it goes through the same steps, but reports what it would change.
 - `agents/setup/status.sh`, moved from `agents/workspace/`, reports at the start of a session for a project that is not enabled, one whose import is missing, one that is not set up here and an enabled one. For an enabled project, it adds the checkout, whether it is behind its remote after a fetch with a timeout, the state of the approval and every broken local file. Where the local settings give access to other repositories, as in `snap/`, it adds their git status and the problems of `setup.sh --check`.
 - `snap/` is set up like every other project, with `.snap/` as the single configuration of which checkout it reads. Its main checkout reads itself, and a worktree reads the main checkout unless it is pointed to itself.
 - `setup.sh` sets up the machine, sets up `snap/` and every package next to it with `setup-project.sh` and gives sessions in `snap/` access to the packages. The workspace folder has no files of SNAP. The script copies no skills, and `--check` includes the check of every repository. It describes only the final state and removes nothing of the old setup.
