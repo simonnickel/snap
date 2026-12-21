@@ -1,15 +1,15 @@
 # What the tests of the scripts that set up SNAP share: a temporary workspace and the functions to check a script in it.
 # Sourced by setup-machine-test.sh, setup-project-test.sh and experiment-test.sh. It checks nothing itself.
 #
-# It copies this checkout, including uncommitted changes to tracked files, into a temporary folder with a home folder
-# and packages of its own, and removes the folder at the end. A test changes nothing outside of it, uses no network and
+# It copies this checkout, including uncommitted changes and new files, into a temporary folder with a home folder and
+# packages of its own, and removes the folder at the end. A test changes nothing outside of it, uses no network and
 # starts no session of Claude Code. Each test has a folder of its own, so the tests can run at the same time.
 #
 # A test calls `create_fixture` first and `finish` last, which prints the result and fails if a check failed. Each
 # failed check is printed with the output it checked.
 
 SOURCE="$(cd -P "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-TEMPORARY="$(cd -P "$(mktemp -d)" && pwd)"
+TEMPORARY="$(mktemp -d)" && TEMPORARY="$(cd -P "$TEMPORARY" && pwd)" || exit 1
 trap 'rm -rf "$TEMPORARY"' EXIT
 
 # The space and the quote test that the scripts quote their paths.
@@ -24,6 +24,9 @@ SETUP_PROJECT="$SNAP/agents/setup/snap-setup-project/scripts/setup-project.sh"
 EXPERIMENT="$SNAP/agents/skills/snap-pipeline-experiment/scripts/experiment.py"
 
 export HOME="$ROOT/home"
+# Without the Git settings of the user, and without the variables that point Git to a repository, such as the ones it sets
+# for a hook. They would direct the commands of a test to that repository.
+unset XDG_CONFIG_HOME GIT_CONFIG_GLOBAL $(git rev-parse --local-env-vars)
 CLAUDE_JSON="$HOME/.claude.json"
 # An author for the commits, and no way to reach GitHub over HTTPS or SSH. The maintenance Git starts in the background
 # after a commit is off, since it removes objects while a clone copies them.
@@ -84,12 +87,25 @@ create_repository() {
     commit_all "$1" "Start"
 }
 
+# Ends the test if a step fails, since the checks would run against an incomplete workspace.
 create_fixture() {
+    # Not in a condition, such as `|| exit`, since that turns off `set -e` inside.
+    (set -e; build_fixture)
+    if [[ $? -ne 0 ]]; then
+        echo "✗ The workspace of the test could not be created." >&2
+        exit 1
+    fi
+}
+
+build_fixture() {
     mkdir -p "$HOME/.claude" "$WORKSPACE"
     git clone -q "$SOURCE" "$SNAP"
     git -C "$SNAP" checkout -q -B main
     git -C "$SOURCE" diff --binary HEAD > "$ROOT/uncommitted.patch"
-    [[ -s "$ROOT/uncommitted.patch" ]] && git -C "$SNAP" apply "$ROOT/uncommitted.patch"
+    if [[ -s "$ROOT/uncommitted.patch" ]]; then git -C "$SNAP" apply "$ROOT/uncommitted.patch"; fi
+    git -C "$SOURCE" ls-files -z --others --exclude-standard > "$ROOT/new-files"
+    tar -C "$SOURCE" --null -T "$ROOT/new-files" -cf "$ROOT/new-files.tar"
+    tar -C "$SNAP" -xf "$ROOT/new-files.tar"
     # Only the packages of the fixture, with a remote that a test creates where it needs one.
     mkdir "$REMOTES"
     jq -n --arg remotes "$REMOTES" '{packages: [{url: "\($remotes)/snap-core"}, {url: "\($remotes)/snap-style"}]}' > "$SNAP/packages.json"
