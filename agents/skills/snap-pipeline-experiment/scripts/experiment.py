@@ -29,8 +29,8 @@ options would start with different context.
 
 A run reads the pipeline of `snap/` at the commit of its option, or without one at the current commit of the checkout
 of `snap/` the script lies in. Its session starts in a worktree of its own, detached at that commit, under
-`.worktrees/experiments/<experiment>/` of the main checkout of `snap/`. The worktree is set up with itself as its
-checkout, so the session reads the instructions and the skills of that commit, while the main checkout and the
+`.worktrees/experiments/<experiment>/` of the main worktree of `snap/`. The worktree is set up with itself as its
+checkout, so the session reads the instructions and the skills of that commit, while the main worktree and the
 sessions of other projects keep reading theirs. A change to the pipeline is tested by committing it, such as on a
 branch, and naming the commit in an option. An `AGENTS.md` of `snap/` without the import of `.snap/` would leave the
 session without instructions, so `run` rejects such a commit before any run starts.
@@ -40,7 +40,7 @@ checkout of that repository with `--add-dir`, and the appended system prompt nam
 and creates the item's branch and worktree in that repository. The item's branch starts from the commit under test for
 an item of `snap/`, so its worktree holds the pipeline under test, and from the current commit of the checkout the
 script is started from otherwise. For an item of `snap/`, `run` rejects an input that names an item whose folder is
-committed in the main checkout but missing at the commit under test, since the item's branch would hold no task.
+committed in the main worktree but missing at the commit under test, since the item's branch would hold no task.
 
 The autonomous mode, the checkout and the start commit of the item and the option's instructions are appended to the
 system prompt, so they do not become part of the item. Claude Code records the appended system prompt with the session
@@ -75,7 +75,7 @@ STAGES = ["Task", "Plan", "Execution", "Handover"]
 # The kinds of step that `compare` shows the cost and models of, with the steps of `## Steps` of `metrics.md` they cover.
 KINDS = {"Make": ["make"], "Review": ["review", "check"], "Resolve": ["resolve"], "Main session": ["run"]}
 OPTION_FIELDS = ["label", "instructions", "model", "effort", "commit"]
-# The folder of the worktrees the runs start in, below `.worktrees/` of the main checkout of `snap/`.
+# The folder of the worktrees the runs start in, below `.worktrees/` of the main worktree of `snap/`.
 RUN_WORKTREES = os.path.join(".worktrees", "experiments")
 # The checkout of `snap/` the script lies in: `agents/skills/snap-pipeline-experiment/scripts/experiment.py`.
 SNAP = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))))
@@ -160,7 +160,7 @@ def check_pipeline(option, pipeline, item_main, of_snap, item_input):
         return
     folder = f"docs/todo/{item_input}"
     if git(item_main, "ls-tree", "-d", "HEAD", folder) and not git(SNAP, "ls-tree", "-d", pipeline, folder):
-        sys.exit(f"experiment.py: option `{label}` reads `{pipeline[:7]}`, which lacks `{folder}/` of the main checkout, "
+        sys.exit(f"experiment.py: option `{label}` reads `{pipeline[:7]}`, which lacks `{folder}/` of the main worktree, "
                  "so the item's branch would hold no task")
 
 

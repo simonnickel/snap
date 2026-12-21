@@ -110,7 +110,7 @@ test_worktrees_of_snap() {
     run "$SETUP_PROJECT" --keep-approval --checkout "$worktree/docs" "$worktree"
     check "A worktree can read itself" links_to "$worktree/.snap/AGENTS-global.md" "$worktree/agents/AGENTS-global.md"
     check "It needs no approval then" lacks "The next session asks"
-    check "The main checkout still reads itself" \
+    check "The main worktree still reads itself" \
         links_to "$SNAP/.snap/AGENTS-global.md" "$SNAP/agents/AGENTS-global.md"
     run "$SETUP_PROJECT" --checkout "$SNAP" "$worktree"
     check "A change of the checkout is reported" has "changes from $worktree to $SNAP" "The next session asks"
