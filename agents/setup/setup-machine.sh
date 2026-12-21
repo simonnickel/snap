@@ -3,7 +3,8 @@ set -euo pipefail
 
 # Sets up a machine for SNAP with the checkout it runs from, as described in snap/docs/suite/agent-setup.md. It has to be
 # the main worktree of the checkout, since the machine would break once another worktree is removed.
-# Run by the user, once per machine and after a skill is added or removed:
+# Run by the user, once per machine and after a skill is added or removed. With --check, also run by status.sh at the start
+# of a session in snap/ and by the skill snap-suite-check.
 # - Links the skill snap-setup-project into ~/.claude/skills/ and adds the status hook to ~/.claude/settings.json.
 # - Clones each package of packages.json that is missing next to snap/. It changes nothing in the Git state of the others.
 # - Sets up snap/ and every package with setup-project.sh, since their links are local and missing in a clone. This saves
@@ -141,7 +142,7 @@ if ! missing="$(jq -r --argjson packages "$packages" '
         ($packages - (.permissions.additionalDirectories // []))[]' <<< "$content" 2> /dev/null)"; then
     problem "$settings has no valid format, so the access to the packages is unknown. Fix it and re-run."
 elif [[ -z "$missing" ]]; then
-    ok "$settings gives access to every package"
+    ok "$settings gives access to every package that is set up"
 elif $CHECK_ONLY; then
     problem "$settings gives no access to: ${missing//$'\n'/, }"
 else

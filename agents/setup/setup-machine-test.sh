@@ -55,6 +55,11 @@ test_packages() {
     check "A package without the import of the suite layer is reported" has "$STYLE/AGENTS.md does not import the suite layer"
     check "It is left as it is" test "$(cat "$STYLE/AGENTS.md")" = "# Package"
     git -C "$STYLE" checkout -q AGENTS.md
+
+    echo '{' > "$SNAP/packages.json"
+    run "$SETUP" --check
+    check "An unreadable packages.json fails instead of counting as no packages" fails
+    git -C "$SNAP" checkout -q packages.json
 }
 
 test_declined_approval() {
