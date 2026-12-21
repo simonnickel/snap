@@ -56,15 +56,6 @@ problem() { echo "✗ $1"; PROBLEMS=$((PROBLEMS + 1)); }
 
 physical() { (cd -P "$1" 2>/dev/null && pwd); }
 
-# Replaces the content of a file with the input once the input is complete. Keeps the permissions and a link.
-write() {
-    local temporary status=0
-    temporary="$(mktemp)"
-    { cat > "$temporary" && cat "$temporary" > "$1"; } || status=1
-    rm -f "$temporary"
-    return $status
-}
-
 # Quotes a value for a POSIX shell.
 quoted() { printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"; }
 
@@ -117,6 +108,8 @@ TOP="$(physical "$TOP")"
 MAIN_LISTED="$(git -C "$TOP" worktree list --porcelain | sed -n '1s/^worktree //p')"
 MAIN="$(physical "$MAIN_LISTED")"
 COMMON="$(git -C "$TOP" rev-parse --path-format=absolute --git-common-dir)"
+# The local settings of the main worktree hold for every worktree.
+SETTINGS="$MAIN/.claude/settings.local.json"
 IS_MAIN=false
 [[ "$TOP" == "$MAIN" ]] && IS_MAIN=true
 HOME_DIR="$(physical "$HOME" || echo "$HOME")"
@@ -157,6 +150,8 @@ reset_approval() {
     local file="$HOME/.claude.json" key temporary
     $KEEP_APPROVAL && return 0
     [[ -f "$file" ]] || return 0
+    # Resolved, since replacing a link would leave the file it points to unchanged.
+    file="$(readlink -f "$file")"
     jq -e 'type == "object"' "$file" > /dev/null 2>&1 || { problem "$file is no valid JSON, so a declined approval is not reset."; return 0; }
     key="$(jq -r --arg a "$MAIN" --arg b "$MAIN_LISTED" 'first((.projects // {}) | to_entries[]
         | select(.key == $a or .key == $b)
@@ -216,16 +211,16 @@ fi
 
 # MARK: - Rules of a set-up project
 
-# A package of the suite is listed in packages.json of the checkout. It decides which lines enabling a project adds.
+# Whether packages.json of the checkout lists the repository as a package of the suite. It decides which lines enabling a project adds.
 # Once they are there, the import of the suite layer decides, as in imports_suite.
 is_package() {
     local origin url
     origin="$(git -C "$TOP" remote get-url origin 2>/dev/null)" || return 1
     origin="$(normalized_url "$origin")"
-    [[ -f "$1/packages.json" ]] || return 1
+    [[ -f "$CHECKOUT/packages.json" ]] || return 1
     while IFS= read -r url; do
         [[ "$(normalized_url "$url")" == "$origin" ]] && return 0
-    done < <(jq -r '.packages[].url' "$1/packages.json")
+    done < <(jq -r '.packages[].url' "$CHECKOUT/packages.json")
     return 1
 }
 
@@ -252,7 +247,7 @@ applying_layers() {
 # The lines enabling a project adds.
 committed_lines() {
     echo "@.snap/AGENTS-global.md"
-    if is_package "$CHECKOUT"; then echo "@.snap/AGENTS-shared.md"; fi
+    if is_package; then echo "@.snap/AGENTS-shared.md"; fi
 }
 
 contains() {
@@ -272,28 +267,22 @@ hook_command() {
     printf 'S=%s; if [ -x "$S" ]; then "$S" --hook; else printf %%s %s; fi' "$(quoted "$status")" "$(quoted "$missing")"
 }
 
-# Whether the settings file holds the status hook of the checkout and no other status hook of SNAP.
+# Whether the local settings of the main worktree hold the status hook with a command, and no other status hook of SNAP.
 has_hook() {
-    local file="$1/.claude/settings.local.json"
-    [[ -s "$file" ]] || return 1
-    jq -e --arg command "$2" --arg marker "$HOOK_MARKER" '
-        ([.hooks.SessionStart[]?.hooks[]? | select(.command == $command)] | length) == 1
-        and ([.hooks.SessionStart[]?.hooks[]? | select((.command // "") | contains($marker))] | length) == 1' \
-        "$file" > /dev/null 2>&1
-}
-
-valid_settings() {
-    local file="$1/.claude/settings.local.json"
-    [[ ! -s "$file" ]] || jq -e 'type == "object"' "$file" > /dev/null 2>&1
+    [[ -s "$SETTINGS" ]] || return 1
+    jq -e --arg command "$1" --arg marker "$HOOK_MARKER" '
+        [.hooks.SessionStart[]?.hooks[]?.command // "" | select(contains($marker))] == [$command]' \
+        "$SETTINGS" > /dev/null 2>&1
 }
 
 # MARK: - Setup
 
 add_lines() {
-    local file="$TOP/AGENTS.md"
+    local file="$TOP/AGENTS.md" content
     imports_snap "$TOP" && return 0
     if [[ -s "$file" ]]; then
-        { committed_lines; echo; cat "$file"; } | write "$file"
+        content="$(cat "$file")"
+        { committed_lines; echo; printf '%s\n' "$content"; } > "$file"
         changed "Added the lines of SNAP at the top of $file. Commit them."
     else
         committed_lines > "$file"
@@ -374,23 +363,25 @@ link_skills() {
 
 # Adds the status hook of a checkout to the main worktree, which reaches every worktree, in place of one of another checkout.
 add_hook() {
-    local file="$MAIN/.claude/settings.local.json" command
+    local command content updated
     command="$(hook_command "$1")"
-    has_hook "$MAIN" "$command" && return 0
-    if ! valid_settings "$MAIN"; then
-        problem "$file is no valid JSON object, so the status hook is not added. Fix it and re-run."
-        return 0
-    fi
-    mkdir -p "$MAIN/.claude"
-    { if [[ -s "$file" ]]; then cat "$file"; else echo '{}'; fi; } | jq --arg command "$command" --arg marker "$HOOK_MARKER" '
-        .hooks = (.hooks // {})
-        | .hooks.SessionStart = (
+    has_hook "$command" && return 0
+    content="{}"
+    [[ -s "$SETTINGS" ]] && content="$(cat "$SETTINGS")"
+    # Written only once the new content is complete, so settings that jq cannot change are kept.
+    if ! updated="$(jq --arg command "$command" --arg marker "$HOOK_MARKER" '
+        .hooks.SessionStart = (
             [(.hooks.SessionStart // [])[]
                 | .hooks = [(.hooks // [])[] | select((.command // "") | contains($marker) | not)]
                 | select(.hooks | length > 0)]
             + [{hooks: [{type: "command", command: $command, timeout: 30, statusMessage: "Checking SNAP status..."}]}])' \
-        | write "$file"
-    changed "Added the status hook to $file."
+        <<< "$content" 2> /dev/null)"; then
+        problem "$SETTINGS has no valid format, so the status hook is not added. Fix it and re-run."
+        return 0
+    fi
+    mkdir -p "$(dirname "$SETTINGS")"
+    echo "$updated" > "$SETTINGS"
+    changed "Added the status hook to $SETTINGS."
 }
 
 # Sets up what a worktree needs of the main worktree, without changing the checkout the main worktree points to.
@@ -409,14 +400,10 @@ set_up_main() {
 # MARK: - Check
 
 check_layers() {
-    local name path
+    local name
     while IFS= read -r name; do
         [[ -e "$TOP/.snap/$name" ]] || problem ".snap/$name, imported by AGENTS.md, is missing or dangling. Run /snap-setup."
     done < <(imported_layers "$TOP")
-    for path in "$TOP"/.snap/*; do
-        [[ -L "$path" && ! -e "$path" ]] && problem ".snap/$(basename "$path") points to $(readlink "$path"), which does not exist."
-    done
-    return 0
 }
 
 check_skills() {
@@ -458,13 +445,13 @@ check_enabled() {
             problem "The project points to $checkout, not to $CHECKOUT."
         fi
         check_skills "$checkout"
-        if $IS_MAIN && ! has_hook "$TOP" "$(hook_command "$checkout")"; then
+        check_layers
+        if $IS_MAIN && ! has_hook "$(hook_command "$checkout")"; then
             problem "The status hook of $checkout is missing from .claude/settings.local.json. Run /snap-setup."
         fi
     else
         problem "SNAP is enabled for this project, but the checkout ${checkout:-of .snap/} does not exist. Run /snap-setup to point the project to a checkout."
     fi
-    check_layers
     check_exclude_entries
     report_instruction_files
     [[ $PROBLEMS -eq 0 ]] && echo "✓ The local files are set up."
@@ -488,7 +475,7 @@ check() {
 }
 
 if $CHECK_PACKAGE; then
-    is_package "$CHECKOUT"
+    is_package
     exit
 fi
 if $CHECK_ONLY; then
