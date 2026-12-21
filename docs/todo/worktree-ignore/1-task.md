@@ -8,10 +8,6 @@
 
 - Without it, the main worktree lists a worktree as untracked, and `git add -A` adds it as an embedded repository.
 
-## Requirements
-
-- `snap-template` ignores it, so a new package starts with it.
-
 ## References
 
 - [git.md](../../conventions/git.md)
