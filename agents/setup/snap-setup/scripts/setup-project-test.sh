@@ -68,7 +68,16 @@ test_own_files() {
     check "A link of the project is kept" test -L "$project/.claude/skills/snap-own"
     check "A link of the project with the name of a skill of SNAP is reported" has "snap-reflect is no link into a checkout"
     check "It is kept as well" links_to "$project/.claude/skills/snap-reflect" ../../skills/own
-    rm "$project/.claude/skills/snap-reflect"
+    rm "$project/.claude/skills/snap-reflect" "$project/.claude/skills/snap-own"
+
+    mkdir "$project/.claude/skills/snap-own"
+    echo "Skill" > "$project/.claude/skills/snap-own/SKILL.md"
+    rm "$project/AGENTS.md"
+    run "$SETUP_PROJECT" "$project"
+    check "A missing AGENTS.md is created" test "$(cat "$project/AGENTS.md")" = "@.snap/AGENTS-global.md"
+    OUTPUT="$(git -C "$project" status --short -uall)"
+    check "Git shows only the import and the skill of the project" \
+        test "$OUTPUT" = "$(printf ' M AGENTS.md\n?? .claude/skills/snap-own/SKILL.md')"
 }
 
 test_worktrees_of_snap() {

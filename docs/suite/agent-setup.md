@@ -47,7 +47,7 @@ The imports at the top of the project's `AGENTS.md`, here of a package of the su
 In each clone and each worktree, listed in `.git/info/exclude`, which holds for every worktree of the repository:
 
 - `.snap/` with a link for each layer into `agents/` of the checkout. The links are the whole record of the checkout.
-- A link in `.claude/skills/` for each skill of the checkout, named like the skill, next to the skills the project defines itself. A `snap-suite-*` skill is linked only where `AGENTS.md` imports the suite layer.
+- A link in `.claude/skills/` for each skill of the checkout, named like the skill, next to the skills the project defines itself. The exclude entries match only links, so Git still shows a skill folder of the project. A `snap-suite-*` skill is linked only where `AGENTS.md` imports the suite layer.
 
 Running `snap-setup` again adds the link of a new skill and removes the link of a removed one. It keeps the checkout of the existing links of `.snap/` where they resolve, and otherwise uses the checkout of its own script. It reports when the checkout of a project changes.
 

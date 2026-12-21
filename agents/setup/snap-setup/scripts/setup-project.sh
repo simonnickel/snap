@@ -40,7 +40,8 @@ OWN_CHECKOUT="$(cd -P "$SCRIPT_DIR/../../../.." && pwd)"
 # The links of the skills are matched by this prefix, since every skill of the checkout starts with it.
 SKILL_PREFIX="snap-"
 SUITE_SKILL_PREFIX="snap-suite-"
-EXCLUDE_ENTRIES=("/.snap/" "/.claude/skills/$SKILL_PREFIX*")
+# The last entry brings back a folder, which is a skill of the project, since the skills of SNAP are links.
+EXCLUDE_ENTRIES=("/.snap/" "/.claude/skills/$SKILL_PREFIX*" "!/.claude/skills/$SKILL_PREFIX*/")
 
 PROBLEMS=0
 CHANGED=false
