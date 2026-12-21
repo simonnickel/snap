@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/agents/setup/status-suite.sh --hook",
+            "timeout": 30,
+            "statusMessage": "Checking suite status..."
+          }
+        ]
+      }
+    ]
+  }
+}

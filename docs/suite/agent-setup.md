@@ -67,7 +67,7 @@ Where the links of `.snap/` point outside the repository, Claude Code asks once 
 
 ## `snap/` itself
 
-`snap/` is set up like every other project. What differs is which checkout its worktrees read:
+`snap/` is set up like every other project. It only adds the [status of the suite](#status-of-the-suite). What differs is which checkout its worktrees read:
 
 - **Main checkout** — reads itself.
 - **Worktree** — reads the main checkout, so work on a branch does not change the instructions it follows.
@@ -91,9 +91,16 @@ The folder that holds `snap/` and the packages has no files of SNAP. An `AGENTS.
 - **Not set up here** — `AGENTS.md` imports `.snap/`, but the clone or worktree has no `.snap/`.
 - **Enabled** — the path of the checkout, whether it is behind its remote, the approval of the import and any broken local files: a dangling link, links into different checkouts, a missing or extra link of a skill or a file that keeps `AGENTS.md` from loading.
 
-Where `permissions.additionalDirectories` of `.claude/settings.local.json` lists other repositories, as in `snap/`, it adds the git status of each and the problems `setup-machine.sh --check` reports, including each package that is missing or not set up.
+It fetches the checkout with a timeout and never pulls. It changes no file. Where the checkout moved, the hook reports that the status script is missing.
 
-It fetches the checkout and the listed repositories with a timeout and never pulls. It changes no file. Where the checkout moved, the hook reports that the status script is missing.
+### Status of the suite
+
+A session in `snap/` or one of its worktrees also gets the report of `snap/agents/setup/status-suite.sh`, through a hook that `snap/` commits in `.claude/settings.json`:
+
+- The git status of every package next to the main worktree of `snap/`, after a fetch with a timeout. It never pulls.
+- The problems `setup-machine.sh --check` reports, including each package that is missing or not set up.
+
+It leaves out `snap/` itself, which the status above covers. A session in a subfolder of `snap/` does not get it.
 
 ## Behavior of Claude Code
 
@@ -107,6 +114,7 @@ The setup relies on this behavior of Claude Code, tested with version 2.1.353 or
 - A skill of `~/.claude/skills/` wins over a project skill of the same name. A skill of a folder added with `--add-dir` runs under a prefixed name next to it.
 - `.claude/settings.local.json` of the main worktree holds also for a subfolder and every worktree of the repository, such as its `permissions.additionalDirectories`.
 - `permissions.additionalDirectories` gives access to a folder without loading its `AGENTS.md`.
+- A hook in a committed `.claude/settings.json` runs in the root of the repository and of each worktree, which runs only its own. It does not run in a subfolder.
 - A `SessionStart` hook receives `cwd` of the session in its input, and its `additionalContext` arrives in full up to about 10,000 characters.
 
 ## Setting up a machine
@@ -136,7 +144,7 @@ The test of a script lies next to it, named like the script with the suffix `-te
 
 - A change to `setup-project.sh` needs the tests of `setup-machine.sh` and of `experiment.py` in `snap-pipeline-experiment` as well, since both call it.
 - A change to `snap/agents/setup/test-fixture.sh`, which the tests share, needs every test.
-- `status.sh` has no test, since it changes no file and its output shows at the start of every session.
+- `status.sh` and `status-suite.sh` have no test, since they change no file and their output shows at the start of a session.
 
 A test works in a temporary folder of its own, so it leaves the setup of the machine unchanged and can run at the same time as the others.
 
