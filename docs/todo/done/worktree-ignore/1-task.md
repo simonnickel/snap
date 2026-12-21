@@ -10,4 +10,4 @@
 
 ## References
 
-- [git.md](../../conventions/git.md)
+- [git.md](../../../conventions/git.md)
