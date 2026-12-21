@@ -158,27 +158,9 @@ approval_is() {
         "(.projects[\$a] // .projects[\$b] // {}) | $1" "$file" > /dev/null 2>&1
 }
 approved() { approval_is '.hasClaudeMdExternalIncludesApproved == true'; }
+# Only an import outside the repository needs the approval, which is every one but that of snap/ from itself.
+needs_approval() { [[ "$CHECKOUT/" != "$TOP/"* ]]; }
 declined() { approval_is '.hasClaudeMdExternalIncludesWarningShown == true and .hasClaudeMdExternalIncludesApproved == false'; }
-
-# MARK: - snap/
-
-# snap/ holds its layers and skills itself, so it commits its whole setup.
-if git -C "$TOP" ls-files --error-unmatch agents/AGENTS-global.md > /dev/null 2>&1; then
-    $CHECK_PACKAGE && exit 1
-    if $CHECK_ONLY; then
-        echo "State: snap"
-        echo "Checkout: $TOP"
-        echo "snap/ is set up through its committed files."
-        report_instruction_files
-        [[ $PROBLEMS -eq 0 ]]
-        exit
-    fi
-    echo "snap/ is set up through its committed files. Nothing to set up."
-    report_instruction_files
-    reset_approval
-    [[ $PROBLEMS -eq 0 ]]
-    exit
-fi
 
 # MARK: - Checkout
 
@@ -514,10 +496,10 @@ add_exclude_entries
 
 reset_approval
 
-if declined; then
+if needs_approval && declined; then
     # Claude Code does not ask again after a declined answer, so no dialog follows.
     problem "The import of the layers was declined earlier, so the next session loads the skills without the instructions. Run /snap-setup, so the next session asks again."
-elif $CHANGED && ! approved; then
+elif $CHANGED && needs_approval && ! approved; then
     echo "The next session asks \"Allow external CLAUDE.md file imports?\". Choose \"Yes, allow external imports\", so it loads the layers of $CHECKOUT."
 elif ! $CHANGED && [[ $PROBLEMS -eq 0 ]]; then
     echo "✓ $TOP is set up with $CHECKOUT. Nothing to change."

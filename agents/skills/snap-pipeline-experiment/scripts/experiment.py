@@ -27,11 +27,12 @@ after the other. Each run is a headless `claude -p` session with `/snap-pipeline
 
 A run reads the pipeline of `snap/` at the commit of its option, or without one at the current commit of the checkout
 of `snap/` the script lies in. Its session starts in a worktree of its own, detached at that commit, under
-`.worktrees/experiments/<experiment>/` of the main checkout of `snap/`. The worktree carries the setup of SNAP as
-committed files, so the session reads the instructions and the skills of that commit, while the main checkout and the
+`.worktrees/experiments/<experiment>/` of the main checkout of `snap/`. The worktree is set up with itself as its
+checkout, so the session reads the instructions and the skills of that commit, while the main checkout and the
 sessions of other projects keep reading theirs. A change to the pipeline is tested by committing it, such as on a
-branch, and naming the commit in an option. A commit without the committed `CLAUDE.md` of `snap/` carries no setup, so
-`run` rejects it before any run starts.
+branch, and naming the commit in an option. An `AGENTS.md` of `snap/` without the import of `.snap/` would leave the
+session without instructions, so `run` rejects such a commit before any run starts. It also needs the main checkout of
+`snap/` to be set up, since setting up a worktree would otherwise point the main checkout to the worktree of the run.
 
 The item belongs to the repository of the checkout the script is started from. The session gets access to the main
 checkout of that repository with `--add-dir`, and the appended system prompt names it, so the run reads its input there
@@ -77,6 +78,7 @@ OPTION_FIELDS = ["label", "instructions", "model", "effort", "commit"]
 RUN_WORKTREES = os.path.join(".worktrees", "experiments")
 # The checkout of `snap/` the script lies in: `agents/skills/snap-pipeline-experiment/scripts/experiment.py`.
 SNAP = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))))
+SETUP_PROJECT = os.path.join(SNAP, "agents", "setup", "snap-setup", "scripts", "setup-project.sh")
 
 
 def git(folder, *arguments):
@@ -148,17 +150,26 @@ def pipeline_commit(option, default):
 
 
 def check_pipeline(option, pipeline, item_main, of_snap, item_input):
-    """Rejects a commit without the committed setup, and an item of `snap/` whose folder the commit lacks."""
+    """Rejects a commit without the import of `.snap/`, and an item of `snap/` whose folder the commit lacks."""
     label = option["label"]
-    if git(SNAP, "cat-file", "-e", f"{pipeline}:CLAUDE.md") is None:
-        sys.exit(f"experiment.py: option `{label}` reads `{pipeline[:7]}`, which has no committed CLAUDE.md, so its run "
-                 "would read neither the instructions nor the skills of SNAP")
+    if not re.search(r"^@\.snap/", git(SNAP, "show", f"{pipeline}:AGENTS.md") or "", re.MULTILINE):
+        sys.exit(f"experiment.py: option `{label}` reads `{pipeline[:7]}`, whose AGENTS.md has no import of .snap/, so "
+                 "its run would not read the instructions of SNAP")
     if not of_snap or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", item_input):
         return
     folder = f"docs/todo/{item_input}"
     if git(item_main, "ls-tree", "-d", "HEAD", folder) and not git(SNAP, "ls-tree", "-d", pipeline, folder):
         sys.exit(f"experiment.py: option `{label}` reads `{pipeline[:7]}`, which lacks `{folder}/` of the main checkout, "
                  "so the item's branch would hold no task")
+
+
+def set_up(worktree):
+    """Points a worktree of `snap/` to itself, so its session reads the pipeline of its commit."""
+    result = subprocess.run([SETUP_PROJECT, "--keep-approval", "--checkout", worktree, worktree],
+                            capture_output=True, text=True)
+    if result.returncode != 0:
+        print(result.stdout + result.stderr, flush=True)
+    return result.returncode == 0
 
 
 def run_instructions(checkout, commit, instructions):
@@ -182,6 +193,8 @@ def run(arguments):
         sys.exit("experiment.py: no `claude` on the PATH")
     current = git(SNAP, "rev-parse", "HEAD").strip()
     snap_main = main_worktree(SNAP)
+    if not os.path.isdir(os.path.join(snap_main, ".snap")):
+        sys.exit(f"experiment.py: {snap_main} is not set up. Run its agents/setup.sh first.")
     item_main = main_worktree(root)
     of_snap = git(root, "rev-parse", "--path-format=absolute", "--git-common-dir") == \
         git(SNAP, "rev-parse", "--path-format=absolute", "--git-common-dir")
@@ -211,6 +224,10 @@ def run(arguments):
                 file.write(json.dumps(record, ensure_ascii=False) + "\n")
             if git(SNAP, "worktree", "add", "--detach", worktree, pipeline) is None:
                 print(f"experiment.py: no worktree at {worktree} for session {session}", flush=True)
+                failed.append(session)
+                continue
+            if not set_up(worktree):
+                print(f"experiment.py: {worktree} is not set up for session {session}", flush=True)
                 failed.append(session)
                 continue
             command = [claude, "-p", f"/snap-pipeline {arguments.input}",

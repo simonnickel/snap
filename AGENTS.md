@@ -1,5 +1,5 @@
-@agents/AGENTS-global.md
-@agents/AGENTS-shared.md
+@.snap/AGENTS-global.md
+@.snap/AGENTS-shared.md
 
 ## Repository
 

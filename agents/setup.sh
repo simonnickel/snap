@@ -74,14 +74,15 @@ ensure_link "$WORKSPACE_DIR/.claude/skills" "$AGENTS_DIR/skills" true ""
 ensure_link "$WORKSPACE_DIR/.claude/settings.json" "$SETUP_DIR/workspace-settings.json" false \
     "Move its settings into snap/agents/setup/workspace-settings.json, remove it and re-run."
 
-# MARK: - Packages
+# MARK: - Repositories
 
-# Every repository of the workspace folder whose origin is listed in packages.json, set up with this checkout.
+# snap/ and every repository of the workspace folder whose origin is listed in packages.json, set up with this checkout.
 for dir in "$WORKSPACE_DIR"/*/; do
     dir="${dir%/}"
     [[ -e "$dir/.git" ]] || continue
-    [[ "$(cd -P "$dir" && pwd)" == "$(cd -P "$MAIN_DIR" && pwd)" ]] && continue
-    "$SETUP_PROJECT" --check-package --checkout "$SNAP_DIR" "$dir" > /dev/null 2>&1 || continue
+    [[ "$(cd -P "$dir" && pwd)" == "$(cd -P "$MAIN_DIR" && pwd)" ]] \
+        || "$SETUP_PROJECT" --check-package --checkout "$SNAP_DIR" "$dir" > /dev/null 2>&1 \
+        || continue
     if $CHECK_ONLY; then
         if output="$("$SETUP_PROJECT" --check --checkout "$SNAP_DIR" "$dir" 2>&1)"; then
             ok "$(basename "$dir") is set up"

@@ -174,12 +174,10 @@ project_report() {
     checkout="$(sed -n 's/^Checkout: //p' <<< "$output" | head -n 1)"
     grep -v '^State: \|^Checkout: ' <<< "$output"
     case "$state" in
-        snap)
-            checkout_report "$checkout"
-            ;;
         enabled)
             [[ -d "$checkout" ]] && checkout_report "$checkout"
-            approval_report "$FOLDER"
+            # An import that stays in the folder of the session needs no approval, such as that of snap/ from itself.
+            [[ "$checkout/" == "$FOLDER/"* ]] || approval_report "$FOLDER"
             ;;
     esac
 }
