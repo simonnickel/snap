@@ -132,7 +132,7 @@ $ git clone https://github.com/simonnickel/snap
 $ snap/agents/setup/setup-machine.sh
 ```
 
-It sets up the status and the skill `snap-setup-project` for every project of the machine, and SNAP for `snap/` and every package. A session in `snap/` can work across all packages. Another project enables SNAP by running `/snap-setup-project` in a session there. [agent-setup.md](./docs/suite/agent-setup.md) describes the setup in detail.
+It sets up the status and the skill `snap-setup-project` for every project of the machine, and SNAP for `snap/` and every package. A session in `snap/` shows the status of all packages and can work across them. Another project enables SNAP by running `/snap-setup-project` in a session there. [agent-setup.md](./docs/suite/agent-setup.md) describes the setup in detail.
 
 
 ## History
