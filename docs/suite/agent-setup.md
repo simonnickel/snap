@@ -125,6 +125,16 @@ A change to a skill, an instruction or the pipeline in a checkout reaches the ne
 
 To enable another project, run `/snap-setup` in a session there.
 
+## Changing the scripts
+
+The test of a script lies next to it, named like the script with the suffix `-test`, such as `snap/agents/setup-test.sh`. Run it after changing the script:
+
+- A change to `setup-project.sh` needs the tests of `setup.sh` and of `experiment.py` in `snap-pipeline-experiment` as well, since both call it.
+- A change to `snap/agents/setup/test-fixture.sh`, which the tests share, needs every test.
+- `status.sh` has no test, since it changes no file and its output shows at the start of every session.
+
+A test works in a temporary folder of its own, so it leaves the setup of the machine unchanged and can run at the same time as the others.
+
 ## Package context
 
 The content of each package `AGENTS.md` below the committed lines is maintained with the `agents-md` part of the `snap-check-docs` skill. Its lines are checked by `snap-suite-check`.

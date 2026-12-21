@@ -7,6 +7,7 @@ set -euo pipefail
 # - Links the instructions in .snap/ and the skills in .claude/skills/ to a checkout of snap/.
 # - Adds the status hook to the local settings of the main worktree.
 # - Resets a declined approval of the external imports, so the next session asks again.
+# After changing it, run the tests of setup.sh and experiment.py as well, since these call it.
 # Usage: setup-project.sh [--check | --check-package] [--checkout <path>] [--keep-approval] [<folder>]
 #   --check          Report the state of the folder and what differs from the set-up state, without changing anything.
 #   --check-package  Exit with 0 only if the repository is a package of the suite, without changing anything.
