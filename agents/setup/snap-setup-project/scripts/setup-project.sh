@@ -305,6 +305,8 @@ sync_exclude_entries() {
         grep -qxF "$entry" "$file" 2> /dev/null && continue
         if fixes "$entry is missing from $file." "Added $entry to $file."; then
             mkdir -p "$(dirname "$file")"
+            # The last line of the user may have no line break.
+            if [[ -n "$(tail -c 1 "$file" 2> /dev/null)" ]]; then echo >> "$file"; fi
             echo "$entry" >> "$file"
         fi
     done

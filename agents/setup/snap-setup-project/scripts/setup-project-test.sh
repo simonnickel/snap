@@ -68,7 +68,9 @@ test_own_files() {
     mkdir -p "$project/.claude/skills" "$project/skills/own"
     ln -s ../../skills/own "$project/.claude/skills/snap-own"
     ln -s ../../skills/own "$project/.claude/skills/snap-reflect"
+    printf 'own' > "$project/.git/info/exclude"
     run "$SETUP_PROJECT" "$project"
+    check "An exclude entry of the user without a line break is kept" grep -qx own "$project/.git/info/exclude"
     check "A link of the project is kept" test -L "$project/.claude/skills/snap-own"
     check "A link of the project with the name of a skill of SNAP is reported" has "snap-reflect is no link into a checkout"
     check "It is kept as well" links_to "$project/.claude/skills/snap-reflect" ../../skills/own
