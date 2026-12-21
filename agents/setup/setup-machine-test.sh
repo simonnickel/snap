@@ -36,6 +36,27 @@ test_worktree() {
     check "It changes nothing" links_to "$HOME/.claude/skills/snap-setup-project" "$SNAP/agents/setup/snap-setup-project"
 }
 
+test_packages() {
+    rm -rf "$STYLE/.snap" "$STYLE/.claude"
+    mv "$STYLE" "$ROOT/style"
+    run "$SETUP" --check
+    check "A missing package is reported" has "✗ The package $STYLE is missing"
+    check "--check does not clone it" not test -e "$STYLE"
+    run "$SETUP"
+    check "A package that cannot be cloned is reported" has "could not be cloned to $STYLE"
+    check "The rest is still set up" has "Setting up snap-core"
+    mv "$ROOT/style" "$REMOTES/snap-style"
+    run "$SETUP"
+    check "A missing package is cloned and set up" test -L "$STYLE/.snap/AGENTS-suite.md"
+    check "The setup succeeds with it" succeeds
+
+    echo "# Package" > "$STYLE/AGENTS.md"
+    run "$SETUP"
+    check "A package without the import of the suite layer is reported" has "$STYLE/AGENTS.md does not import the suite layer"
+    check "It is left as it is" test "$(cat "$STYLE/AGENTS.md")" = "# Package"
+    git -C "$STYLE" checkout -q AGENTS.md
+}
+
 test_declined_approval() {
     write_approval '{hasTrustDialogAccepted: true, hasClaudeMdExternalIncludesApproved: false, hasClaudeMdExternalIncludesWarningShown: true}'
     run "$SETUP" --check
@@ -107,6 +128,7 @@ create_fixture
 # The other tests start from the machine the first one sets up.
 test_machine
 test_worktree
+test_packages
 test_declined_approval
 test_hook
 test_content_of_the_user

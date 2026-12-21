@@ -18,6 +18,7 @@ WORKSPACE="$ROOT/workspace"
 SNAP="$WORKSPACE/snap"
 CORE="$WORKSPACE/snap-core"
 STYLE="$WORKSPACE/snap-style"
+REMOTES="$ROOT/remotes"
 SETUP="$SNAP/agents/setup/setup-machine.sh"
 SETUP_PROJECT="$SNAP/agents/setup/snap-setup-project/scripts/setup-project.sh"
 EXPERIMENT="$SNAP/agents/skills/snap-pipeline-experiment/scripts/experiment.py"
@@ -89,6 +90,9 @@ create_fixture() {
     git -C "$SNAP" checkout -q -B main
     git -C "$SOURCE" diff --binary HEAD > "$ROOT/uncommitted.patch"
     [[ -s "$ROOT/uncommitted.patch" ]] && git -C "$SNAP" apply "$ROOT/uncommitted.patch"
+    # Only the packages of the fixture, with a remote that a test creates where it needs one.
+    mkdir "$REMOTES"
+    jq -n --arg remotes "$REMOTES" '{packages: [{url: "\($remotes)/snap-core"}, {url: "\($remotes)/snap-style"}]}' > "$SNAP/packages.json"
     commit_all "$SNAP" "Uncommitted changes"
     # So nothing a test does can reach the checkout it was cloned from.
     git -C "$SNAP" remote remove origin

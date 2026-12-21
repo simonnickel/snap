@@ -5,8 +5,9 @@ set -euo pipefail
 # the main worktree of the checkout, since the machine would break once another worktree is removed.
 # Run by the user, once per machine and after a skill is added or removed:
 # - Links the skill snap-setup-project into ~/.claude/skills/ and adds the status hook to ~/.claude/settings.json.
-# - Sets up snap/ and every package next to it with setup-project.sh, since their links are local and missing in a
-#   clone. This saves running the skill snap-setup-project in each of them.
+# - Clones each package of packages.json that is missing next to snap/. It changes nothing in the Git state of the others.
+# - Sets up snap/ and every package with setup-project.sh, since their links are local and missing in a clone. This saves
+#   running the skill snap-setup-project in each of them.
 # - Gives sessions in snap/ access to the packages.
 # Usage: setup-machine.sh [--check]
 #   --check  Report what differs from the expected setup without changing anything.
@@ -82,28 +83,53 @@ fi
 
 # MARK: - Repositories
 
-is_package() { grep -q '^@\.snap/AGENTS-suite\.md' "$1/AGENTS.md" 2> /dev/null; }
-
-# snap/ and every repository of the workspace folder whose AGENTS.md imports the suite layer, set up with this checkout.
-PACKAGES=()
-for dir in "$WORKSPACE_DIR"/*/; do
-    dir="$(cd -P "$dir" && pwd)"
-    [[ -e "$dir/.git" ]] || continue
-    if [[ "$dir" != "$SNAP_DIR" ]]; then
-        is_package "$dir" || continue
-        PACKAGES+=("$dir")
-    fi
+set_up_repository() {
+    local dir="$1" name output line
+    name="$(basename "$dir")"
     if $CHECK_ONLY; then
         if output="$("$SETUP_PROJECT" --check --checkout "$SNAP_DIR" "$dir" 2>&1)"; then
-            ok "$(basename "$dir") is set up"
+            ok "$name is set up"
         else
-            while IFS= read -r line; do problem "$(basename "$dir"): ${line#✗ }"; done < <(grep '^✗ ' <<< "$output" || echo "$output")
+            while IFS= read -r line; do problem "$name: ${line#✗ }"; done < <(grep '^✗ ' <<< "$output" || echo "$output")
         fi
     else
-        echo "Setting up $(basename "$dir"):"
-        "$SETUP_PROJECT" --checkout "$SNAP_DIR" "$dir" | sed 's/^/  /' || problem "$(basename "$dir") is not fully set up, see above"
+        echo "Setting up $name:"
+        "$SETUP_PROJECT" --checkout "$SNAP_DIR" "$dir" | sed 's/^/  /' || problem "$name is not fully set up, see above"
     fi
-done
+}
+
+# Clones a package that is missing. Returns 0 only if it is there afterwards.
+ensure_clone() {
+    local url="$1" dir="$2"
+    [[ -e "$dir" ]] && return 0
+    if $CHECK_ONLY; then
+        problem "The package $dir is missing"
+        return 1
+    fi
+    echo "Cloning $url"
+    # Without a prompt, a URL that needs a login is reported instead of holding up the setup.
+    if ! GIT_TERMINAL_PROMPT=0 git clone --quiet "$url" "$dir"; then
+        problem "$url could not be cloned to $dir, see above"
+        return 1
+    fi
+    fixed "$dir cloned from $url"
+}
+
+set_up_repository "$SNAP_DIR"
+
+PACKAGES=()
+urls="$(jq -r '.packages[].url' "$SNAP_DIR/packages.json")"
+while IFS= read -r url <&3; do
+    dir="$WORKSPACE_DIR/$(basename "$url" .git)"
+    ensure_clone "$url" "$dir" || continue
+    # setup-project.sh would add only the import of the global layer.
+    if ! grep -q '^@\.snap/AGENTS-suite\.md' "$dir/AGENTS.md" 2> /dev/null; then
+        problem "$dir/AGENTS.md does not import the suite layer. Add the imports of package-template/AGENTS.md of snap/ and commit them."
+        continue
+    fi
+    PACKAGES+=("$dir")
+    set_up_repository "$dir"
+done 3<<< "$urls"
 
 # MARK: - Access to the packages
 

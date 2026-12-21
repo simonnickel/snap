@@ -13,7 +13,7 @@
   - With `--check`, it goes through the same steps, but reports what it would change.
 - `agents/setup/status.sh`, moved from `agents/workspace/`, reports at the start of a session for a project that is not enabled, one whose import is missing, one that is not set up here and an enabled one. For an enabled project, it adds the checkout, whether it is behind its remote after a fetch with a timeout, the state of the approval and every broken local file. Where the local settings give access to other repositories, as in `snap/`, it adds their git status and the problems of `setup-machine.sh --check`.
 - `snap/` is set up like every other project, with `.snap/` as the single configuration of which checkout it reads. Its main checkout reads itself, and a worktree reads the main checkout unless it is pointed to itself.
-- `setup-machine.sh` sets up the machine, sets up `snap/` and every package next to it with `setup-project.sh` and gives sessions in `snap/` access to the packages. The workspace folder has no files of SNAP. The script copies no skills, and `--check` includes the check of every repository. It describes only the final state and removes nothing of the old setup.
+- `setup-machine.sh` sets up the machine, clones the packages of `packages.json` that are missing, sets up `snap/` and every package with `setup-project.sh` and gives sessions in `snap/` access to the packages. The workspace folder has no files of SNAP. The script copies no skills, and `--check` includes the check of every repository. It describes only the final state and removes nothing of the old setup.
 - `snap-pipeline-branch` sets up a new worktree of an enabled project with `--keep-approval` and the checkout its own skill folder resolves to, where the `AGENTS.md` of the new worktree imports from `.snap/`. A worktree of a start branch without the lines gets nothing.
 - `experiment.py` of `snap-pipeline-experiment` starts each run in a worktree of `snap/` of its own, detached at the commit its option names and set up to read itself, with `--add-dir` to the main checkout of the item's repository. The record holds `pipeline` next to `commit`, and the main checkout no longer changes during the runs.
 - `package-template/AGENTS.md` holds the committed lines. `docs/suite/agent-setup.md` is rewritten for the new setup, including the behavior of Claude Code it relies on, and `README.md`, `docs/documentation.md`, `docs/suite/skills.md`, `docs/suite/package-template.md` and `snap-suite-check` follow.
@@ -96,13 +96,14 @@ Decided with the user while reviewing the finished change. They replace the earl
 - **Choice**: One hook in `~/.claude/settings.json`.
 - **Reason**: The status already tells apart every state the check described, without relying on the model. `setup-machine.sh` adds one hook, instead of `setup-project.sh` adding one to the main worktree of every project. The script then runs at the start of every session of the machine, but fetches only where SNAP is enabled.
 
-#### What tells that a repository is a package of the suite?
+#### Which packages does the setup of a machine cover?
 
 - **Options**:
-  - Its `origin`, compared with the URLs of `packages.json`.
-  - Its import of the suite layer.
-- **Choice**: The import.
-- **Reason**: `package-template/` holds the import, so a new package has it from the start. Comparing remotes only served to add it to the existing packages, which are edited once anyway to remove their old import. A package without the import is not set up by `setup-machine.sh`.
+  - The repositories next to `snap/` whose `origin` matches a URL of `packages.json`.
+  - The repositories next to `snap/` that import the suite layer.
+  - Every package of `packages.json`, cloned where it is missing.
+- **Choice**: Every package of `packages.json`.
+- **Reason**: Cloning `snap/` and running `setup-machine.sh` is then the full setup of a machine. The list tells which packages to expect, so one that is missing or lacks the import of the suite layer is reported instead of skipped. The cost is that every machine has every package.
 
 ## Checks for the user
 

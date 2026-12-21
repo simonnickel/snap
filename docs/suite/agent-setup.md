@@ -111,13 +111,17 @@ The setup relies on this behavior of Claude Code, tested with version 2.1.353 or
 
 ## Setting up a machine
 
-Clone the packages next to `snap/` in a shared workspace folder and run, in that folder:
+Clone `snap/` into a workspace folder of its own, since the packages are cloned next to it, and run the setup:
 
 ```sh
+$ mkdir snaps && cd snaps
+$ git clone https://github.com/simonnickel/snap
 $ snap/agents/setup/setup-machine.sh
 ```
 
-- Links `snap-setup-project` and adds the status hook in `~/.claude/`, sets up `snap/` and every package next to it with this checkout and gives `snap/` access to the packages.
+- Links `snap-setup-project` and adds the status hook in `~/.claude/`.
+- Clones each package of `snap/packages.json` that is missing next to `snap/`. It never pulls, switches a branch or changes a remote of an existing one.
+- Sets up `snap/` and every package with this checkout and gives `snap/` access to the packages. A package without the import of the suite layer is reported and left as it is.
 - Runs only from the main worktree of `snap/`. From another worktree, it would point the whole machine to a folder that is removed later. To try out a branch, set up a single worktree with it, as described in [`snap/` itself](#snap-itself).
 - Keeps every other setting and hook of the settings files it changes.
 - `--check` reports what differs from the expected setup without changing anything.

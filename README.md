@@ -124,9 +124,11 @@ Coding agent sessions in the suite, and in every project that enables SNAP, shar
 
 ### Usage
 
-Clone the packages next to `snap/` in a shared workspace folder and run:
+Clone `snap/` into a workspace folder of its own and run the setup, which clones the packages next to it:
 
 ```sh
+$ mkdir snaps && cd snaps
+$ git clone https://github.com/simonnickel/snap
 $ snap/agents/setup/setup-machine.sh
 ```
 
@@ -142,4 +144,4 @@ It sets up the status and the skill `snap-setup-project` for every project of th
 
 ## Package collections
 
-`packages.json` defines a [Swift Package Collection](https://www.swift.org/blog/package-collections/) of the suite. It is not published yet.
+`packages.json` defines a [Swift Package Collection](https://www.swift.org/blog/package-collections/) of the suite. It is not published yet. The setup of a machine clones the packages it lists.
