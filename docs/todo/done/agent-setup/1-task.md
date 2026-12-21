@@ -162,8 +162,8 @@ As decided in `### How do experiment runs read the pipeline under test?`:
 
 - [claude-code-loading.md](claude-code-loading.md) — What Claude Code loads into a session, from where and under which conditions, tested for this item.
 - [agent-setup.md](../../../suite/agent-setup.md) — The current layers and setup.
-- [setup.sh](../../../../agents/setup.sh) and [status.sh](../../../../agents/setup/status.sh) — The current setup and its check at the start of a session in the workspace.
-- [AGENTS-global.md](../../../../agents/AGENTS-global.md) and [AGENTS-shared.md](../../../../agents/AGENTS-shared.md) — The global and the suite layer.
+- [setup.sh](../../../../agents/setup/setup-machine.sh) and [status.sh](../../../../agents/setup/status.sh) — The current setup and its check at the start of a session in the workspace.
+- [AGENTS-global.md](../../../../agents/AGENTS-global.md) and [AGENTS-shared.md](../../../../agents/AGENTS-suite.md) — The global and the suite layer.
 - [package-template.md](../../../suite/package-template.md) — The `AGENTS.md` a new package starts with.
 - [experiment.py](../../../../agents/skills/snap-pipeline-experiment/scripts/experiment.py) and [snap-pipeline-experiment](../../../../agents/skills/snap-pipeline-experiment/SKILL.md) — How experiment runs start today.
 - **Generic agent support** in [ideas.md](../../ideas.md) — How Codex and other agents get the skills and the status of SNAP.

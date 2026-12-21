@@ -2,18 +2,18 @@
 
 ## Summary
 
-- SNAP applies only to a project that enables it. `agents/setup.sh` sets up two things for the machine:
+- SNAP applies only to a project that enables it. `agents/setup/setup-machine.sh`, which the earlier documents call `setup.sh`, sets up two things for the machine:
   - A `SessionStart` hook in `~/.claude/settings.json` runs `agents/setup/status.sh`, so every session shows whether SNAP is enabled.
   - `~/.claude/skills/snap-setup-project` links to `agents/setup/snap-setup-project/`, the only skill in every project. The earlier documents call it `snap-setup`. It sets `disable-model-invocation: true`, so only typing `/snap-setup-project` runs it.
-- `agents/setup/snap-setup-project/scripts/setup-project.sh` holds every rule of a set-up project. `snap-setup-project`, `setup.sh`, `snap-pipeline-branch` and the status all use it, so they agree on what a broken project is.
+- `agents/setup/snap-setup-project/scripts/setup-project.sh` holds every rule of a set-up project. `snap-setup-project`, `setup-machine.sh`, `snap-pipeline-branch` and the status all use it, so they agree on what a broken project is.
   - It adds the import of the global layer through `.snap/` at the top of the project's `AGENTS.md`, for the user to commit. The import of the suite layer, which a package has from `package-template/`, tells that a repository belongs to the suite.
   - It creates local files, listed in `.git/info/exclude`: `.snap/` with a link for each layer into the checkout, and a link in `.claude/skills/` for each skill next to the project's own skills.
   - In a worktree it sets up only the worktree's own local files.
   - It resets a declined approval of the external imports in `~/.claude.json`, unless `--keep-approval` is given, and reports a `CLAUDE.md` that keeps `AGENTS.md` from loading.
   - With `--check`, it goes through the same steps, but reports what it would change.
-- `agents/setup/status.sh`, moved from `agents/workspace/`, reports at the start of a session for a project that is not enabled, one whose import is missing, one that is not set up here and an enabled one. For an enabled project, it adds the checkout, whether it is behind its remote after a fetch with a timeout, the state of the approval and every broken local file. Where the local settings give access to other repositories, as in `snap/`, it adds their git status and the problems of `setup.sh --check`.
+- `agents/setup/status.sh`, moved from `agents/workspace/`, reports at the start of a session for a project that is not enabled, one whose import is missing, one that is not set up here and an enabled one. For an enabled project, it adds the checkout, whether it is behind its remote after a fetch with a timeout, the state of the approval and every broken local file. Where the local settings give access to other repositories, as in `snap/`, it adds their git status and the problems of `setup-machine.sh --check`.
 - `snap/` is set up like every other project, with `.snap/` as the single configuration of which checkout it reads. Its main checkout reads itself, and a worktree reads the main checkout unless it is pointed to itself.
-- `setup.sh` sets up the machine, sets up `snap/` and every package next to it with `setup-project.sh` and gives sessions in `snap/` access to the packages. The workspace folder has no files of SNAP. The script copies no skills, and `--check` includes the check of every repository. It describes only the final state and removes nothing of the old setup.
+- `setup-machine.sh` sets up the machine, sets up `snap/` and every package next to it with `setup-project.sh` and gives sessions in `snap/` access to the packages. The workspace folder has no files of SNAP. The script copies no skills, and `--check` includes the check of every repository. It describes only the final state and removes nothing of the old setup.
 - `snap-pipeline-branch` sets up a new worktree of an enabled project with `--keep-approval` and the checkout its own skill folder resolves to, where the `AGENTS.md` of the new worktree imports from `.snap/`. A worktree of a start branch without the lines gets nothing.
 - `experiment.py` of `snap-pipeline-experiment` starts each run in a worktree of `snap/` of its own, detached at the commit its option names and set up to read itself, with `--add-dir` to the main checkout of the item's repository. The record holds `pipeline` next to `commit`, and the main checkout no longer changes during the runs.
 - `package-template/AGENTS.md` holds the committed lines. `docs/suite/agent-setup.md` is rewritten for the new setup, including the behavior of Claude Code it relies on, and `README.md`, `docs/documentation.md`, `docs/suite/skills.md`, `docs/suite/package-template.md` and `snap-suite-check` follow.
@@ -30,7 +30,7 @@
 - **How do the instructions reach an enabled project?** An import in the committed `AGENTS.md`, through `.snap/`.
 - **How does the setup stay open to other agents?** The committed lines of `AGENTS.md` for any agent, with the parts specific to Claude Code kept apart.
 - **Which tools get the skills?** Only Claude Code.
-- **Does setup.sh remove the old setup?** No, it describes only the final state.
+- **Does setup-machine.sh remove the old setup?** No, it describes only the final state.
 - **How is the import approved?** The dialog of Claude Code.
 - **Where does snap-setup-project live?** A folder of its own, `agents/setup/snap-setup-project/`.
 - **Does a session in a subfolder of snap/ show a status?** Yes, since the hook is in the user settings. Changed in the [merge review](#merge-review).
@@ -41,12 +41,12 @@
 
 ### Plan
 
-- **Where do the files of the setup live?** Everything in `agents/setup/`, with `setup.sh` staying at `agents/setup.sh`.
+- **Where do the files of the setup live?** Everything in `agents/setup/`, also the setup of the machine. Changed in the merge review.
 - **Where do the rules of a set-up project live?** In the script of `snap-setup-project`, with `--check`.
-- **Which runs of the script reset a declined approval?** Only `snap-setup-project` and `setup.sh`.
+- **Which runs of the script reset a declined approval?** Only `snap-setup-project` and `setup-machine.sh`.
 - **Which checkout does snap-pipeline-branch pass?** The checkout its own skill folder resolves to.
-- **Which repositories does setup.sh set up?** `snap/` and the packages next to it. Changed in the [merge review](#merge-review).
-- **Which checkout does setup.sh pass for a package?** The checkout `setup.sh` runs from.
+- **Which repositories does setup-machine.sh set up?** `snap/` and the packages next to it. Changed in the [merge review](#merge-review).
+- **Which checkout does setup-machine.sh pass for a package?** The checkout `setup-machine.sh` runs from.
 - **Who changes the machine and the packages?** The user, after the merge.
 - **Which commit does a run read, and what does its record hold?** `pipeline` next to `commit`.
 - **Does a run get a worktree of its own?** One per run, kept.
@@ -55,8 +55,8 @@
 
 ### Execution
 
-- **How does setup.sh --check tell a package apart?** By its import. Changed in the [merge review](#merge-review).
-- **How do status.sh and setup.sh read the result of --check?** `setup.sh` lists the lines that start with ✗, and `status.sh` reads the line `Checkout: <path>`.
+- **How does setup-machine.sh --check tell a package apart?** By its import. Changed in the [merge review](#merge-review).
+- **How do status.sh and setup-machine.sh read the result of --check?** `setup-machine.sh` lists the lines that start with ✗, and `status.sh` reads the line `Checkout: <path>`.
 - **Which layers does setup-project.sh link?** The global layer, the suite layer in a package, and every layer that the `AGENTS.md` of the worktree imports from `.snap/`.
 - **Which parent folders count for an instruction file that keeps AGENTS.md out?** Every parent folder, apart from `~/.claude/CLAUDE.md` and the committed files of the main worktree for a worktree below it.
 
@@ -94,7 +94,7 @@ Decided with the user while reviewing the finished change. They replace the earl
   - A check as an instruction in `~/.claude/CLAUDE.md`, and a hook in the local settings of each enabled project.
   - One hook in `~/.claude/settings.json`.
 - **Choice**: One hook in `~/.claude/settings.json`.
-- **Reason**: The status already tells apart every state the check described, without relying on the model. `setup.sh` adds one hook, instead of `setup-project.sh` adding one to the main worktree of every project. The script then runs at the start of every session of the machine, but fetches only where SNAP is enabled.
+- **Reason**: The status already tells apart every state the check described, without relying on the model. `setup-machine.sh` adds one hook, instead of `setup-project.sh` adding one to the main worktree of every project. The script then runs at the start of every session of the machine, but fetches only where SNAP is enabled.
 
 #### What tells that a repository is a package of the suite?
 
@@ -102,7 +102,7 @@ Decided with the user while reviewing the finished change. They replace the earl
   - Its `origin`, compared with the URLs of `packages.json`.
   - Its import of the suite layer.
 - **Choice**: The import.
-- **Reason**: `package-template/` holds the import, so a new package has it from the start. Comparing remotes only served to add it to the existing packages, which are edited once anyway to remove their old import. A package without the import is not set up by `setup.sh`.
+- **Reason**: `package-template/` holds the import, so a new package has it from the start. Comparing remotes only served to add it to the existing packages, which are edited once anyway to remove their old import. A package without the import is not set up by `setup-machine.sh`.
 
 ## Checks for the user
 

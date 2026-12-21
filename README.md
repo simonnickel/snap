@@ -127,7 +127,7 @@ Coding agent sessions in the suite, and in every project that enables SNAP, shar
 Clone the packages next to `snap/` in a shared workspace folder and run:
 
 ```sh
-$ snap/agents/setup.sh
+$ snap/agents/setup/setup-machine.sh
 ```
 
 It sets up the status and the skill `snap-setup-project` for every project of the machine, and SNAP for `snap/` and every package. A session in `snap/` can work across all packages. Another project enables SNAP by running `/snap-setup-project` in a session there. [agent-setup.md](./docs/suite/agent-setup.md) describes the setup in detail.

@@ -6,7 +6,7 @@ set -euo pipefail
 # - Links the skill snap-setup-project into ~/.claude/skills/ and adds the status hook to ~/.claude/settings.json.
 # - Sets up snap/ and every package next to it with setup-project.sh.
 # - Gives sessions in snap/ access to the packages.
-# Usage: setup.sh [--check]
+# Usage: setup-machine.sh [--check]
 #   --check  Report what differs from the expected setup without changing anything.
 
 CHECK_ONLY=false
@@ -16,9 +16,8 @@ case "${1:-}" in
     *) echo "Usage: $(basename "$0") [--check]" >&2; exit 2 ;;
 esac
 
-AGENTS_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SNAP_DIR="$(dirname "$AGENTS_DIR")"
-SETUP_DIR="$AGENTS_DIR/setup"
+SETUP_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SNAP_DIR="$(cd -P "$SETUP_DIR/../.." && pwd)"
 SETUP_PROJECT="$SETUP_DIR/snap-setup-project/scripts/setup-project.sh"
 # The workspace folder holds the main worktree of snap/, also when the script runs from another worktree.
 MAIN_DIR="$(cd -P "$(git -C "$SNAP_DIR" worktree list --porcelain | sed -n '1s/^worktree //p')" && pwd)"
@@ -48,7 +47,7 @@ fi
 # The hook runs in every project of the machine. It reports itself once the checkout moved, since the script moves with it.
 user_settings="$HOME/.claude/settings.json"
 hook="$(jq -rn --arg status "$SETUP_DIR/status.sh" '
-    {systemMessage: "SNAP status\n✗ The status script does not exist. Run agents/setup.sh in the checkout of snap/."} as $missing
+    {systemMessage: "SNAP status\n✗ The status script does not exist. Run agents/setup/setup-machine.sh in the checkout of snap/."} as $missing
     | "S=\($status | @sh); if [ -x \"$S\" ]; then \"$S\" --hook; else printf %s \($missing | tojson | @sh); fi"')"
 content="$([[ -s "$user_settings" ]] && cat "$user_settings" || echo '{}')"
 # Replaces a status hook of another checkout and keeps every other hook.

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-# Tests setup.sh in a temporary workspace, as described in test-fixture.sh.
-# Usage: setup-test.sh
+# Tests setup-machine.sh in a temporary workspace, as described in test-fixture.sh.
+# Usage: setup-machine-test.sh
 
-source "$(dirname "${BASH_SOURCE[0]}")/setup/test-fixture.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/test-fixture.sh"
 
 test_machine() {
     run "$SETUP" --check

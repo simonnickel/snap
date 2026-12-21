@@ -17,16 +17,16 @@ Only Claude Code gets the skills, the status and the approval of the import. The
 
 ## Global
 
-What the machine holds, set up by `setup.sh`:
+What the machine holds, set up by `setup-machine.sh`:
 
 - A `SessionStart` hook in `~/.claude/settings.json` that runs `snap/agents/setup/status.sh` for every source of `SessionStart`. It runs in every project, worktree and subfolder and shows whether SNAP is enabled, as described in [Status](#status). A subagent has no session start, so it reports nothing.
 - `~/.claude/skills/snap-setup-project` as a link to `snap/agents/setup/snap-setup-project`, the only skill available in every project. It sets `disable-model-invocation: true`, so it runs only when the user types `/snap-setup-project`.
 
-Both point into the checkout, so a change to them needs no re-run of `setup.sh`.
+Both point into the checkout, so a change to them needs no re-run of `setup-machine.sh`.
 
 ## Enabling a project
 
-`/snap-setup-project` enables the project it runs in, or sets up a clone or a worktree of a project that already uses SNAP. Its script, `snap/agents/setup/snap-setup-project/scripts/setup-project.sh`, holds the rules of a set-up project. `setup.sh` and `snap-pipeline-branch` use it as well.
+`/snap-setup-project` enables the project it runs in, or sets up a clone or a worktree of a project that already uses SNAP. Its script, `snap/agents/setup/snap-setup-project/scripts/setup-project.sh`, holds the rules of a set-up project. `setup-machine.sh` and `snap-pipeline-branch` use it as well.
 
 ### Committed
 
@@ -57,7 +57,7 @@ Where the links of `.snap/` point outside the repository, Claude Code asks once 
 
 - The first session after setting up shows the dialog "Allow external CLAUDE.md file imports?", which selects "No". Choose "Yes, allow external imports".
 - The approval holds for every worktree and every subfolder of the repository. It is stored in `~/.claude.json` as `hasClaudeMdExternalIncludesApproved` of the main worktree.
-- A declined answer is stored as well, and Claude Code does not ask again. The session then has the skills without the instructions, which the status reports. Every run of `snap-setup-project` or `setup.sh` resets a declined answer, so the next session asks again. `snap-pipeline-branch` does not.
+- A declined answer is stored as well, and Claude Code does not ask again. The session then has the skills without the instructions, which the status reports. Every run of `snap-setup-project` or `setup-machine.sh` resets a declined answer, so the next session asks again. `snap-pipeline-branch` does not.
 
 ### Worktrees
 
@@ -77,7 +77,7 @@ Where the links of `.snap/` point outside the repository, Claude Code asks once 
 
 A session in `snap/` or one of its worktrees can work in every package:
 
-- `setup.sh` lists the packages next to `snap/` under `permissions.additionalDirectories` in `.claude/settings.local.json` of the main worktree.
+- `setup-machine.sh` lists the packages next to `snap/` under `permissions.additionalDirectories` in `.claude/settings.local.json` of the main worktree.
 - The `AGENTS.md` of a package does not load in such a session, so `AGENTS-suite.md` asks to read it before working in the package.
 
 The folder that holds `snap/` and the packages has no files of SNAP. An `AGENTS.md` there would load in every session below it, next to the one of the project, so a project that reads another checkout would get the layers of both.
@@ -91,7 +91,7 @@ The folder that holds `snap/` and the packages has no files of SNAP. An `AGENTS.
 - **Not set up here** — `AGENTS.md` imports `.snap/`, but the clone or worktree has no `.snap/`.
 - **Enabled** — the path of the checkout, whether it is behind its remote, the approval of the import and any broken local files: a dangling link, links into different checkouts, a missing or extra link of a skill or a file that keeps `AGENTS.md` from loading.
 
-Where `permissions.additionalDirectories` of `.claude/settings.local.json` lists other repositories, as in `snap/`, it adds the git status of each and the problems `setup.sh --check` reports, including each package that is not set up.
+Where `permissions.additionalDirectories` of `.claude/settings.local.json` lists other repositories, as in `snap/`, it adds the git status of each and the problems `setup-machine.sh --check` reports, including each package that is not set up.
 
 It fetches the checkout and the listed repositories with a timeout and never pulls. It changes no file. Where the checkout moved, the hook reports that the status script is missing.
 
@@ -114,22 +114,22 @@ The setup relies on this behavior of Claude Code, tested with version 2.1.353 or
 Clone the packages next to `snap/` in a shared workspace folder and run, in that folder:
 
 ```sh
-$ snap/agents/setup.sh
+$ snap/agents/setup/setup-machine.sh
 ```
 
 - Links `snap-setup-project` and adds the status hook in `~/.claude/`, sets up `snap/` and every package next to it with this checkout and gives `snap/` access to the packages.
 - Keeps every other setting and hook of the settings files it changes.
 - `--check` reports what differs from the expected setup without changing anything.
 
-A change to a skill, an instruction or the pipeline in a checkout reaches the next session of every project set up with it, without a re-run. A skill that is added or removed is reported by the status, and running `snap-setup-project` again in each enabled project brings it in step. `setup.sh` does this for `snap/` and every package.
+A change to a skill, an instruction or the pipeline in a checkout reaches the next session of every project set up with it, without a re-run. A skill that is added or removed is reported by the status, and running `snap-setup-project` again in each enabled project brings it in step. `setup-machine.sh` does this for `snap/` and every package.
 
 To enable another project, run `/snap-setup-project` in a session there.
 
 ## Changing the scripts
 
-The test of a script lies next to it, named like the script with the suffix `-test`, such as `snap/agents/setup-test.sh`. Run it after changing the script:
+The test of a script lies next to it, named like the script with the suffix `-test`, such as `snap/agents/setup/setup-machine-test.sh`. Run it after changing the script:
 
-- A change to `setup-project.sh` needs the tests of `setup.sh` and of `experiment.py` in `snap-pipeline-experiment` as well, since both call it.
+- A change to `setup-project.sh` needs the tests of `setup-machine.sh` and of `experiment.py` in `snap-pipeline-experiment` as well, since both call it.
 - A change to `snap/agents/setup/test-fixture.sh`, which the tests share, needs every test.
 - `status.sh` has no test, since it changes no file and its output shows at the start of every session.
 

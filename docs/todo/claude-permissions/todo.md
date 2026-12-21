@@ -4,7 +4,7 @@ Decide whether to add permission rules to the Claude Code settings:
 
 - Allow `mcp__xcode__*`, so building and testing through Xcode MCP needs no permission prompt.
 - Deny `Edit` on `.claude/settings.json`, `.claude/settings.local.json` and `.mcp.json`, so the agent cannot widen its own permissions. Check first how far Claude Code already protects these files.
-- Decide where they live: the user `~/.claude/settings.json`, or a versioned file distributed by `setup.sh`. `setup.sh` puts only `snap-setup-project` and the status hook in `~/.claude/settings.json` into `~/.claude`, and only `snap/` gets local settings in `.claude/settings.local.json`, as `docs/suite/agent-setup.md` describes.
+- Decide where they live: the user `~/.claude/settings.json`, or a versioned file distributed by `setup-machine.sh`. `setup-machine.sh` puts only `snap-setup-project` and the status hook in `~/.claude/settings.json` into `~/.claude`, and only `snap/` gets local settings in `.claude/settings.local.json`, as `docs/suite/agent-setup.md` describes.
 
 Decide whether to bring back the rule to use Xcode MCP for building and testing. It was removed from `agents/AGENTS-global.md`, since the server was not set up on the machine.
 
