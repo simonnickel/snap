@@ -2,7 +2,7 @@
 
 How the instructions and the skills of SNAP reach a session, in which projects, and how to set them up on a machine.
 
-SNAP applies only to a project that enables it. Globally, a session only learns whether SNAP is enabled, and the user can enable it with `/snap-setup-project`.
+SNAP applies only to a project that enables it, by importing `.snap/AGENTS-global.md` in its `AGENTS.md`. Globally, a session only learns whether SNAP is enabled, and the user can enable it with `/snap-setup-project`.
 
 ## Layers
 
