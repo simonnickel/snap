@@ -1,2 +1,2 @@
 @.snap/AGENTS-global.md
-@.snap/AGENTS-shared.md
+@.snap/AGENTS-suite.md

@@ -7,7 +7,7 @@ SNAP applies only to a project that enables it. Globally, a session only learns 
 ## Layers
 
 - **Global** — `snap/agents/AGENTS-global.md` and the files it imports: `snap/docs/documentation.md`, every convention file via `snap/docs/conventions/index.md`, `snap/agents/workflow/pipeline/pipeline-overview.md` and `snap/agents/workflow/resolving-findings.md`.
-- **Suite** — `snap/agents/AGENTS-shared.md` and the docs it imports. Only in `snap/` and the packages of the suite.
+- **Suite** — `snap/agents/AGENTS-suite.md` and the docs it imports. Only in `snap/` and the packages of the suite.
 - **Project** — the project's own `AGENTS.md`.
 - **Skills** — `snap/agents/skills/`, linked into each enabled project.
 
@@ -34,7 +34,7 @@ The lines at the top of the project's `AGENTS.md`, which `snap-setup` adds and t
 
 ```markdown
 @.snap/AGENTS-global.md
-@.snap/AGENTS-shared.md
+@.snap/AGENTS-suite.md
 ```
 
 - `snap-setup` adds the import of the suite layer only in a package of the suite: a repository whose remote `origin` matches a URL of `snap/packages.json`, compared by host, owner and name. Once committed, the import itself tells that a repository belongs to the suite.
@@ -78,7 +78,7 @@ Where the links of `.snap/` point outside the repository, Claude Code asks once 
 A session in `snap/` or one of its worktrees can work in every package:
 
 - `setup.sh` lists the packages next to `snap/` under `permissions.additionalDirectories` in `.claude/settings.local.json` of the main worktree.
-- The `AGENTS.md` of a package does not load in such a session, so `AGENTS-shared.md` asks to read it before working in the package.
+- The `AGENTS.md` of a package does not load in such a session, so `AGENTS-suite.md` asks to read it before working in the package.
 
 The folder that holds `snap/` and the packages has no files of SNAP. An `AGENTS.md` there would load in every session below it, next to the one of the project, so a project that reads another checkout would get the layers of both.
 

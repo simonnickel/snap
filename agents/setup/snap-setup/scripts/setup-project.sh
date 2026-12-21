@@ -97,7 +97,7 @@ imported_layers() {
 }
 imports_snap() { [[ -n "$(imported_layers "$1")" ]]; }
 # A repository of the suite imports the suite layer.
-imports_suite() { imported_layers "$1" | grep -xF "AGENTS-shared.md" > /dev/null; }
+imports_suite() { imported_layers "$1" | grep -xF "AGENTS-suite.md" > /dev/null; }
 
 # MARK: - Repository
 
@@ -248,7 +248,7 @@ applying_layers() {
 # The lines enabling a project adds.
 committed_lines() {
     echo "@.snap/AGENTS-global.md"
-    if is_package; then echo "@.snap/AGENTS-shared.md"; fi
+    if is_package; then echo "@.snap/AGENTS-suite.md"; fi
 }
 
 contains() {

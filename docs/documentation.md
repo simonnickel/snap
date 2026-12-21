@@ -36,7 +36,7 @@ Loaded in every project that enables SNAP, as described in `snap/docs/suite/agen
 
 Loaded in `snap/` and every SNAP package, as described in `snap/docs/suite/agent-setup.md`.
 
-- **`snap/agents/AGENTS-shared.md`** — What is specific to the SNAP suite.
+- **`snap/agents/AGENTS-suite.md`** — What is specific to the SNAP suite.
 - **`snap/docs/suite/`** — Documentation about the suite as a whole.
 - **`snap/docs/todo/`** — Outstanding work on the suite.
 

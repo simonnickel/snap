@@ -79,7 +79,7 @@ Decided with the user while reviewing the finished change. They replace the earl
   - In the workspace folder, with an `AGENTS.md` and settings of its own.
   - In `snap/`, with access to the packages through its local settings.
 - **Choice**: In `snap/`.
-- **Reason**: An `AGENTS.md` of the workspace folder loads in every session below it, so a worktree that reads another checkout gets the layers of both. The `AGENTS.md` of a package does not load in a session in `snap/`, so `AGENTS-shared.md` asks to read it.
+- **Reason**: An `AGENTS.md` of the workspace folder loads in every session below it, so a worktree that reads another checkout gets the layers of both. The `AGENTS.md` of a package does not load in a session in `snap/`, so `AGENTS-suite.md` asks to read it.
 
 #### What tells that a project uses SNAP?
 
