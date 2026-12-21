@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Applies the setup of the machine described in snap/docs/suite/agent-setup.md, from the checkout it runs from:
-# the links of ~/.claude/, and snap/ and the packages next to it.
+# Sets up a machine for SNAP with the checkout it runs from, as described in snap/docs/suite/agent-setup.md.
+# Run by the user, once per machine and after a skill is added or removed:
+# - Links the check and the skill snap-setup into ~/.claude/.
+# - Sets up snap/ and every package next to it with setup-project.sh.
+# - Gives sessions in snap/ access to the packages.
 # Usage: setup.sh [--check]
 #   --check  Report what differs from the expected setup without changing anything.
 

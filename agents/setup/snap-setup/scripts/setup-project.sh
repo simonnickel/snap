@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Sets up SNAP in the repository of a folder, as described in snap/docs/suite/agent-setup.md:
-# the lines of AGENTS.md and the local files that point to a checkout of snap/.
+# Sets up SNAP in one repository or worktree, as described in snap/docs/suite/agent-setup.md.
+# Run by the skills snap-setup and snap-pipeline-branch, by setup.sh and by experiment.py:
+# - Adds the imports of .snap/ to AGENTS.md, for the user to commit.
+# - Links the instructions in .snap/ and the skills in .claude/skills/ to a checkout of snap/.
+# - Adds the status hook to the local settings of the main worktree.
+# - Resets a declined approval of the external imports, so the next session asks again.
 # Usage: setup-project.sh [--check | --check-package] [--checkout <path>] [--keep-approval] [<folder>]
 #   --check          Report the state of the folder and what differs from the set-up state, without changing anything.
 #   --check-package  Exit with 0 only if the repository is a package of the suite, without changing anything.
