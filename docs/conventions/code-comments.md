@@ -19,6 +19,14 @@ Do not write a comment that describes what the code does. Naming should do that.
 - A comment does not reference the task, fix or PR that introduced it.
 - A comment makes no specific claims about the current structure of a type, such as the number of cases or variants. They become wrong as the type evolves.
 
+## Scripts
+
+A script starts with a comment that explains it to someone who has not read its code:
+
+- What it does, including what it changes
+- Who or what runs it, unless the user runs it directly
+- Its arguments and options
+
 ## TODO
 
 `// TODO:` indicates where something has to be done next.
