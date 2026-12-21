@@ -86,7 +86,7 @@ Where the checkout that the links of `.snap/` point to lies outside the folder a
 ### Worktrees
 
 - A worktree gets its own `.snap/` and links of the skills, so it reads its own layers. The committed `AGENTS.md` of the main worktree does not reach it.
-- `snap-pipeline-branch` creates them with the worktree, pointing to the checkout its session reads, where the `AGENTS.md` of the new worktree imports from `.snap/`.
+- `snap-pipeline-branch` creates them with the worktree, pointing to the checkout its session reads.
 - A worktree created another way, such as with `git worktree add`, is reported as not set up until `snap-setup-project` runs in it. Without its own links, it has no layers of its own. It gets the skills of the main worktree, unless the project commits a skill in `.claude/skills/`, which is then the only one it gets.
 
 ## `snap/` itself
