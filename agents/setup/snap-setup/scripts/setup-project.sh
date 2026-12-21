@@ -87,12 +87,19 @@ imports_suite() { imported_layers | grep -xF "AGENTS-suite.md" > /dev/null; }
 
 # A CLAUDE.md, CLAUDE.local.md or .claude/CLAUDE.md keeps AGENTS.md from loading, unless the project's own file imports it.
 report_instruction_files() {
-    local name own=() dir path
+    local name own=() imported=false import dir path
     for name in CLAUDE.md CLAUDE.local.md .claude/CLAUDE.md; do
-        [[ -f "$TOP/$name" ]] && own+=("$TOP/$name")
+        path="$TOP/$name"
+        [[ -f "$path" ]] || continue
+        own+=("$path")
+        # An import is relative to its file.
+        import="AGENTS\.md"
+        [[ "$name" == .claude/* ]] && import="\.\./AGENTS\.md"
+        # A link to AGENTS.md has the same content.
+        if [[ "$path" -ef "$TOP/AGENTS.md" ]] || grep -Eq "^@(\./)?$import[[:space:]]*\$" "$path"; then imported=true; fi
     done
-    if [[ ${#own[@]} -gt 0 ]] && ! grep -Eq '^@(\./)?AGENTS\.md[[:space:]]*$' "${own[@]}"; then
-        problem "${own[*]} keeps AGENTS.md from loading. Import @AGENTS.md there."
+    if [[ ${#own[@]} -gt 0 ]] && ! $imported; then
+        problem "${own[*]} keeps AGENTS.md from loading. Import it there with @AGENTS.md, or @../AGENTS.md in .claude/."
     fi
     dir="$(dirname "$TOP")"
     while true; do

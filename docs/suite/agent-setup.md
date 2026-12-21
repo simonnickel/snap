@@ -40,7 +40,7 @@ The imports at the top of the project's `AGENTS.md`, here of a package of the su
 - `snap-setup` adds the import of the global layer where `AGENTS.md` imports nothing from `.snap/`, and the user commits it.
 - The import of the suite layer tells that a repository belongs to the suite. A new package has it from `package-template/`, and no script adds it.
 - The lines name no path of the checkout, so each clone and worktree points to its own. A clone without `.snap/` skips the imports without an error.
-- A `CLAUDE.md`, `CLAUDE.local.md` or `.claude/CLAUDE.md` keeps `AGENTS.md` from loading, unless the project's own file imports `@AGENTS.md`. Such a file in a parent folder keeps it out in any case. `snap-setup` and the status report such a file instead of changing it.
+- A `CLAUDE.md`, `CLAUDE.local.md` or `.claude/CLAUDE.md` keeps `AGENTS.md` from loading, unless the project's own file links to it or imports it with `@AGENTS.md`, or `@../AGENTS.md` in `.claude/`. Such a file in a parent folder keeps it out in any case. `snap-setup` and the status report such a file instead of changing it.
 
 ### Local
 

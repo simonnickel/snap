@@ -78,6 +78,24 @@ test_own_files() {
     OUTPUT="$(git -C "$project" status --short -uall)"
     check "Git shows only the import and the skill of the project" \
         test "$OUTPUT" = "$(printf ' M AGENTS.md\n?? .claude/skills/snap-own/SKILL.md')"
+
+    echo "Text" > "$project/CLAUDE.md"
+    run "$SETUP_PROJECT" --check "$project"
+    check "A CLAUDE.md without the import is reported" has "$project/CLAUDE.md keeps AGENTS.md from loading"
+    echo "@AGENTS.md" > "$project/CLAUDE.md"
+    run "$SETUP_PROJECT" --check "$project"
+    check "A CLAUDE.md with the import is fine" succeeds
+    ln -sf AGENTS.md "$project/CLAUDE.md"
+    run "$SETUP_PROJECT" --check "$project"
+    check "A CLAUDE.md that links to AGENTS.md is fine" succeeds
+    rm "$project/CLAUDE.md"
+    echo "@../AGENTS.md" > "$project/.claude/CLAUDE.md"
+    run "$SETUP_PROJECT" --check "$project"
+    check "The import of .claude/CLAUDE.md is relative to its folder" succeeds
+    echo "@AGENTS.md" > "$project/.claude/CLAUDE.md"
+    run "$SETUP_PROJECT" --check "$project"
+    check "An import that leads nowhere is reported" has ".claude/CLAUDE.md keeps AGENTS.md from loading"
+    rm "$project/.claude/CLAUDE.md"
 }
 
 test_worktrees_of_snap() {
