@@ -26,6 +26,7 @@ The user chooses the mode at the start of the run.
 - Ask the user to choose the mode.
 - For a new branch, set it up with `snap-pipeline-branch` in the main session, given the id of the item.
 - Work in the worktree for the rest of the run.
+- For a new branch, write `metrics.md` in the item's folder with `scripts/metrics.py` of this skill, given the item's folder, the start commit of the item's branch and `--begin now`, so the work on the item before the run is left out.
 
 ## Phase 2: Stages
 

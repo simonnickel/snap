@@ -1,18 +1,22 @@
 #!/usr/bin/env python3
 """Writes metrics.md for an item of a pipeline run, from the Claude Code transcripts and the item's documents.
 
-Usage: metrics.py <item-folder> [--start <commit>] [--session <id> ...] [--end <time>]
+Usage: metrics.py <item-folder> [--start <commit>] [--begin <time>] [--session <id> ...] [--end <time>]
 
-The start commit of the item's branch is needed for the size of the change. The sessions, the start commit and the
-end of the run are kept in metrics.md, so a later call or a resumed run can leave them out. Without `--session`, the
-sessions are the recorded ones and $CLAUDE_CODE_SESSION_ID. The file is regenerated as a whole on every call.
+The start commit of the item's branch is needed for the size of the change. The sessions, the start commit, the
+begin and the end of the run are kept in metrics.md, so a later call or a resumed run can leave them out. Without
+`--session`, the sessions are the recorded ones and $CLAUDE_CODE_SESSION_ID. The file is regenerated as a whole on
+every call.
 
 A step is assigned through the line `Pipeline step: <item-id>, <stage>, <step>` that starts the prompt or message
 of each subagent. A subagent without the line counts toward the step that started it. The main session counts as a
-whole, from its first tool call that names the item up to the end of the run. A call from a session of the run
+whole, from its first tool call that names the item up to the end of the run. Entries before the begin of the run,
+such as the work on an earlier stage in the same session, count toward no step. A run records its begin with a call
+at its start, given `--begin now`, which also creates the item's folder of a new item. A call from a session of the run
 ends it at the time of the call. Any other call keeps the end that metrics.md records, and `--end` sets it, such as
-to regenerate the file from a session of the run after the run. A session holds one run at a time, since the main
-session of runs in parallel cannot be told apart.
+to regenerate the file from a session of the run after the run. A stage is listed when a step of it falls into the
+run, or when its document is new since the start commit, so a stage made before the run is left out. A session holds
+one run at a time, since the main session of runs in parallel cannot be told apart.
 """
 
 import argparse
@@ -191,7 +195,7 @@ def read_meta(path):
         return json.load(file)
 
 
-def subagent_steps(path, item, end):
+def subagent_steps(path, item, begin, end):
     """Splits a subagent transcript at each message that starts a step of the item.
 
     Returns the steps, and the usage of the whole transcript if no message starts a step of any item.
@@ -203,6 +207,8 @@ def subagent_steps(path, item, end):
         time = parse_time(entry)
         if end and time and time > end:
             break
+        if begin and time and time < begin:
+            continue
         kind = entry.get("type")
         if kind == "assistant":
             add_turn(whole, entry, whole_transcript)
@@ -231,13 +237,15 @@ def names(text, item):
     return re.search(rf"(?<![\w-]){re.escape(item)}(?![\w-])", text) is not None
 
 
-def main_steps(path, item, end):
+def main_steps(path, item, begin, end):
     """The main session as one step, from its first tool call that names the item up to the end of the run."""
     usage, transcript, started = new_usage(), Transcript(), False
     for entry in read_entries(path):
         time = parse_time(entry)
         if end and time and time > end:
             break
+        if begin and time and time < begin:
+            continue
         kind = entry.get("type")
         if kind == "assistant":
             started = started or any(
@@ -251,16 +259,16 @@ def main_steps(path, item, end):
     return [{"stage": MAIN, "step": "run", "agent": "main session", "starts_agent": False, "usage": usage}] if started else []
 
 
-def collect_steps(sessions, item, end):
+def collect_steps(sessions, item, begin, end):
     steps, untagged = [], []
     for session in sessions:
         path = find_session(session)
         if path is None:
             WARNINGS.append(f"no transcript of session `{session}`, such as one deleted after `cleanupPeriodDays`, so its usage is left out")
             continue
-        steps += main_steps(path, item, end)
+        steps += main_steps(path, item, begin, end)
         for subagent in glob.glob(os.path.join(path[:-len(".jsonl")], "subagents", "*.jsonl")):
-            subagent_step_list, whole = subagent_steps(subagent, item, end)
+            subagent_step_list, whole = subagent_steps(subagent, item, begin, end)
             steps += subagent_step_list
             if whole is not None:
                 untagged.append((read_meta(subagent).get("toolUseId"), whole))
@@ -390,17 +398,24 @@ def commit_count(folder, start):
     return count.stdout.strip() if count.returncode == 0 else "unknown, " + (count.stderr.strip().splitlines() or ["git rev-list failed"])[0]
 
 
+def item_paths(folder):
+    """The root of the repository and the paths of the item's folder relative to it, in and outside `done/`."""
+    root = subprocess.run(["git", "-C", folder, "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip()
+    if not root:
+        return None, []
+    relative = os.path.relpath(folder, root)
+    parent, item = os.path.split(relative)
+    other = os.path.dirname(parent) if os.path.basename(parent) == "done" else os.path.join(parent, "done")
+    return root, [relative, os.path.join(other, item)]
+
+
 def change_size(folder, start):
     """The diff since the start commit, split into the item's documents and the rest of the repository."""
     if not start:
         return "unknown, no start commit given"
-    root = subprocess.run(["git", "-C", folder, "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip()
+    root, documents = item_paths(folder)
     if not root:
         return "unknown, not in a git repository"
-    relative = os.path.relpath(folder, root)
-    parent, item = os.path.split(relative)
-    other = os.path.dirname(parent) if os.path.basename(parent) == "done" else os.path.join(parent, "done")
-    documents = [relative, os.path.join(other, item)]
     outputs = [":(exclude)" + os.path.join(path, "metrics.md") for path in documents]
 
     def stat(pathspecs):
@@ -427,9 +442,21 @@ def change_size(folder, start):
     return f"{stat(['.', *[':(exclude)' + path for path in documents]])}. Item documents without `metrics.md`: {stat(documents + outputs)}."
 
 
-def render(item, sessions, start, end, steps, folder):
-    stages = sorted({step["stage"] for step in steps} | {stage for stage in DOCUMENTS if os.path.exists(os.path.join(folder, DOCUMENTS[stage]))}, key=stage_index)
-    findings = {stage: document_findings(folder, stage) for stage in DOCUMENTS}
+def is_new_document(folder, start, document):
+    """Whether the document exists and did not exist at the start commit, in or outside `done/`."""
+    if not os.path.exists(os.path.join(folder, document)):
+        return False
+    root, paths = item_paths(folder)
+    if not start or not root:
+        return True
+    return not any(
+        subprocess.run(["git", "-C", root, "cat-file", "-e", f"{start}:{os.path.join(path, document)}"], capture_output=True).returncode == 0
+        for path in paths)
+
+
+def render(item, sessions, start, begin, end, steps, folder):
+    stages = sorted({step["stage"] for step in steps} | {stage for stage in DOCUMENTS if is_new_document(folder, start, DOCUMENTS[stage])}, key=stage_index)
+    findings = {stage: document_findings(folder, stage) for stage in DOCUMENTS if stage in stages}
     usages, total = {}, new_usage()
     for stage in stages:
         usages[stage] = new_usage()
@@ -452,6 +479,7 @@ def render(item, sessions, start, end, steps, folder):
         "- **Sessions**: " + ", ".join(f"`{session}`" for session in sessions),
         *[f"- **Warning**: {warning}." for warning in WARNINGS],
         f"- **Start commit**: `{start}`" if start else "- **Start commit**: –",
+        f"- **Begin**: `{begin.isoformat()}`, the start of the run, before which no entry counts toward it." if begin else "- **Begin**: –",
         f"- **End**: `{end.isoformat()}`, the latest entry of the main session that counts toward the run." if end else "- **End**: –",
         f"- **Change**: {change_size(folder, start)}",
         f"- **Commits**: {commit_count(folder, start)} on the branch since the start commit, without the commit that adds this file.",
@@ -564,6 +592,8 @@ def main():
     parser = argparse.ArgumentParser(description="Write metrics.md for an item of a pipeline run.")
     parser.add_argument("folder", help="the item's folder, such as docs/todo/<id>")
     parser.add_argument("--start", help="the start commit of the item's branch")
+    parser.add_argument("--begin", help="the start of the run as an ISO 8601 time, or `now` at the start of the run, "
+                                        "which also creates the item's folder if it does not exist")
     parser.add_argument("--session", action="append", default=[], help="a session of the run, repeatable")
     parser.add_argument("--end", help="the end of the run as an ISO 8601 time, such as the End that metrics.md records, "
                                       "to regenerate the file without the turns of the main session after the run")
@@ -575,9 +605,12 @@ def main():
         # The Handover stage moves the item's folder into `done/`, so a call with the folder before the move finds it there.
         parent = os.path.dirname(folder)
         moved = os.path.join(os.path.dirname(parent), item) if os.path.basename(parent) == "done" else os.path.join(parent, "done", item)
-        if not os.path.isdir(moved):
+        if os.path.isdir(moved):
+            folder = moved
+        elif arguments.begin == "now":
+            os.makedirs(folder)
+        else:
             sys.exit(f"metrics.py: no folder {folder}, neither in nor outside `done/`")
-        folder = moved
     output = os.path.join(folder, "metrics.md")
     calling = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
     start = arguments.start or next(iter(recorded(output, "Start commit")), None)
@@ -594,11 +627,18 @@ def main():
     end = datetime.fromisoformat(end_value.replace("Z", "+00:00")) if end_value else None
     if end and end.tzinfo is None:
         sys.exit(f"metrics.py: --end {end_value} has no time zone, such as +00:00")
-    steps = collect_steps(sessions, item, end)
+    begin_value = arguments.begin or next(iter(recorded(output, "Begin")), None)
+    if begin_value == "now":
+        begin = datetime.now().astimezone()
+    else:
+        begin = datetime.fromisoformat(begin_value.replace("Z", "+00:00")) if begin_value else None
+    if begin and begin.tzinfo is None:
+        sys.exit(f"metrics.py: --begin {begin_value} has no time zone, such as +00:00")
+    steps = collect_steps(sessions, item, begin, end)
     if end is None:
         end = max((interval[1] for step in steps if step["stage"] == MAIN for interval in step["usage"]["intervals"]), default=None)
     # Rendered before the file is opened, since opening it clears the recorded sessions and start commit.
-    content = render(item, sessions, start, end, steps, folder)
+    content = render(item, sessions, start, begin, end, steps, folder)
     with open(output, "w") as file:
         file.write(content)
     print(f"Wrote {output}: {len(steps)} steps from {len(sessions)} session(s).")
