@@ -22,8 +22,6 @@ done
 
 SCRIPT_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SETUP_PROJECT="$SCRIPT_DIR/snap-setup-project/scripts/setup-project.sh"
-# Bounds the fetch, so an unreachable remote does not hold up the session start.
-FETCH_TIMEOUT_SECONDS=10
 
 FOLDER=""
 if [[ ! -t 0 ]]; then
@@ -31,14 +29,16 @@ if [[ ! -t 0 ]]; then
 fi
 [[ -n "$FOLDER" ]] || FOLDER="$(pwd)"
 
+upstream_of() { git -C "$1" rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2> /dev/null; }
+
 # Whether the checkout is behind its remote.
 checkout_report() {
     local checkout="$1" upstream behind
-    if ! upstream="$(git -C "$checkout" rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2> /dev/null)"; then
-        echo "The checkout $checkout has no upstream."
-    elif ! GIT_TERMINAL_PROMPT=0 perl -e 'alarm shift; exec @ARGV' "$FETCH_TIMEOUT_SECONDS" \
-        git -C "$checkout" fetch --quiet --prune > /dev/null 2>&1; then
+    if upstream_of "$checkout" > /dev/null && ! "$SCRIPT_DIR/fetch.sh" "$checkout"; then
         echo "✗ The fetch of $checkout failed, so whether it is behind its remote is unknown."
+    # Read after the fetch, which removes the upstream of a branch that was deleted on the remote.
+    elif ! upstream="$(upstream_of "$checkout")"; then
+        echo "The checkout $checkout has no upstream."
     else
         behind="$(git -C "$checkout" rev-list --count HEAD..@{u})"
         if [[ "$behind" -gt 0 ]]; then
@@ -49,7 +49,8 @@ checkout_report() {
     fi
 }
 
-setup="$("$SETUP_PROJECT" --check "$FOLDER")"
+# With its errors, so a check that cannot run is reported.
+setup="$("$SETUP_PROJECT" --check "$FOLDER" 2>&1)"
 checkout="$(sed -n 's/^Checkout: //p' <<< "$setup")"
 report="$(
     grep -v '^Checkout: ' <<< "$setup"

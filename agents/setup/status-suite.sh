@@ -24,17 +24,17 @@ SCRIPT_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # The packages lie next to the main worktree, and the machine is set up from it.
 MAIN="$(git -C "$SCRIPT_DIR" worktree list --porcelain | sed -n '1s/^worktree //p')"
 SETUP_MACHINE="$MAIN/agents/setup/setup-machine.sh"
-# Bounds the fetch, so an unreachable remote does not hold up the session start.
-FETCH_TIMEOUT_SECONDS=10
+
+has_upstream() { git -C "$1" rev-parse '@{u}' > /dev/null 2>&1; }
 
 # The name, the branch and the git status of a package after a fetch, separated by tabs.
 package_report() {
     local dir="$1" branch ahead behind line x y details=()
     local staged=0 modified=0 untracked=0 conflicted=0
 
-    if git -C "$dir" rev-parse '@{u}' > /dev/null 2>&1; then
-        GIT_TERMINAL_PROMPT=0 perl -e 'alarm shift; exec @ARGV' "$FETCH_TIMEOUT_SECONDS" \
-            git -C "$dir" fetch --quiet --prune > /dev/null 2>&1 || details+=("fetch failed")
+    if has_upstream "$dir" && ! "$SCRIPT_DIR/fetch.sh" "$dir"; then details+=("fetch failed"); fi
+    # Checked after the fetch, which removes the upstream of a branch that was deleted on the remote.
+    if has_upstream "$dir"; then
         read -r ahead behind < <(git -C "$dir" rev-list --left-right --count HEAD...@{u})
         [[ "$ahead" -gt 0 ]] && details+=("$ahead to push")
         [[ "$behind" -gt 0 ]] && details+=("$behind to pull")
@@ -42,6 +42,7 @@ package_report() {
         details+=("no upstream")
     fi
 
+    # Without the optional locks, git does not write its index, which could collide with a Git client.
     while IFS= read -r line; do
         x="${line:0:1}"; y="${line:1:1}"
         if [[ "$x$y" == "??" ]]; then
@@ -52,7 +53,7 @@ package_report() {
             [[ "$x" != " " ]] && staged=$((staged + 1))
             [[ "$y" != " " ]] && modified=$((modified + 1))
         fi
-    done < <(git -C "$dir" status --porcelain)
+    done < <(git --no-optional-locks -C "$dir" status --porcelain)
     [[ "$conflicted" -gt 0 ]] && details+=("$conflicted conflicted")
     [[ "$staged" -gt 0 ]] && details+=("$staged staged")
     [[ "$modified" -gt 0 ]] && details+=("$modified modified")
