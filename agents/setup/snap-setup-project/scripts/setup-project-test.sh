@@ -119,7 +119,7 @@ test_repair() {
     ln -s /nowhere/agents/skills/snap-old "$STYLE/.claude/skills/snap-old"
     run "$SETUP_PROJECT" --check "$STYLE"
     check "Broken links of skills are reported" has "has no link to $SNAP/agents/skills for: snap-reflect." "do not apply: snap-old."
-    check "--check leaves them as they are" test ! -e "$STYLE/.claude/skills/snap-reflect" -a -L "$STYLE/.claude/skills/snap-old"
+    check "--check leaves them as they are" not test -e "$STYLE/.claude/skills/snap-reflect" -o ! -L "$STYLE/.claude/skills/snap-old"
 
     run "$SETUP_PROJECT" "$STYLE"
     run "$SETUP_PROJECT" --check "$STYLE"

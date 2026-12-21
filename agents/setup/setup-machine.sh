@@ -24,41 +24,50 @@ while [[ $# -gt 0 ]]; do
     shift
 done
 
-SETUP_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SNAP_DIR="$(cd -P "$SETUP_DIR/../.." && pwd)"
-SETUP_PROJECT="$SETUP_DIR/snap-setup-project/scripts/setup-project.sh"
-MAIN_DIR="$(cd -P "$(git -C "$SNAP_DIR" worktree list --porcelain | sed -n '1s/^worktree //p')" && pwd)"
-if [[ "$SNAP_DIR" != "$MAIN_DIR" ]]; then
-    echo "✗ $SNAP_DIR is a worktree. Run $MAIN_DIR/agents/setup/setup-machine.sh, since the whole machine would point to the worktree." >&2
+SCRIPT_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CHECKOUT="$(cd -P "$SCRIPT_DIR/../.." && pwd)"
+SETUP_PROJECT="$SCRIPT_DIR/snap-setup-project/scripts/setup-project.sh"
+MAIN="$(cd -P "$(git -C "$CHECKOUT" worktree list --porcelain | sed -n '1s/^worktree //p')" && pwd)"
+if [[ "$CHECKOUT" != "$MAIN" ]]; then
+    echo "✗ $CHECKOUT is a worktree. Run $MAIN/agents/setup/setup-machine.sh, since the whole machine would point to the worktree." >&2
     exit 1
 fi
-WORKSPACE_DIR="$(dirname "$SNAP_DIR")"
+WORKSPACE="$(dirname "$CHECKOUT")"
 
 PROBLEMS=0
 CHANGED=false
 
 ok() { echo "✓ $1"; }
-fixed() { echo "+ $1"; CHANGED=true; }
+changed() { echo "+ $1"; CHANGED=true; }
 problem() { echo "✗ $1"; PROBLEMS=$((PROBLEMS + 1)); }
+
+# With --check, reports a deviation from the setup as a problem. Otherwise reports its fix and returns 0, so the caller
+# makes it.
+fixes() {
+    local deviation="$1" fix="$2"
+    if $CHECK_ONLY; then
+        problem "$deviation"
+        return 1
+    fi
+    changed "$fix"
+}
 
 # MARK: - Machine
 
 skill="$HOME/.claude/skills/snap-setup-project"
-if [[ -L "$skill" && "$(readlink "$skill")" == "$SETUP_DIR/snap-setup-project" ]]; then
-    ok "$skill links to $SETUP_DIR/snap-setup-project"
+if [[ -L "$skill" && "$(readlink "$skill")" == "$SCRIPT_DIR/snap-setup-project" ]]; then
+    ok "$skill links to $SCRIPT_DIR/snap-setup-project."
 elif [[ -e "$skill" && ! -L "$skill" ]]; then
     problem "$skill is no link. Move it away and re-run."
-elif $CHECK_ONLY; then
-    problem "$skill does not link to $SETUP_DIR/snap-setup-project"
-else
+elif fixes "$skill does not link to $SCRIPT_DIR/snap-setup-project." "Linked $skill to $SCRIPT_DIR/snap-setup-project."; then
     mkdir -p "$(dirname "$skill")"
-    ln -sfn "$SETUP_DIR/snap-setup-project" "$skill"
-    fixed "$skill linked to $SETUP_DIR/snap-setup-project"
+    ln -sfn "$SCRIPT_DIR/snap-setup-project" "$skill"
 fi
 
-# The hook runs in every project of the machine. It reports itself once the checkout moved, since the script moves with it.
+# The hook runs in every project of the machine. It reports itself once the checkout moved, since the script moves with
+# it.
 user_settings="$HOME/.claude/settings.json"
-hook="$(jq -n --arg status "$SETUP_DIR/status.sh" '
+hook="$(jq -n --arg status "$SCRIPT_DIR/status.sh" '
     {systemMessage: "SNAP status\n✗ The status script does not exist. Run agents/setup/setup-machine.sh in the checkout of snap/."} as $missing
     | {
         type: "command",
@@ -79,12 +88,9 @@ if ! updated="$(jq --argjson hook "$hook" '
         <<< "$content" 2> /dev/null)"; then
     problem "$user_settings has no valid format, so the status hook is unknown. Fix it and re-run."
 elif jq -e --argjson hook "$hook" '[.hooks.SessionStart[]?.hooks[]? | select('"$is_status_hook"')] == [$hook]' <<< "$content" > /dev/null; then
-    ok "$user_settings runs the status hook"
-elif $CHECK_ONLY; then
-    problem "$user_settings does not run the status hook of $SETUP_DIR"
-else
+    ok "$user_settings runs the status hook."
+elif fixes "$user_settings does not run the status hook of $CHECKOUT." "Added the status hook to $user_settings."; then
     echo "$updated" > "$user_settings"
-    fixed "$user_settings runs the status hook"
 fi
 
 # MARK: - Repositories
@@ -93,17 +99,17 @@ set_up_repository() {
     local dir="$1" name output line succeeded=true
     name="$(basename "$dir")"
     if $CHECK_ONLY; then
-        if output="$("$SETUP_PROJECT" --check --checkout "$SNAP_DIR" "$dir" 2>&1)"; then
-            ok "$name is set up"
+        if output="$("$SETUP_PROJECT" --check --checkout "$CHECKOUT" "$dir" 2>&1)"; then
+            ok "$name is set up."
         else
             while IFS= read -r line; do problem "$name: ${line#✗ }"; done < <(grep '^✗ ' <<< "$output" || echo "$output")
         fi
     else
         echo "Setting up $name:"
-        output="$("$SETUP_PROJECT" --checkout "$SNAP_DIR" "$dir" 2>&1)" || succeeded=false
+        output="$("$SETUP_PROJECT" --checkout "$CHECKOUT" "$dir" 2>&1)" || succeeded=false
         sed 's/^/  /' <<< "$output"
         if grep -q '^+ ' <<< "$output"; then CHANGED=true; fi
-        $succeeded || problem "$name is not fully set up, see above"
+        $succeeded || problem "$name is not fully set up, see above."
     fi
 }
 
@@ -111,25 +117,20 @@ set_up_repository() {
 ensure_clone() {
     local url="$1" dir="$2"
     [[ -e "$dir" ]] && return 0
-    if $CHECK_ONLY; then
-        problem "The package $dir is missing"
-        return 1
-    fi
-    echo "Cloning $url"
+    fixes "The package $dir is missing." "Cloning $url to $dir." || return 1
     # Without a prompt, a URL that needs a login is reported instead of holding up the setup.
     if ! GIT_TERMINAL_PROMPT=0 git clone --quiet "$url" "$dir"; then
-        problem "$url could not be cloned to $dir, see above"
+        problem "$url could not be cloned to $dir, see above."
         return 1
     fi
-    fixed "$dir cloned from $url"
 }
 
-set_up_repository "$SNAP_DIR"
+set_up_repository "$CHECKOUT"
 
 PACKAGES=()
-urls="$(jq -r '.packages[].url' "$SNAP_DIR/packages.json")"
+urls="$(jq -r '.packages[].url' "$CHECKOUT/packages.json")"
 while IFS= read -r url <&3; do
-    dir="$WORKSPACE_DIR/$(basename "$url" .git)"
+    dir="$WORKSPACE/$(basename "$url" .git)"
     ensure_clone "$url" "$dir" || continue
     # setup-project.sh would add only the import of the global layer.
     if ! grep -q '^@\.snap/AGENTS-suite\.md' "$dir/AGENTS.md" 2> /dev/null; then
@@ -143,22 +144,19 @@ done 3<<< "$urls"
 # MARK: - Access to the packages
 
 # Lets a session in snap/ work in every package, in the local settings, which reach every worktree of snap/.
-settings="$SNAP_DIR/.claude/settings.local.json"
+settings="$CHECKOUT/.claude/settings.local.json"
 packages="$(printf '%s\n' ${PACKAGES[@]+"${PACKAGES[@]}"} | jq -Rn '[inputs | select(length > 0)]')"
 content="$([[ -s "$settings" ]] && cat "$settings" || echo '{}')"
 if ! missing="$(jq -r --argjson packages "$packages" '
         ($packages - (.permissions.additionalDirectories // []))[]' <<< "$content" 2> /dev/null)"; then
     problem "$settings has no valid format, so the access to the packages is unknown. Fix it and re-run."
 elif [[ -z "$missing" ]]; then
-    ok "$settings gives access to every package that is set up"
-elif $CHECK_ONLY; then
-    problem "$settings gives no access to: ${missing//$'\n'/, }"
-else
+    ok "$settings gives access to every package that is set up."
+elif fixes "$settings gives no access to: ${missing//$'\n'/, }." "Added to $settings the access to: ${missing//$'\n'/, }."; then
     mkdir -p "$(dirname "$settings")"
     updated="$(jq --argjson packages "$packages" '
         .permissions.additionalDirectories |= (. // []) + ($packages - (. // []))' <<< "$content")"
     echo "$updated" > "$settings"
-    fixed "$settings gives access to: ${missing//$'\n'/, }"
 fi
 
 if [[ $PROBLEMS -gt 0 ]]; then

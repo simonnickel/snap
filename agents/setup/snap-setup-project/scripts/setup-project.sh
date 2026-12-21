@@ -2,7 +2,8 @@
 set -euo pipefail
 
 # Sets up SNAP in one repository or worktree, as described in snap/docs/suite/agent-setup.md.
-# Run by the skills snap-setup-project and snap-pipeline-branch, by setup-machine.sh and by experiment.py:
+# Run by the skills snap-setup-project and snap-pipeline-branch, by setup-machine.sh and by experiment.py. With --check,
+# also run by status.sh at the start of a session:
 # - Adds the import of the global layer to AGENTS.md where it imports nothing from .snap/, for the user to commit.
 # - Links the instructions in .snap/ and the skills in .claude/skills/ to a checkout of snap/.
 # - Resets a declined approval of the external imports, so the next session asks again.
@@ -47,6 +48,7 @@ EXCLUDE_ENTRIES=("/.snap/" "/.claude/skills/$SKILL_PREFIX*" "!/.claude/skills/$S
 PROBLEMS=0
 CHANGED=false
 
+ok() { echo "✓ $1"; }
 changed() { echo "+ $1"; CHANGED=true; }
 problem() { echo "✗ $1"; PROBLEMS=$((PROBLEMS + 1)); }
 
@@ -161,7 +163,7 @@ needs_approval() { [[ "$2/" != "$1/"* ]]; }
 
 report_approval() {
     case "$(approval)" in
-        approved) echo "✓ The import of the layers is approved." ;;
+        approved) ok "The import of the layers is approved." ;;
         declined) problem "The import of the layers was declined, so a session has the skills of SNAP without its instructions. Run /snap-setup-project, so the next session asks again." ;;
         unanswered) echo "The import of the layers is not approved yet. Choose \"Yes, allow external imports\" when a session asks." ;;
         unknown) problem "~/.claude.json has no hasClaudeMdExternalIncludesApproved for the trusted folder $MAIN. Its format may have changed, so the approval of the import is unknown." ;;
@@ -200,7 +202,8 @@ applying_skills() {
     done
 }
 
-# The layers of the checkout that apply to the project: the global one, by which the checkout is found, and the imported ones.
+# The layers of the checkout that apply to the project: the global one, by which the checkout is found, and the imported
+# ones.
 applying_layers() {
     local name
     { echo "AGENTS-global.md"; imported_layers; } | sort -u | while IFS= read -r name; do
@@ -217,7 +220,8 @@ contains() {
 
 # MARK: - Steps
 
-# With --check, reports a deviation from the rules as a problem. Otherwise reports its fix and returns 0, so the caller makes it.
+# With --check, reports a deviation from the rules as a problem. Otherwise reports its fix and returns 0, so the caller
+# makes it.
 fixes() {
     local deviation="$1" fix="$2"
     if $CHECK_ONLY; then
@@ -247,7 +251,8 @@ report_missing_layers() {
     done < <(imported_layers)
 }
 
-# Links names in a folder to the same names in a source folder, and removes other links into a checkout that match the pattern.
+# Links names in a folder to the same names in a source folder, and removes other links into a checkout that match the
+# pattern.
 sync_links() {
     local dir="$1" source="$2" pattern="$3" own name path outdated=() unused=()
     shift 3
@@ -330,7 +335,7 @@ check() {
             problem "SNAP is enabled for this project, but the checkout ${CURRENT:-of .snap/} does not exist. Run /snap-setup-project to point the project to a checkout."
         fi
         report_instruction_files
-        [[ $PROBLEMS -eq 0 ]] && echo "✓ The local files are set up."
+        [[ $PROBLEMS -eq 0 ]] && ok "The local files are set up."
         if is_checkout "$CURRENT" && needs_approval "$(physical "$FOLDER")" "$CURRENT"; then report_approval; fi
         return 0
     fi
@@ -364,7 +369,7 @@ set_up() {
         return 0
     fi
     if ! $CHANGED && [[ $PROBLEMS -eq 0 ]]; then
-        echo "✓ $TOP is set up with $CHECKOUT. Nothing to change."
+        ok "$TOP is set up with $CHECKOUT. Nothing to change."
     fi
     if [[ "$answer" != "approved" ]]; then
         echo "The next session asks \"Allow external CLAUDE.md file imports?\". Choose \"Yes, allow external imports\", so it loads the layers of $CHECKOUT."

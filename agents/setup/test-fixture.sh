@@ -19,7 +19,7 @@ SNAP="$WORKSPACE/snap"
 CORE="$WORKSPACE/snap-core"
 STYLE="$WORKSPACE/snap-style"
 REMOTES="$ROOT/remotes"
-SETUP="$SNAP/agents/setup/setup-machine.sh"
+SETUP_MACHINE="$SNAP/agents/setup/setup-machine.sh"
 SETUP_PROJECT="$SNAP/agents/setup/snap-setup-project/scripts/setup-project.sh"
 EXPERIMENT="$SNAP/agents/skills/snap-pipeline-experiment/scripts/experiment.py"
 
