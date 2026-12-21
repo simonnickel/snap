@@ -45,7 +45,7 @@
 - **Where do the rules of a set-up project live?** In the script of `snap-setup-project`, with `--check`.
 - **Which runs of the script reset a declined approval?** Only `snap-setup-project` and `setup-machine.sh`.
 - **Which checkout does snap-pipeline-branch pass?** The checkout its own skill folder resolves to.
-- **Which repositories does setup-machine.sh set up?** `snap/` and the packages next to it. Changed in the [merge review](#merge-review).
+- **Which repositories does setup-machine.sh set up?** `snap/` and every package of `packages.json`. Changed in the [merge review](#merge-review).
 - **Which checkout does setup-machine.sh pass for a package?** The checkout `setup-machine.sh` runs from, which has to be the main worktree. Changed in the merge review.
 - **Who changes the machine and the packages?** The user, after the merge.
 - **Which commit does a run read, and what does its record hold?** `pipeline` next to `commit`.
@@ -55,7 +55,7 @@
 
 ### Execution
 
-- **How does setup-machine.sh --check tell a package apart?** By its import. Changed in the [merge review](#merge-review).
+- **How does setup-machine.sh --check tell a package apart?** By `packages.json`. Changed in the [merge review](#merge-review).
 - **How do status.sh and setup-machine.sh read the result of --check?** `setup-machine.sh` lists the lines that start with ✗, and `status.sh` reads the line `Checkout: <path>`.
 - **Which layers does setup-project.sh link?** The global layer, the suite layer in a package, and every layer that the `AGENTS.md` of the worktree imports from `.snap/`.
 - **Which parent folders count for an instruction file that keeps AGENTS.md out?** Every parent folder, apart from `~/.claude/CLAUDE.md` and the committed files of the main worktree for a worktree below it.

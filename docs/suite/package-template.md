@@ -19,6 +19,7 @@ Partly inspired by [PackageTemplate](https://github.com/mattmassicotte/PackageTe
     1. Update Badge and Documentation URLs in README.md
     2. Update `.spi.yml` to contain target names
 6. Add the package to [packages-overview.md](packages-overview.md), [packages.json](../../packages.json) and the [README](../../README.md), including its dependency graph
+7. Run `snap/agents/setup/setup-machine.sh` to set up the package and give sessions in `snap/` access to it
 
 
 ## Package template content

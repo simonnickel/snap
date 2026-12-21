@@ -77,7 +77,7 @@ Where the links of `.snap/` point outside the repository, Claude Code asks once 
 
 A session in `snap/` or one of its worktrees can work in every package:
 
-- `setup-machine.sh` lists the packages next to `snap/` under `permissions.additionalDirectories` in `.claude/settings.local.json` of the main worktree.
+- `setup-machine.sh` lists each package of `snap/packages.json` that it set up under `permissions.additionalDirectories` in `.claude/settings.local.json` of the main worktree.
 - The `AGENTS.md` of a package does not load in such a session, so `AGENTS-suite.md` asks to read it before working in the package.
 
 The folder that holds `snap/` and the packages has no files of SNAP. An `AGENTS.md` there would load in every session below it, next to the one of the project, so a project that reads another checkout would get the layers of both.
@@ -91,7 +91,7 @@ The folder that holds `snap/` and the packages has no files of SNAP. An `AGENTS.
 - **Not set up here** — `AGENTS.md` imports `.snap/`, but the clone or worktree has no `.snap/`.
 - **Enabled** — the path of the checkout, whether it is behind its remote, the approval of the import and any broken local files: a dangling link, links into different checkouts, a missing or extra link of a skill or a file that keeps `AGENTS.md` from loading.
 
-Where `permissions.additionalDirectories` of `.claude/settings.local.json` lists other repositories, as in `snap/`, it adds the git status of each and the problems `setup-machine.sh --check` reports, including each package that is not set up.
+Where `permissions.additionalDirectories` of `.claude/settings.local.json` lists other repositories, as in `snap/`, it adds the git status of each and the problems `setup-machine.sh --check` reports, including each package that is missing or not set up.
 
 It fetches the checkout and the listed repositories with a timeout and never pulls. It changes no file. Where the checkout moved, the hook reports that the status script is missing.
 
