@@ -5,6 +5,21 @@
 - **Generic agent support**: Make the agent setup work for any coding agent, not only Claude Code, so other agents, such as Codex, get the skills, the status and the instructions of a project that enables SNAP. An enabled project commits the lines that import the layers in `AGENTS.md`, which other agents read as well. Claude Code resolves the `@` imports. Whether another agent resolves them or reads the files of `.snap/` from the committed sentence is untested. The skills, the status hook and the approval are specific to Claude Code.
 - **Full forms in packages**: Replace the contractions in the docs and comments of the packages with full forms, as `writing-style.md` requires. Five packages have them, in about 11 files.
 - **Resolve guidance**: Extend `agents/workflow/resolving-findings.md` with how to approach an open question and when to ask the user.
+- **Migrate machines with the old setup**: Clean up every machine that was set up before SNAP was enabled per project, and set it up again. The old setup applied to every project: `~/.claude/CLAUDE.md` linked to `AGENTS-global.md`, the skills were copied into four skill folders and the workspace folder had its own `AGENTS.md` and `.claude/settings.json`. A copied skill wins over the link of a project, and an `AGENTS.md` of the workspace folder loads in every package next to its own, so both have to go. On each machine, in this order:
+  1. Pull `snap/` and every package.
+  2. End the running sessions, since they lose their skills.
+  3. Remove the copied skills:
+
+     ```sh
+     for dir in ~/.claude/skills ~/Library/Developer/Xcode/CodingAssistant/ClaudeAgentConfig/skills "${CODEX_HOME:-$HOME/.codex}/skills" ~/Library/Developer/Xcode/CodingAssistant/codex/skills; do
+         find "$dir" -mindepth 1 -maxdepth 1 -name 'snap-*' ! -name snap-setup -print -exec rm -rf {} + 2>/dev/null
+     done
+     ```
+
+  4. In the workspace folder, remove `AGENTS.md`, `.claude/settings.json` and `.claude/skills`. Keep a file that holds more than the import of `AGENTS-shared.md` or is no link into `snap/`, and move its content first.
+  5. Run `snap/agents/setup.sh`. It replaces the link `~/.claude/CLAUDE.md` and sets up `snap/` and every package.
+  6. Start a session in each package and choose "Yes, allow external imports" when it asks.
+  7. Run `snap/agents/setup.sh --check`, which reports no problem.
 
 ## Pipeline
 
