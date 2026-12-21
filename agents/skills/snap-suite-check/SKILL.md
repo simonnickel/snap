@@ -1,7 +1,7 @@
 ---
 name: snap-suite-check
-description: Audit the suite documentation, skills, agent setup and remaining repository files of the whole suite, and compare every package against the package template. Use for requests to check or audit the suite documentation, conventions, skills, agent setup, repository files or the match of packages with the template.
-argument-hint: [docs] [skills] [setup] [template] [other]
+description: Audit the suite documentation, skills and remaining repository files of the whole suite, including the agent setup, and compare every package against the package template. Use for requests to check or audit the suite documentation, conventions, skills, agent setup, repository files or the match of packages with the template.
+argument-hint: [docs] [skills] [template] [other]
 ---
 
 ## Parts
@@ -11,9 +11,8 @@ argument-hint: [docs] [skills] [setup] [template] [other]
   - every Markdown file in `snap/agents/` outside `snap/agents/skills/` and `snap/agents/setup/`
   - `snap/README.md`
 - `skills` — every skill in `snap/agents/skills/` and `snap/agents/setup/snap-setup-project/`
-- `setup` — the output of `snap/agents/setup/setup-machine.sh --check`, every file in `snap/agents/setup/`, the hook in `snap/.claude/settings.json` and the imports of SNAP in the `AGENTS.md` of `snap/` and every package
 - `template` — `snap/package-template/` with its hidden files, `snap/docs/suite/package-template.md` and the files of every package that correspond to them
-- `other` — every file in `snap/` that no other part covers
+- `other` — every file in `snap/` that no other part covers, such as the scripts of the setup and the hook in `snap/.claude/settings.json`
 
 Without an argument, every part is checked. With arguments, findings are limited to the named parts.
 
