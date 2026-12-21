@@ -19,7 +19,7 @@ Only Claude Code gets the skills, the status and the approval of the import. The
 
 What the machine holds, set up by `setup-machine.sh`:
 
-- A `SessionStart` hook in `~/.claude/settings.json` that runs `snap/agents/setup/status.sh` for every source of `SessionStart`. It runs in every project, worktree and subfolder and shows whether SNAP is enabled, as described in [Status](#status). A subagent has no session start, so it reports nothing.
+- A `SessionStart` hook in `~/.claude/settings.json` that runs `snap/agents/setup/status-project.sh` for every source of `SessionStart`. It runs in every project, worktree and subfolder and shows whether SNAP is enabled, as described in [Status](#status). A subagent has no session start, so it reports nothing.
 - `~/.claude/skills/snap-setup-project` as a link to `snap/agents/setup/snap-setup-project`, the only skill available in every project. It sets `disable-model-invocation: true`, so it runs only when the user types `/snap-setup-project`.
 
 Both point into the checkout, so a change to them needs no re-run of `setup-machine.sh`.
@@ -84,7 +84,7 @@ The folder that holds `snap/` and the packages has no files of SNAP. An `AGENTS.
 
 ## Status
 
-`snap/agents/setup/status.sh` reports at the start of a session, for the folder the session starts in:
+`snap/agents/setup/status-project.sh` reports at the start of a session, for the folder the session starts in:
 
 - **Not enabled** — `AGENTS.md` has no import of `.snap/`, and the clone or worktree has no `.snap/`.
 - **Import missing** — the clone or worktree has a `.snap/`, but `AGENTS.md` does not import it.
@@ -144,7 +144,7 @@ The test of a script lies next to it, named like the script with the suffix `-te
 
 - A change to `setup-project.sh` needs the tests of `setup-machine.sh` and of `experiment.py` in `snap-pipeline-experiment` as well, since both call it.
 - A change to `snap/agents/setup/test-fixture.sh`, which the tests share, needs every test.
-- `status.sh` and `status-suite.sh` have no test, since they change no file and their output shows at the start of a session.
+- `status-project.sh` and `status-suite.sh` have no test, since they change no file and their output shows at the start of a session.
 
 A test works in a temporary folder of its own, so it leaves the setup of the machine unchanged and can run at the same time as the others.
 

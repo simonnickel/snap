@@ -67,7 +67,7 @@ fi
 # The hook runs in every project of the machine. It reports itself once the checkout moved, since the script moves with
 # it.
 user_settings="$HOME/.claude/settings.json"
-hook="$(jq -n --arg status "$SCRIPT_DIR/status.sh" '
+hook="$(jq -n --arg status "$SCRIPT_DIR/status-project.sh" '
     {systemMessage: "SNAP status\n✗ The status script does not exist. Run agents/setup/setup-machine.sh in the checkout of snap/."} as $missing
     | {
         type: "command",
@@ -76,7 +76,7 @@ hook="$(jq -n --arg status "$SCRIPT_DIR/status.sh" '
         statusMessage: "Checking SNAP status..."
     }')"
 # Finds a status hook of any checkout.
-is_status_hook='(.command // "") | contains("/agents/setup/status.sh")'
+is_status_hook='(.command // "") | contains("/agents/setup/status-project.sh")'
 content="$([[ -s "$user_settings" ]] && cat "$user_settings" || echo '{}')"
 # Replaces a status hook of another checkout and keeps every other hook.
 if ! updated="$(jq --argjson hook "$hook" '

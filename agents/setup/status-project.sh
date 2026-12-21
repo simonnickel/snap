@@ -5,7 +5,7 @@ set -uo pipefail
 # the project enables SNAP and is set up, and whether the checkout of snap/ it reads is behind its remote.
 # Run by the status hook of ~/.claude/settings.json in every project of the machine. It fetches the checkout and changes
 # no file.
-# Usage: status.sh [--hook]
+# Usage: status-project.sh [--hook]
 #   --hook  Print the report as Claude Code SessionStart hook JSON.
 # The folder is `cwd` of the hook input on stdin, or the working folder without an input.
 

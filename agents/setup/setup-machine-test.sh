@@ -104,7 +104,7 @@ test_own_files() {
 }
 
 test_hook() {
-    local settings="$HOME/.claude/settings.json" status="$SNAP/agents/setup/status.sh" command content
+    local settings="$HOME/.claude/settings.json" status="$SNAP/agents/setup/status-project.sh" command content
     command="$(jq -r '.hooks.SessionStart[0].hooks[0].command' "$settings")"
     run_in "$CORE" sh -c "$command"
     check "The stored hook runs" json <(echo "$OUTPUT") '.systemMessage | contains("SNAP is enabled")'
@@ -113,7 +113,7 @@ test_hook() {
     check "The stored hook reports a checkout that moved" json <(echo "$OUTPUT") '.systemMessage | contains("does not exist")'
     mv "$status.moved" "$status"
 
-    echo '{"own": 1, "hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "/old/agents/setup/status.sh --hook"}]},
+    echo '{"own": 1, "hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "/old/agents/setup/status-project.sh --hook"}]},
         {"hooks": [{"type": "command", "command": "own"}]}]}}' > "$settings"
     run "$SETUP_MACHINE" --check
     check "The hook of another checkout is reported" has "does not run the status hook"
