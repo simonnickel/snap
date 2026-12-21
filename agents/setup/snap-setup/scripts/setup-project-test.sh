@@ -54,38 +54,30 @@ test_enabling() {
     git -C "$project" worktree add -q -b enable "$project/.worktrees/enable"
     run "$SETUP_PROJECT" "$project/.worktrees/enable"
     check "A worktree is enabled" test -L "$project/.worktrees/enable/.snap/AGENTS-global.md"
-    check "Its main worktree gets the hook" json "$project/.claude/settings.local.json" '.hooks.SessionStart | length == 1'
-    check "Its main worktree gets no links without the import" not test -e "$project/.snap"
+    check "Its main worktree stays as it is" not test -e "$project/.snap" -o -e "$project/.claude"
 }
 
 test_worktrees_of_snap() {
     local worktree="$SNAP/.worktrees/branch"
     git -C "$SNAP" worktree add -q -b branch "$worktree"
-    rm -rf "$SNAP/.snap" "$SNAP/.claude/skills"
     run "$SETUP_PROJECT" --keep-approval --checkout "$worktree/docs" "$worktree"
     check "A worktree can read itself" links_to "$worktree/.snap/AGENTS-global.md" "$worktree/agents/AGENTS-global.md"
     check "It needs no approval then" lacks "The next session asks"
-    check "A main checkout that is not set up still reads itself" \
+    check "The main checkout still reads itself" \
         links_to "$SNAP/.snap/AGENTS-global.md" "$SNAP/agents/AGENTS-global.md"
     run "$SETUP_PROJECT" --checkout "$SNAP" "$worktree"
     check "A change of the checkout is reported" has "changes from $worktree to $SNAP" "The next session asks"
 }
 
 test_repair() {
-    local settings="$STYLE/.claude/settings.local.json"
     rm "$STYLE/.claude/skills/snap-reflect"
     ln -s /nowhere/agents/skills/snap-old "$STYLE/.claude/skills/snap-old"
     run "$SETUP_PROJECT" --check "$STYLE"
     check "Broken links of skills are reported" has "The skill snap-reflect has no link" "snap-old points to /nowhere"
 
-    jq '.hooks.SessionStart[0].hooks[0].command = "/old/agents/setup/status.sh --hook"
-        | .hooks.SessionStart += [{hooks: [{type: "command", command: "own"}]}]' "$settings" > "$ROOT/settings.json"
-    cp "$ROOT/settings.json" "$settings"
     run "$SETUP_PROJECT" "$STYLE"
     run "$SETUP_PROJECT" --check "$STYLE"
-    check "Setting up again repairs the links and the hook" has "✓ The local files are set up."
-    check "It keeps a hook of the user" grep -q '"own"' "$settings"
-    check "It replaces the hook of another checkout" not grep -q "/old/" "$settings"
+    check "Setting up again repairs the links" has "✓ The local files are set up."
 
     ln -sfn "$ROOT/gone/agents/AGENTS-global.md" "$STYLE/.snap/AGENTS-global.md"
     run "$SETUP_PROJECT" --check "$STYLE"
@@ -109,16 +101,6 @@ test_repair() {
     check "A clone that is not set up is reported" has "it is not set up here"
 }
 
-test_invalid_hooks() {
-    local settings="$STYLE/.claude/settings.local.json" content
-    for content in '{"hooks":[]}' '{"hooks":{"SessionStart":"text"}}'; do
-        echo "$content" > "$settings"
-        run "$SETUP_PROJECT" "$STYLE"
-        check "An invalid part of the settings is reported: $content" has "has no valid format"
-        check "An invalid part of the settings is kept: $content" json "$settings" "contains($content)"
-    done
-}
-
 create_fixture
 for repository in "$SNAP" "$CORE" "$STYLE"; do
     "$SETUP_PROJECT" "$repository" > /dev/null
@@ -127,5 +109,4 @@ test_approval
 test_enabling
 test_worktrees_of_snap
 test_repair
-test_invalid_hooks
 finish

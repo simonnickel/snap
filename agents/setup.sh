@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Sets up a machine for SNAP with the checkout it runs from, as described in snap/docs/suite/agent-setup.md.
 # Run by the user, once per machine and after a skill is added or removed:
-# - Links the check and the skill snap-setup into ~/.claude/.
+# - Links the skill snap-setup into ~/.claude/skills/ and adds the status hook to ~/.claude/settings.json.
 # - Sets up snap/ and every package next to it with setup-project.sh.
 # - Gives sessions in snap/ access to the packages.
 # Usage: setup.sh [--check]
@@ -30,28 +30,44 @@ ok() { echo "✓ $1"; }
 fixed() { echo "+ $1"; }
 problem() { echo "✗ $1"; PROBLEMS=$((PROBLEMS + 1)); }
 
-# Links a path to its target. What is in its place is replaced only with `owned`, since it may hold content of the user.
-ensure_link() {
-    local path="$1" target="$2" owned="$3"
-    if [[ -L "$path" && "$(readlink "$path")" == "$target" ]]; then
-        ok "$path links to $target"
-    elif [[ -e "$path" && ! -L "$path" ]] && ! $owned; then
-        problem "$path is no link. Move its content elsewhere, remove it and re-run."
-    elif $CHECK_ONLY; then
-        problem "$path does not link to $target"
-    else
-        mkdir -p "$(dirname "$path")"
-        # A link created inside an existing folder would leave the folder in place.
-        [[ -L "$path" ]] || rm -rf "$path"
-        ln -sfn "$target" "$path"
-        fixed "$path linked to $target"
-    fi
-}
-
 # MARK: - Machine
 
-ensure_link "$HOME/.claude/CLAUDE.md" "$SETUP_DIR/check.md" false
-ensure_link "$HOME/.claude/skills/snap-setup" "$SETUP_DIR/snap-setup" true
+skill="$HOME/.claude/skills/snap-setup"
+if [[ -L "$skill" && "$(readlink "$skill")" == "$SETUP_DIR/snap-setup" ]]; then
+    ok "$skill links to $SETUP_DIR/snap-setup"
+elif [[ -e "$skill" && ! -L "$skill" ]]; then
+    problem "$skill is no link. Move it away and re-run."
+elif $CHECK_ONLY; then
+    problem "$skill does not link to $SETUP_DIR/snap-setup"
+else
+    mkdir -p "$(dirname "$skill")"
+    ln -sfn "$SETUP_DIR/snap-setup" "$skill"
+    fixed "$skill linked to $SETUP_DIR/snap-setup"
+fi
+
+# The hook runs in every project of the machine. It reports itself once the checkout moved, since the script moves with it.
+user_settings="$HOME/.claude/settings.json"
+hook="$(jq -rn --arg status "$SETUP_DIR/status.sh" '
+    {systemMessage: "SNAP status\n✗ The status script does not exist. Run agents/setup.sh in the checkout of snap/."} as $missing
+    | "S=\($status | @sh); if [ -x \"$S\" ]; then \"$S\" --hook; else printf %s \($missing | tojson | @sh); fi"')"
+content="$([[ -s "$user_settings" ]] && cat "$user_settings" || echo '{}')"
+# Replaces a status hook of another checkout and keeps every other hook.
+if ! updated="$(jq --arg command "$hook" '
+        .hooks.SessionStart = (
+            [(.hooks.SessionStart // [])[]
+                | .hooks = [(.hooks // [])[] | select((.command // "") | contains("/agents/setup/status.sh") | not)]
+                | select(.hooks | length > 0)]
+            + [{hooks: [{type: "command", command: $command, timeout: 30, statusMessage: "Checking SNAP status..."}]}])' \
+        <<< "$content" 2> /dev/null)"; then
+    problem "$user_settings has no valid format, so the status hook is unknown. Fix it and re-run."
+elif jq -e --argjson updated "$updated" '. == $updated' <<< "$content" > /dev/null; then
+    ok "$user_settings runs the status hook"
+elif $CHECK_ONLY; then
+    problem "$user_settings does not run the status hook of $SETUP_DIR"
+else
+    echo "$updated" > "$user_settings"
+    fixed "$user_settings runs the status hook"
+fi
 
 # MARK: - Repositories
 

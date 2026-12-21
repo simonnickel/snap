@@ -5,7 +5,7 @@
 The alternative is a settings file:
 
 - A JSON file holds one mode per action, such as `{"commit": "ask", "build": "auto"}`.
-- Global defaults live in `agents/`. Only the check and `snap-setup` are global on the machine, so the defaults reach an enabled project through its setup, as `docs/suite/agent-setup.md` describes.
+- Global defaults live in `agents/`. Only the status hook and `snap-setup` are global on the machine, so the defaults reach an enabled project through its setup, as `docs/suite/agent-setup.md` describes.
 - A project overrides them in `<repo>/.claude/agent-modes.json`, or in a gitignored `agent-modes.local.json` for one machine.
 - Session changes stay in the conversation, since a file would carry over into the next session.
 - A `SessionStart` hook merges the layers and adds a summary to the context.

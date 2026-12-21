@@ -5,7 +5,6 @@ set -euo pipefail
 # Run by the skills snap-setup and snap-pipeline-branch, by setup.sh and by experiment.py:
 # - Adds the import of the global layer to AGENTS.md where it imports nothing from .snap/, for the user to commit.
 # - Links the instructions in .snap/ and the skills in .claude/skills/ to a checkout of snap/.
-# - Adds the status hook to the local settings of the main worktree.
 # - Resets a declined approval of the external imports, so the next session asks again.
 # After changing it, run the tests of setup.sh and experiment.py as well, since these call it.
 # Usage: setup-project.sh [--check] [--checkout <path>] [--keep-approval] [<folder>]
@@ -41,9 +40,7 @@ OWN_CHECKOUT="$(cd -P "$SCRIPT_DIR/../../../.." && pwd)"
 # The links of the skills are matched by this prefix, since every skill of the checkout starts with it.
 SKILL_PREFIX="snap-"
 SUITE_SKILL_PREFIX="snap-suite-"
-# Identifies the status hook of SNAP among the other hooks of a settings file, whatever checkout it runs.
-HOOK_MARKER="/agents/setup/status.sh"
-EXCLUDE_ENTRIES=("/.snap/" "/.claude/skills/$SKILL_PREFIX*" "/.claude/settings.local.json")
+EXCLUDE_ENTRIES=("/.snap/" "/.claude/skills/$SKILL_PREFIX*")
 
 PROBLEMS=0
 CHANGED=false
@@ -53,9 +50,6 @@ removed() { echo "- $1"; CHANGED=true; }
 problem() { echo "✗ $1"; PROBLEMS=$((PROBLEMS + 1)); }
 
 physical() { (cd -P "$1" 2>/dev/null && pwd); }
-
-# Quotes a value for a POSIX shell.
-quoted() { printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"; }
 
 # The path a link points to, with the given number of trailing components removed, resolved where it exists.
 link_base() {
@@ -95,10 +89,6 @@ TOP="$(physical "$TOP")"
 MAIN_LISTED="$(git -C "$TOP" worktree list --porcelain | sed -n '1s/^worktree //p')"
 MAIN="$(physical "$MAIN_LISTED")"
 COMMON="$(git -C "$TOP" rev-parse --path-format=absolute --git-common-dir)"
-# The local settings of the main worktree hold for every worktree.
-SETTINGS="$MAIN/.claude/settings.local.json"
-IS_MAIN=false
-[[ "$TOP" == "$MAIN" ]] && IS_MAIN=true
 HOME_DIR="$(physical "$HOME" || echo "$HOME")"
 
 # MARK: - Instruction files
@@ -225,24 +215,6 @@ contains() {
     return 1
 }
 
-hook_command() {
-    local status="$1/agents/setup/status.sh" report missing
-    report="✗ The status script $status does not exist. The checkout of snap/ moved: setup.sh and snap-setup set up its new place."
-    missing="$(jq -cn --arg report "$report" '{
-        systemMessage: ("SNAP status\n" + $report),
-        hookSpecificOutput: {hookEventName: "SessionStart", additionalContext: ("Status of SNAP at session start:\n" + $report)}
-    }')"
-    printf 'S=%s; if [ -x "$S" ]; then "$S" --hook; else printf %%s %s; fi' "$(quoted "$status")" "$(quoted "$missing")"
-}
-
-# Whether the local settings of the main worktree hold the status hook with a command, and no other status hook of SNAP.
-has_hook() {
-    [[ -s "$SETTINGS" ]] || return 1
-    jq -e --arg command "$1" --arg marker "$HOOK_MARKER" '
-        [.hooks.SessionStart[]?.hooks[]?.command // "" | select(contains($marker))] == [$command]' \
-        "$SETTINGS" > /dev/null 2>&1
-}
-
 # MARK: - Setup
 
 add_import() {
@@ -329,42 +301,6 @@ link_skills() {
     done
 }
 
-# Adds the status hook of a checkout to the main worktree, which reaches every worktree, in place of one of another checkout.
-add_hook() {
-    local command content updated
-    command="$(hook_command "$1")"
-    has_hook "$command" && return 0
-    content="{}"
-    [[ -s "$SETTINGS" ]] && content="$(cat "$SETTINGS")"
-    # Written only once the new content is complete, so settings that jq cannot change are kept.
-    if ! updated="$(jq --arg command "$command" --arg marker "$HOOK_MARKER" '
-        .hooks.SessionStart = (
-            [(.hooks.SessionStart // [])[]
-                | .hooks = [(.hooks // [])[] | select((.command // "") | contains($marker) | not)]
-                | select(.hooks | length > 0)]
-            + [{hooks: [{type: "command", command: $command, timeout: 30, statusMessage: "Checking SNAP status..."}]}])' \
-        <<< "$content" 2> /dev/null)"; then
-        problem "$SETTINGS has no valid format, so the status hook is not added. Fix it and re-run."
-        return 0
-    fi
-    mkdir -p "$(dirname "$SETTINGS")"
-    echo "$updated" > "$SETTINGS"
-    changed "Added the status hook to $SETTINGS."
-}
-
-# Sets up what a worktree needs of the main worktree, without changing the checkout the main worktree points to.
-set_up_main() {
-    local checkout
-    checkout="$(current_checkout "$MAIN")"
-    is_checkout "$checkout" || checkout="$OWN_CHECKOUT"
-    # The branch of the main worktree may not enable SNAP yet, so its links would have no import.
-    if imports_snap "$MAIN" && [[ ! -d "$MAIN/.snap" ]]; then
-        link_layers "$MAIN" "$checkout"
-        link_skills "$MAIN" "$checkout"
-    fi
-    add_hook "$checkout"
-}
-
 # MARK: - Check
 
 check_layers() {
@@ -414,9 +350,6 @@ check_enabled() {
         fi
         check_skills "$checkout"
         check_layers
-        if $IS_MAIN && ! has_hook "$(hook_command "$checkout")"; then
-            problem "The status hook of $checkout is missing from .claude/settings.local.json. Run /snap-setup."
-        fi
     else
         problem "SNAP is enabled for this project, but the checkout ${checkout:-of .snap/} does not exist. Run /snap-setup to point the project to a checkout."
     fi
@@ -451,10 +384,8 @@ fi
 
 report_instruction_files
 add_import
-$IS_MAIN || set_up_main
 link_layers "$TOP" "$CHECKOUT"
 link_skills "$TOP" "$CHECKOUT"
-$IS_MAIN && add_hook "$CHECKOUT"
 add_exclude_entries
 
 reset_approval

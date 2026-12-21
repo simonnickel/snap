@@ -2,7 +2,7 @@
 set -uo pipefail
 
 # Reports the status of SNAP for the folder a session starts in, as described in snap/docs/suite/agent-setup.md.
-# Run by the status hook of each set-up project. It changes no file.
+# Run by the status hook of ~/.claude/settings.json in every project of the machine. It changes no file.
 # Where the local settings give the project access to other repositories, as those of snap/ do for the packages, it adds
 # the git status of each and problems with the setup of the machine.
 # Usage: status.sh [--hook]

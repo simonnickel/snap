@@ -10,7 +10,7 @@ test_machine() {
     run "$SETUP" --check
     check "--check before the setup reports problems" fails
     check "--check lists the packages without access" has "gives no access to: $CORE, $STYLE"
-    check "--check changes nothing" not test -e "$SNAP/.snap" -o -e "$HOME/.claude/CLAUDE.md"
+    check "--check changes nothing" not test -e "$SNAP/.snap" -o -e "$HOME/.claude/settings.json"
 
     run "$SETUP"
     check "The setup succeeds" succeeds
@@ -56,16 +56,42 @@ test_content_of_the_user() {
     check "An invalid part of the settings is kept: $content" json "$settings" "contains($content)"
     cp "$ROOT/settings.json" "$settings"
 
-    rm "$HOME/.claude/CLAUDE.md"
-    echo "Own" > "$HOME/.claude/CLAUDE.md"
+    rm "$HOME/.claude/skills/snap-setup"
+    mkdir "$HOME/.claude/skills/snap-setup"
     run "$SETUP"
-    check "An own ~/.claude/CLAUDE.md is reported" has "is no link"
-    check "An own ~/.claude/CLAUDE.md is kept" test "$(cat "$HOME/.claude/CLAUDE.md")" = "Own"
+    check "An own skill snap-setup is reported" has "is no link"
+    check "An own skill snap-setup is kept" not test -L "$HOME/.claude/skills/snap-setup"
+}
+
+test_hook() {
+    local settings="$HOME/.claude/settings.json" status="$SNAP/agents/setup/status.sh" command content
+    command="$(jq -r '.hooks.SessionStart[0].hooks[0].command' "$settings")"
+    run_in "$CORE" sh -c "$command"
+    check "The stored hook runs" json <(echo "$OUTPUT") '.systemMessage | contains("SNAP is enabled")'
+    mv "$status" "$status.moved"
+    run_in "$CORE" sh -c "$command"
+    check "The stored hook reports a checkout that moved" json <(echo "$OUTPUT") '.systemMessage | contains("does not exist")'
+    mv "$status.moved" "$status"
+
+    echo '{"own": 1, "hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "/old/agents/setup/status.sh --hook"}]},
+        {"hooks": [{"type": "command", "command": "own"}]}]}}' > "$settings"
+    run "$SETUP" --check
+    check "The hook of another checkout is reported" has "does not run the status hook"
+    run "$SETUP"
+    check "It is replaced and the rest is kept" json "$settings" \
+        '.own == 1 and ([.hooks.SessionStart[].hooks[].command] | length == 2 and .[0] == "own" and (.[1] | contains("/old/") | not))'
+    for content in '{' '{"hooks":[]}' '{"hooks":{"SessionStart":"text"}}'; do
+        echo "$content" > "$settings"
+        run "$SETUP"
+        check "Invalid user settings are reported: $content" has "has no valid format"
+        check "Invalid user settings are kept: $content" test "$(cat "$settings")" = "$content"
+    done
 }
 
 create_fixture
 # The other tests start from the machine the first one sets up.
 test_machine
 test_declined_approval
+test_hook
 test_content_of_the_user
 finish
