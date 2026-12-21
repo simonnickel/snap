@@ -14,10 +14,14 @@ test_machine() {
 
     run "$SETUP"
     check "The setup succeeds" succeeds
+    check "It asks for a new session" has "Start a new session"
     run "$SETUP" --check
     check "--check after the setup reports no problem" succeeds
     run "$SETUP"
     check "A second run changes nothing" changed_nothing
+    check "It says so" has "The machine is set up. Nothing to change."
+    run "$SETUP" --check extra
+    check "An unknown argument is rejected" has "Usage: setup-machine.sh"
 
     check "The workspace folder gets no files" not test -e "$WORKSPACE/AGENTS.md" -o -e "$WORKSPACE/.claude"
     check "snap/ has no change to commit" is_clean "$SNAP"

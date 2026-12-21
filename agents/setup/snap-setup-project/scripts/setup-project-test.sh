@@ -50,6 +50,8 @@ test_enabling() {
     check "The import is added above the content" \
         test "$(cat "$file")" = "$(printf '@.snap/AGENTS-global.md\n\n# Project')"
     check "The permissions of the file are kept" test "$(stat -f %Lp "$file")" = 644
+    run "$SETUP_PROJECT" "$project" "$CORE"
+    check "A second folder is rejected" has "Usage: setup-project.sh"
     check "A project outside the suite gets no suite skill" not test -e "$project/.claude/skills/snap-suite-check"
 
     project="$WORKSPACE/not-enabled"

@@ -21,17 +21,18 @@ usage() { echo "Usage: $(basename "$0") [--check] [--checkout <path>] [--keep-ap
 CHECK_ONLY=false
 KEEP_APPROVAL=false
 CHECKOUT_ARGUMENT=""
-FOLDER="."
+FOLDER=""
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --check) CHECK_ONLY=true ;;
         --keep-approval) KEEP_APPROVAL=true ;;
         --checkout) [[ $# -ge 2 ]] || usage; CHECKOUT_ARGUMENT="$2"; shift ;;
         -*) usage ;;
-        *) FOLDER="$1" ;;
+        *) [[ -z "$FOLDER" ]] || usage; FOLDER="$1" ;;
     esac
     shift
 done
+FOLDER="${FOLDER:-.}"
 
 # Resolved, so a call through the link ~/.claude/skills/snap-setup-project finds the checkout the link points to.
 SCRIPT_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

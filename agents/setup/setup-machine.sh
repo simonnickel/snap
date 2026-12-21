@@ -13,12 +13,16 @@ set -euo pipefail
 # Usage: setup-machine.sh [--check]
 #   --check  Report what differs from the expected setup without changing anything.
 
+usage() { echo "Usage: $(basename "$0") [--check]" >&2; exit 2; }
+
 CHECK_ONLY=false
-case "${1:-}" in
-    "") ;;
-    --check) CHECK_ONLY=true ;;
-    *) echo "Usage: $(basename "$0") [--check]" >&2; exit 2 ;;
-esac
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --check) CHECK_ONLY=true ;;
+        *) usage ;;
+    esac
+    shift
+done
 
 SETUP_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SNAP_DIR="$(cd -P "$SETUP_DIR/../.." && pwd)"
@@ -31,9 +35,10 @@ fi
 WORKSPACE_DIR="$(dirname "$SNAP_DIR")"
 
 PROBLEMS=0
+CHANGED=false
 
 ok() { echo "✓ $1"; }
-fixed() { echo "+ $1"; }
+fixed() { echo "+ $1"; CHANGED=true; }
 problem() { echo "✗ $1"; PROBLEMS=$((PROBLEMS + 1)); }
 
 # MARK: - Machine
@@ -85,7 +90,7 @@ fi
 # MARK: - Repositories
 
 set_up_repository() {
-    local dir="$1" name output line
+    local dir="$1" name output line succeeded=true
     name="$(basename "$dir")"
     if $CHECK_ONLY; then
         if output="$("$SETUP_PROJECT" --check --checkout "$SNAP_DIR" "$dir" 2>&1)"; then
@@ -95,7 +100,10 @@ set_up_repository() {
         fi
     else
         echo "Setting up $name:"
-        "$SETUP_PROJECT" --checkout "$SNAP_DIR" "$dir" | sed 's/^/  /' || problem "$name is not fully set up, see above"
+        output="$("$SETUP_PROJECT" --checkout "$SNAP_DIR" "$dir" 2>&1)" || succeeded=false
+        sed 's/^/  /' <<< "$output"
+        if grep -q '^+ ' <<< "$output"; then CHANGED=true; fi
+        $succeeded || problem "$name is not fully set up, see above"
     fi
 }
 
@@ -157,4 +165,8 @@ if [[ $PROBLEMS -gt 0 ]]; then
     echo "$PROBLEMS problem(s) found."
     exit 1
 fi
-$CHECK_ONLY || echo "Done. Start a new session to load the setup."
+if $CHANGED; then
+    echo "Done. Start a new session to load the setup."
+elif ! $CHECK_ONLY; then
+    echo "✓ The machine is set up. Nothing to change."
+fi
