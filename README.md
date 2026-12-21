@@ -130,7 +130,7 @@ Clone the packages next to `snap/` in a shared workspace folder and run:
 $ snap/agents/setup.sh
 ```
 
-It sets up the check and the skill `snap-setup` for every project of the machine, the workspace folder and every package. Another project enables SNAP by running `/snap-setup` in a session there. [agent-setup.md](./docs/suite/agent-setup.md) describes the setup in detail.
+It sets up the check and the skill `snap-setup` for every project of the machine, and SNAP for `snap/` and every package. A session in `snap/` can work across all packages. Another project enables SNAP by running `/snap-setup` in a session there. [agent-setup.md](./docs/suite/agent-setup.md) describes the setup in detail.
 
 
 ## History
