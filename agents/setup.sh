@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Applies the setup of the machine and the workspace folder described in snap/docs/suite/agent-setup.md,
-# from the checkout it runs from.
+# Applies the setup of the machine described in snap/docs/suite/agent-setup.md, from the checkout it runs from:
+# the links of ~/.claude/, and snap/ and the packages next to it.
 # Usage: setup.sh [--check]
 #   --check  Report what differs from the expected setup without changing anything.
 
@@ -20,7 +20,6 @@ SETUP_PROJECT="$SETUP_DIR/snap-setup/scripts/setup-project.sh"
 # The workspace folder holds the main worktree of snap/, also when the script runs from another worktree.
 MAIN_DIR="$(git -C "$SNAP_DIR" worktree list --porcelain | sed -n '1s/^worktree //p')"
 WORKSPACE_DIR="$(cd -P "$(dirname "$MAIN_DIR")" && pwd)"
-SNAP_RELATIVE="${SNAP_DIR#"$WORKSPACE_DIR"/}"
 
 PROBLEMS=0
 
@@ -53,36 +52,17 @@ ensure_link "$HOME/.claude/CLAUDE.md" "$SETUP_DIR/check.md" false \
     "Move its instructions elsewhere, remove it and re-run."
 ensure_link "$HOME/.claude/skills/snap-setup" "$SETUP_DIR/snap-setup" true ""
 
-# MARK: - Workspace folder
-
-workspace_file="$WORKSPACE_DIR/AGENTS.md"
-workspace_content="@$SNAP_RELATIVE/agents/AGENTS-global.md
-
-@$SNAP_RELATIVE/agents/AGENTS-shared.md"
-if [[ -f "$workspace_file" && ! -L "$workspace_file" && "$(cat "$workspace_file")" == "$workspace_content" ]]; then
-    ok "$workspace_file imports the global and the suite layer"
-elif $CHECK_ONLY; then
-    problem "$workspace_file does not import only the global and the suite layer of $SNAP_DIR"
-else
-    rm -rf "$workspace_file"
-    echo "$workspace_content" > "$workspace_file"
-    fixed "$workspace_file written"
-fi
-
-ensure_link "$WORKSPACE_DIR/.claude/skills" "$AGENTS_DIR/skills" true ""
-# A regular settings file may hold settings of the user, so it is never replaced.
-ensure_link "$WORKSPACE_DIR/.claude/settings.json" "$SETUP_DIR/workspace-settings.json" false \
-    "Move its settings into snap/agents/setup/workspace-settings.json, remove it and re-run."
-
 # MARK: - Repositories
 
 # snap/ and every repository of the workspace folder whose origin is listed in packages.json, set up with this checkout.
+PACKAGES=()
 for dir in "$WORKSPACE_DIR"/*/; do
     dir="${dir%/}"
     [[ -e "$dir/.git" ]] || continue
-    [[ "$(cd -P "$dir" && pwd)" == "$(cd -P "$MAIN_DIR" && pwd)" ]] \
-        || "$SETUP_PROJECT" --check-package --checkout "$SNAP_DIR" "$dir" > /dev/null 2>&1 \
-        || continue
+    if [[ "$(cd -P "$dir" && pwd)" != "$(cd -P "$MAIN_DIR" && pwd)" ]]; then
+        "$SETUP_PROJECT" --check-package --checkout "$SNAP_DIR" "$dir" > /dev/null 2>&1 || continue
+        PACKAGES+=("$dir")
+    fi
     if $CHECK_ONLY; then
         if output="$("$SETUP_PROJECT" --check --checkout "$SNAP_DIR" "$dir" 2>&1)"; then
             ok "$(basename "$dir") is set up"
@@ -102,6 +82,28 @@ for dir in "$WORKSPACE_DIR"/*/; do
         "$SETUP_PROJECT" --checkout "$SNAP_DIR" "$dir" | sed 's/^/  /' || problem "$(basename "$dir") is not fully set up, see above"
     fi
 done
+
+# MARK: - Access to the packages
+
+# Lets a session in snap/ work in every package, in the local settings, which reach every worktree of snap/.
+settings="$MAIN_DIR/.claude/settings.local.json"
+packages="$(printf '%s\n' ${PACKAGES[@]+"${PACKAGES[@]}"} | jq -Rn '[inputs | select(length > 0)]')"
+content="$([[ -s "$settings" ]] && cat "$settings" || echo '{}')"
+if ! missing="$(jq -r --argjson packages "$packages" '
+        ($packages - (.permissions.additionalDirectories // []))[]' <<< "$content" 2> /dev/null)"; then
+    problem "$settings has no valid format, so the access to the packages is unknown. Fix it and re-run."
+elif [[ -z "$missing" ]]; then
+    ok "$settings gives access to every package"
+elif $CHECK_ONLY; then
+    problem "$settings gives no access to: ${missing//$'\n'/, }"
+else
+    mkdir -p "$(dirname "$settings")"
+    temporary="$(mktemp "$settings.XXXXXX")"
+    jq --argjson packages "$packages" '
+        .permissions.additionalDirectories |= (. // []) + ($packages - (. // []))' <<< "$content" > "$temporary"
+    mv "$temporary" "$settings"
+    fixed "$settings gives access to: ${missing//$'\n'/, }"
+fi
 
 if [[ $PROBLEMS -gt 0 ]]; then
     echo "$PROBLEMS problem(s) found."

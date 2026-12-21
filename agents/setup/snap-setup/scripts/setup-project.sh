@@ -366,22 +366,6 @@ setup_local() {
 
 # MARK: - Check
 
-# The checkout of the workspace AGENTS.md in a parent folder, as setup.sh writes it, or nothing.
-workspace_checkout() {
-    local dir import
-    dir="$(dirname "$MAIN")"
-    while [[ "$dir" != "/" ]]; do
-        if [[ -f "$dir/AGENTS.md" ]]; then
-            import="$(sed -n 's/^@\(.*\)\/agents\/AGENTS-global\.md[[:space:]]*$/\1/p' "$dir/AGENTS.md" | head -n 1)"
-            if [[ -n "$import" && "$import" != /* && "$import" != .snap ]]; then
-                physical "$dir/$import" || echo "$dir/$import"
-                return 0
-            fi
-        fi
-        dir="$(dirname "$dir")"
-    done
-}
-
 check() {
     if ! imports_snap "$TOP" && [[ -d "$TOP/.snap" ]]; then
         echo "State: import missing"
@@ -402,7 +386,7 @@ check() {
         exit 1
     fi
 
-    local checkout name path suite base workspace
+    local checkout name path suite base
     local skills=()
     checkout="$(current_checkout "$TOP")"
     echo "State: enabled"
@@ -421,10 +405,6 @@ check() {
     else
         if [[ -n "$CHECKOUT_ARGUMENT" && "$checkout" != "$CHECKOUT" ]]; then
             problem "The project points to $checkout, not to $CHECKOUT."
-        fi
-        workspace="$(workspace_checkout)"
-        if [[ -n "$workspace" && "$workspace" != "$checkout" ]]; then
-            problem ".snap/ points to $checkout, the workspace AGENTS.md to $workspace, so a session reads the layers of both."
         fi
 
         suite=false

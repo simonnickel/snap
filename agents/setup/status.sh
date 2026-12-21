@@ -2,7 +2,8 @@
 set -uo pipefail
 
 # Reports the status of SNAP for the folder a session starts in, as described in snap/docs/suite/agent-setup.md.
-# In the workspace folder, it reports the git status of every repository and problems with the setup of the machine.
+# Where the local settings give the project access to other repositories, as those of snap/ do for the packages, it adds
+# the git status of each and problems with the setup of the machine.
 # Usage: status.sh [--hook]
 #   --hook  Print the report as Claude Code SessionStart hook JSON.
 # The folder is `cwd` of the hook input on stdin, or the working folder without an input.
@@ -51,20 +52,28 @@ fetch() {
     wait
 }
 
-# MARK: - Workspace folder
+# MARK: - Repositories
 
-workspace_report() {
-    local workspace="$1" repos=() dir failed index name details branch upstream ahead behind status line x y
-    local staged modified untracked conflicted report=""
-    for dir in "$workspace"/*/; do
-        [[ -e "$dir/.git" ]] && repos+=("${dir%/}")
+# The repositories of permissions.additionalDirectories in the local settings of the main worktree, which hold for every
+# worktree, one per line.
+listed_repositories() {
+    local main dir
+    main="$(git -C "$1" worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p')"
+    [[ -n "$main" && -f "$main/.claude/settings.local.json" ]] || return 0
+    jq -r '.permissions.additionalDirectories[]?' "$main/.claude/settings.local.json" 2>/dev/null | while IFS= read -r dir; do
+        [[ "$dir" == /* && -e "$dir/.git" ]] && echo "${dir%/}"
     done
+}
 
+# The git status of the repositories.
+repositories_report() {
+    local repos=("$@") dir failed index name details branch upstream ahead behind status line x y
+    local staged modified untracked conflicted report=""
     failed="$(mktemp -d)"
-    fetch "$failed" ${repos[@]+"${repos[@]}"}
+    fetch "$failed" "${repos[@]}"
 
     index=0
-    for dir in ${repos[@]+"${repos[@]}"}; do
+    for dir in "${repos[@]}"; do
         name="$(basename "$dir")"
         details=()
 
@@ -108,15 +117,19 @@ workspace_report() {
     done
     rm -rf "$failed"
 
-    # Only the problems are listed, the full output is available through setup.sh --check.
-    local problems
-    problems="$("$workspace/snap/agents/setup.sh" --check | grep '^✗')"
-    if [[ -z "$problems" ]]; then
-        report+=$'\n'"✓ agent setup"$'\n'
-    else
-        report+=$'\n'"Agent setup, run snap/agents/setup.sh:"$'\n'"$problems"$'\n'
-    fi
     printf '%s' "$report"
+}
+
+# The problems with the setup of the machine. The full output is available through setup.sh --check.
+machine_report() {
+    local problems
+    problems="$("$SCRIPT_DIR/../setup.sh" --check | grep '^✗')"
+    if [[ -z "$problems" ]]; then
+        echo "✓ The machine is set up."
+    else
+        echo "Setup of the machine, run $(dirname "$SCRIPT_DIR")/setup.sh:"
+        echo "$problems"
+    fi
 }
 
 # MARK: - Project
@@ -184,14 +197,15 @@ project_report() {
 
 # MARK: - Output
 
-if [[ -f "$FOLDER/snap/agents/AGENTS-global.md" ]]; then
-    title="Workspace status"
-    context="Status of the workspace repositories and agent setup at session start:"
-    report="$(workspace_report "$FOLDER")"
-else
-    title="SNAP status"
-    context="Status of SNAP at session start:"
-    report="$(project_report)"$'\n'
+title="SNAP status"
+context="Status of SNAP at session start:"
+report="$(project_report)"$'\n'
+
+REPOSITORIES=()
+while IFS= read -r repository; do REPOSITORIES+=("$repository"); done < <(listed_repositories "$FOLDER")
+if [[ ${#REPOSITORIES[@]} -gt 0 ]]; then
+    own="$(git -C "$FOLDER" rev-parse --show-toplevel)"
+    report+=$'\n'"$(repositories_report "$own" "${REPOSITORIES[@]}")"$'\n\n'"$(machine_report)"$'\n'
 fi
 
 if $AS_HOOK; then
