@@ -20,13 +20,13 @@ Only Claude Code gets the skills, the status and the approval of the import. The
 What the machine holds, set up by `setup.sh`:
 
 - A `SessionStart` hook in `~/.claude/settings.json` that runs `snap/agents/setup/status.sh` for every source of `SessionStart`. It runs in every project, worktree and subfolder and shows whether SNAP is enabled, as described in [Status](#status). A subagent has no session start, so it reports nothing.
-- `~/.claude/skills/snap-setup` as a link to `snap/agents/setup/snap-setup`, the only skill available in every project. It sets `disable-model-invocation: true`, so it runs only when the user types `/snap-setup`.
+- `~/.claude/skills/snap-setup-project` as a link to `snap/agents/setup/snap-setup-project`, the only skill available in every project. It sets `disable-model-invocation: true`, so it runs only when the user types `/snap-setup-project`.
 
 Both point into the checkout, so a change to them needs no re-run of `setup.sh`.
 
 ## Enabling a project
 
-`/snap-setup` enables the project it runs in, or sets up a clone or a worktree of a project that already uses SNAP. Its script, `snap/agents/setup/snap-setup/scripts/setup-project.sh`, holds the rules of a set-up project. `setup.sh` and `snap-pipeline-branch` use it as well.
+`/snap-setup-project` enables the project it runs in, or sets up a clone or a worktree of a project that already uses SNAP. Its script, `snap/agents/setup/snap-setup-project/scripts/setup-project.sh`, holds the rules of a set-up project. `setup.sh` and `snap-pipeline-branch` use it as well.
 
 ### Committed
 
@@ -37,10 +37,10 @@ The imports at the top of the project's `AGENTS.md`, here of a package of the su
 @.snap/AGENTS-suite.md
 ```
 
-- `snap-setup` adds the import of the global layer where `AGENTS.md` imports nothing from `.snap/`, and the user commits it.
+- `snap-setup-project` adds the import of the global layer where `AGENTS.md` imports nothing from `.snap/`, and the user commits it.
 - The import of the suite layer tells that a repository belongs to the suite. A new package has it from `package-template/`, and no script adds it.
 - The lines name no path of the checkout, so each clone and worktree points to its own. A clone without `.snap/` skips the imports without an error.
-- A `CLAUDE.md`, `CLAUDE.local.md` or `.claude/CLAUDE.md` keeps `AGENTS.md` from loading, unless the project's own file links to it or imports it with `@AGENTS.md`, or `@../AGENTS.md` in `.claude/`. Such a file in a parent folder keeps it out in any case. `snap-setup` and the status report such a file instead of changing it.
+- A `CLAUDE.md`, `CLAUDE.local.md` or `.claude/CLAUDE.md` keeps `AGENTS.md` from loading, unless the project's own file links to it or imports it with `@AGENTS.md`, or `@../AGENTS.md` in `.claude/`. Such a file in a parent folder keeps it out in any case. `snap-setup-project` and the status report such a file instead of changing it.
 
 ### Local
 
@@ -49,7 +49,7 @@ In each clone and each worktree, listed in `.git/info/exclude`, which holds for 
 - `.snap/` with a link for each layer into `agents/` of the checkout. The links are the whole record of the checkout.
 - A link in `.claude/skills/` for each skill of the checkout, named like the skill, next to the skills the project defines itself. The exclude entries match only links, so Git still shows a skill folder of the project. A `snap-suite-*` skill is linked only where `AGENTS.md` imports the suite layer.
 
-Running `snap-setup` again adds the link of a new skill and removes the link of a removed one. It keeps the checkout of the existing links of `.snap/` where they resolve, and otherwise uses the checkout of its own script. It reports when the checkout of a project changes.
+Running `snap-setup-project` again adds the link of a new skill and removes the link of a removed one. It keeps the checkout of the existing links of `.snap/` where they resolve, and otherwise uses the checkout of its own script. It reports when the checkout of a project changes.
 
 ### Approval of the import
 
@@ -57,13 +57,13 @@ Where the links of `.snap/` point outside the repository, Claude Code asks once 
 
 - The first session after setting up shows the dialog "Allow external CLAUDE.md file imports?", which selects "No". Choose "Yes, allow external imports".
 - The approval holds for every worktree and every subfolder of the repository. It is stored in `~/.claude.json` as `hasClaudeMdExternalIncludesApproved` of the main worktree.
-- A declined answer is stored as well, and Claude Code does not ask again. The session then has the skills without the instructions, which the status reports. Every run of `snap-setup` or `setup.sh` resets a declined answer, so the next session asks again. `snap-pipeline-branch` does not.
+- A declined answer is stored as well, and Claude Code does not ask again. The session then has the skills without the instructions, which the status reports. Every run of `snap-setup-project` or `setup.sh` resets a declined answer, so the next session asks again. `snap-pipeline-branch` does not.
 
 ### Worktrees
 
 - A worktree gets its own `.snap/` and links of the skills, so it reads its own layers. The committed `AGENTS.md` of the main worktree does not reach it.
 - `snap-pipeline-branch` creates them with the worktree, pointing to the checkout its session reads, where the `AGENTS.md` of the new worktree imports from `.snap/`.
-- A worktree created another way, such as with `git worktree add`, is reported as not set up until `snap-setup` runs in it. Without its own links, it gets the skills of the main worktree, but no layers of its own.
+- A worktree created another way, such as with `git worktree add`, is reported as not set up until `snap-setup-project` runs in it. Without its own links, it gets the skills of the main worktree, but no layers of its own.
 
 ## `snap/` itself
 
@@ -71,7 +71,7 @@ Where the links of `.snap/` point outside the repository, Claude Code asks once 
 
 - **Main checkout** — reads itself.
 - **Worktree** — reads the main checkout, so work on a branch does not change the instructions it follows.
-- **Worktree to try out its own instructions** — reads itself, after running the script of `snap-setup` with `--checkout <worktree> <worktree>`. The worktrees of experiment runs are set up this way.
+- **Worktree to try out its own instructions** — reads itself, after running the script of `snap-setup-project` with `--checkout <worktree> <worktree>`. The worktrees of experiment runs are set up this way.
 
 ### Work across packages
 
@@ -117,13 +117,13 @@ Clone the packages next to `snap/` in a shared workspace folder and run, in that
 $ snap/agents/setup.sh
 ```
 
-- Links `snap-setup` and adds the status hook in `~/.claude/`, sets up `snap/` and every package next to it with this checkout and gives `snap/` access to the packages.
+- Links `snap-setup-project` and adds the status hook in `~/.claude/`, sets up `snap/` and every package next to it with this checkout and gives `snap/` access to the packages.
 - Keeps every other setting and hook of the settings files it changes.
 - `--check` reports what differs from the expected setup without changing anything.
 
-A change to a skill, an instruction or the pipeline in a checkout reaches the next session of every project set up with it, without a re-run. A skill that is added or removed is reported by the status, and running `snap-setup` again in each enabled project brings it in step. `setup.sh` does this for `snap/` and every package.
+A change to a skill, an instruction or the pipeline in a checkout reaches the next session of every project set up with it, without a re-run. A skill that is added or removed is reported by the status, and running `snap-setup-project` again in each enabled project brings it in step. `setup.sh` does this for `snap/` and every package.
 
-To enable another project, run `/snap-setup` in a session there.
+To enable another project, run `/snap-setup-project` in a session there.
 
 ## Changing the scripts
 

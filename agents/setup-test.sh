@@ -56,11 +56,11 @@ test_content_of_the_user() {
     check "An invalid part of the settings is kept: $content" json "$settings" "contains($content)"
     cp "$ROOT/settings.json" "$settings"
 
-    rm "$HOME/.claude/skills/snap-setup"
-    mkdir "$HOME/.claude/skills/snap-setup"
+    rm "$HOME/.claude/skills/snap-setup-project"
+    mkdir "$HOME/.claude/skills/snap-setup-project"
     run "$SETUP"
-    check "An own skill snap-setup is reported" has "is no link"
-    check "An own skill snap-setup is kept" not test -L "$HOME/.claude/skills/snap-setup"
+    check "An own skill snap-setup-project is reported" has "is no link"
+    check "An own skill snap-setup-project is kept" not test -L "$HOME/.claude/skills/snap-setup-project"
 }
 
 test_hook() {

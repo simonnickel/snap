@@ -10,7 +10,7 @@ argument-hint: [docs] [skills] [setup] [template] [other]
   - every file in `snap/docs/`
   - every Markdown file in `snap/agents/` outside `snap/agents/skills/` and `snap/agents/setup/`
   - `snap/README.md`
-- `skills` — every skill in `snap/agents/skills/` and `snap/agents/setup/snap-setup/`
+- `skills` — every skill in `snap/agents/skills/` and `snap/agents/setup/snap-setup-project/`
 - `setup` — the output of `snap/agents/setup.sh --check`, every file in `snap/agents/setup/` and the committed lines of the `AGENTS.md` of `snap/` and every package
 - `template` — `snap/package-template/` with its hidden files, `snap/docs/suite/package-template.md` and the files of every package that correspond to them
 - `other` — every file in `snap/` that no other part covers

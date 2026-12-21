@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Sets up SNAP in one repository or worktree, as described in snap/docs/suite/agent-setup.md.
-# Run by the skills snap-setup and snap-pipeline-branch, by setup.sh and by experiment.py:
+# Run by the skills snap-setup-project and snap-pipeline-branch, by setup.sh and by experiment.py:
 # - Adds the import of the global layer to AGENTS.md where it imports nothing from .snap/, for the user to commit.
 # - Links the instructions in .snap/ and the skills in .claude/skills/ to a checkout of snap/.
 # - Resets a declined approval of the external imports, so the next session asks again.
@@ -33,7 +33,7 @@ while [[ $# -gt 0 ]]; do
     shift
 done
 
-# Resolved, so a call through the link ~/.claude/skills/snap-setup finds the checkout the link points to.
+# Resolved, so a call through the link ~/.claude/skills/snap-setup-project finds the checkout the link points to.
 SCRIPT_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OWN_CHECKOUT="$(cd -P "$SCRIPT_DIR/../../../.." && pwd)"
 
@@ -161,7 +161,7 @@ needs_approval() { [[ "$2/" != "$1/"* ]]; }
 report_approval() {
     case "$(approval)" in
         approved) echo "✓ The import of the layers is approved." ;;
-        declined) problem "The import of the layers was declined, so a session has the skills of SNAP without its instructions. Run /snap-setup, so the next session asks again." ;;
+        declined) problem "The import of the layers was declined, so a session has the skills of SNAP without its instructions. Run /snap-setup-project, so the next session asks again." ;;
         unanswered) echo "The import of the layers is not approved yet. Choose \"Yes, allow external imports\" when a session asks." ;;
         unknown) problem "~/.claude.json has no hasClaudeMdExternalIncludesApproved for the trusted folder $MAIN. Its format may have changed, so the approval of the import is unknown." ;;
         unreadable) problem "~/.claude.json could not be read, so the approval of the import is unknown." ;;
@@ -220,7 +220,7 @@ contains() {
 fixes() {
     local deviation="$1" fix="$2"
     if $CHECK_ONLY; then
-        problem "$deviation Run /snap-setup."
+        problem "$deviation Run /snap-setup-project."
         return 1
     fi
     changed "$fix"
@@ -326,7 +326,7 @@ check() {
             CHECKOUT="$CURRENT"
             sync
         else
-            problem "SNAP is enabled for this project, but the checkout ${CURRENT:-of .snap/} does not exist. Run /snap-setup to point the project to a checkout."
+            problem "SNAP is enabled for this project, but the checkout ${CURRENT:-of .snap/} does not exist. Run /snap-setup-project to point the project to a checkout."
         fi
         report_instruction_files
         [[ $PROBLEMS -eq 0 ]] && echo "✓ The local files are set up."
@@ -335,11 +335,11 @@ check() {
     fi
 
     if imports_snap; then
-        problem "This project uses SNAP, but it is not set up here. /snap-setup sets it up."
+        problem "This project uses SNAP, but it is not set up here. /snap-setup-project sets it up."
     elif [[ -d "$TOP/.snap" ]]; then
-        problem "This project has a .snap/, but its AGENTS.md does not import it, so a session has no instructions of SNAP. Run /snap-setup to add the import, or remove .snap/ if the project does not use SNAP."
+        problem "This project has a .snap/, but its AGENTS.md does not import it, so a session has no instructions of SNAP. Run /snap-setup-project to add the import, or remove .snap/ if the project does not use SNAP."
     else
-        problem "SNAP is not enabled for this project. /snap-setup enables it."
+        problem "SNAP is not enabled for this project. /snap-setup-project enables it."
     fi
     report_instruction_files
 }

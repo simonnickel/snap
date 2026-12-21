@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Sets up a machine for SNAP with the checkout it runs from, as described in snap/docs/suite/agent-setup.md.
 # Run by the user, once per machine and after a skill is added or removed:
-# - Links the skill snap-setup into ~/.claude/skills/ and adds the status hook to ~/.claude/settings.json.
+# - Links the skill snap-setup-project into ~/.claude/skills/ and adds the status hook to ~/.claude/settings.json.
 # - Sets up snap/ and every package next to it with setup-project.sh.
 # - Gives sessions in snap/ access to the packages.
 # Usage: setup.sh [--check]
@@ -19,7 +19,7 @@ esac
 AGENTS_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SNAP_DIR="$(dirname "$AGENTS_DIR")"
 SETUP_DIR="$AGENTS_DIR/setup"
-SETUP_PROJECT="$SETUP_DIR/snap-setup/scripts/setup-project.sh"
+SETUP_PROJECT="$SETUP_DIR/snap-setup-project/scripts/setup-project.sh"
 # The workspace folder holds the main worktree of snap/, also when the script runs from another worktree.
 MAIN_DIR="$(cd -P "$(git -C "$SNAP_DIR" worktree list --porcelain | sed -n '1s/^worktree //p')" && pwd)"
 WORKSPACE_DIR="$(dirname "$MAIN_DIR")"
@@ -32,17 +32,17 @@ problem() { echo "✗ $1"; PROBLEMS=$((PROBLEMS + 1)); }
 
 # MARK: - Machine
 
-skill="$HOME/.claude/skills/snap-setup"
-if [[ -L "$skill" && "$(readlink "$skill")" == "$SETUP_DIR/snap-setup" ]]; then
-    ok "$skill links to $SETUP_DIR/snap-setup"
+skill="$HOME/.claude/skills/snap-setup-project"
+if [[ -L "$skill" && "$(readlink "$skill")" == "$SETUP_DIR/snap-setup-project" ]]; then
+    ok "$skill links to $SETUP_DIR/snap-setup-project"
 elif [[ -e "$skill" && ! -L "$skill" ]]; then
     problem "$skill is no link. Move it away and re-run."
 elif $CHECK_ONLY; then
-    problem "$skill does not link to $SETUP_DIR/snap-setup"
+    problem "$skill does not link to $SETUP_DIR/snap-setup-project"
 else
     mkdir -p "$(dirname "$skill")"
-    ln -sfn "$SETUP_DIR/snap-setup" "$skill"
-    fixed "$skill linked to $SETUP_DIR/snap-setup"
+    ln -sfn "$SETUP_DIR/snap-setup-project" "$skill"
+    fixed "$skill linked to $SETUP_DIR/snap-setup-project"
 fi
 
 # The hook runs in every project of the machine. It reports itself once the checkout moved, since the script moves with it.

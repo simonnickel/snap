@@ -77,7 +77,7 @@ OPTION_FIELDS = ["label", "instructions", "model", "effort", "commit"]
 RUN_WORKTREES = os.path.join(".worktrees", "experiments")
 # The checkout of `snap/` the script lies in: `agents/skills/snap-pipeline-experiment/scripts/experiment.py`.
 SNAP = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))))
-SETUP_PROJECT = os.path.join(SNAP, "agents", "setup", "snap-setup", "scripts", "setup-project.sh")
+SETUP_PROJECT = os.path.join(SNAP, "agents", "setup", "snap-setup-project", "scripts", "setup-project.sh")
 
 
 def git(folder, *arguments):

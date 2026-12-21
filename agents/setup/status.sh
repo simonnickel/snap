@@ -17,7 +17,7 @@ case "${1:-}" in
 esac
 
 SCRIPT_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SETUP_PROJECT="$SCRIPT_DIR/snap-setup/scripts/setup-project.sh"
+SETUP_PROJECT="$SCRIPT_DIR/snap-setup-project/scripts/setup-project.sh"
 
 # Bounds the fetch, so an unreachable remote does not hold up the session start.
 FETCH_TIMEOUT_SECONDS=10

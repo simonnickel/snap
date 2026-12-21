@@ -12,14 +12,14 @@
 
      ```sh
      for dir in ~/.claude/skills ~/Library/Developer/Xcode/CodingAssistant/ClaudeAgentConfig/skills "${CODEX_HOME:-$HOME/.codex}/skills" ~/Library/Developer/Xcode/CodingAssistant/codex/skills; do
-         find "$dir" -mindepth 1 -maxdepth 1 -name 'snap-*' ! -name snap-setup -print -exec rm -rf {} + 2>/dev/null
+         find "$dir" -mindepth 1 -maxdepth 1 -name 'snap-*' ! -name snap-setup-project -print -exec rm -rf {} + 2>/dev/null
      done
      ```
 
   4. Remove `~/.claude/CLAUDE.md` where it is a link into `snap/`. Otherwise the global instructions keep loading in every project.
   5. In the workspace folder, remove `AGENTS.md`, `.claude/settings.json` and `.claude/skills`. Keep a file that holds more than the import of `AGENTS-shared.md` or is no link into `snap/`, and move its content first.
   6. In each package whose `AGENTS.md` still has the import `@../snap/agents/AGENTS-shared.md`, replace it with the two imports of `snap/package-template/AGENTS.md` and commit it. `setup.sh` recognizes a package by them.
-  7. Run `snap/agents/setup.sh`. It adds the status hook and `snap-setup` to `~/.claude/` and sets up `snap/` and every package.
+  7. Run `snap/agents/setup.sh`. It adds the status hook and `snap-setup-project` to `~/.claude/` and sets up `snap/` and every package.
   8. Start a session in each package and choose "Yes, allow external imports" when it asks.
   9. Run `snap/agents/setup.sh --check`, which reports no problem.
 

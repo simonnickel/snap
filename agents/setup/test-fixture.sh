@@ -19,7 +19,7 @@ SNAP="$WORKSPACE/snap"
 CORE="$WORKSPACE/snap-core"
 STYLE="$WORKSPACE/snap-style"
 SETUP="$SNAP/agents/setup.sh"
-SETUP_PROJECT="$SNAP/agents/setup/snap-setup/scripts/setup-project.sh"
+SETUP_PROJECT="$SNAP/agents/setup/snap-setup-project/scripts/setup-project.sh"
 EXPERIMENT="$SNAP/agents/skills/snap-pipeline-experiment/scripts/experiment.py"
 
 export HOME="$ROOT/home"
