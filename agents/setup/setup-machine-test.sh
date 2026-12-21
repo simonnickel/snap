@@ -80,6 +80,11 @@ test_hook() {
     run "$SETUP"
     check "It is replaced and the rest is kept" json "$settings" \
         '.own == 1 and ([.hooks.SessionStart[].hooks[].command] | length == 2 and .[0] == "own" and (.[1] | contains("/old/") | not))'
+    jq '.hooks.SessionStart |= reverse' "$settings" > "$ROOT/settings.json"
+    cp "$ROOT/settings.json" "$settings"
+    run "$SETUP" --check
+    check "A hook of the user can follow it" has "✓ $settings runs the status hook"
+
     for content in '{' '{"hooks":[]}' '{"hooks":{"SessionStart":"text"}}'; do
         echo "$content" > "$settings"
         run "$SETUP"

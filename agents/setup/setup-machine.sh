@@ -47,20 +47,27 @@ fi
 
 # The hook runs in every project of the machine. It reports itself once the checkout moved, since the script moves with it.
 user_settings="$HOME/.claude/settings.json"
-hook="$(jq -rn --arg status "$SETUP_DIR/status.sh" '
+hook="$(jq -n --arg status "$SETUP_DIR/status.sh" '
     {systemMessage: "SNAP status\n✗ The status script does not exist. Run agents/setup/setup-machine.sh in the checkout of snap/."} as $missing
-    | "S=\($status | @sh); if [ -x \"$S\" ]; then \"$S\" --hook; else printf %s \($missing | tojson | @sh); fi"')"
+    | {
+        type: "command",
+        command: "S=\($status | @sh); if [ -x \"$S\" ]; then \"$S\" --hook; else printf %s \($missing | tojson | @sh); fi",
+        timeout: 30,
+        statusMessage: "Checking SNAP status..."
+    }')"
+# Finds a status hook of any checkout.
+is_status_hook='(.command // "") | contains("/agents/setup/status.sh")'
 content="$([[ -s "$user_settings" ]] && cat "$user_settings" || echo '{}')"
 # Replaces a status hook of another checkout and keeps every other hook.
-if ! updated="$(jq --arg command "$hook" '
+if ! updated="$(jq --argjson hook "$hook" '
         .hooks.SessionStart = (
             [(.hooks.SessionStart // [])[]
-                | .hooks = [(.hooks // [])[] | select((.command // "") | contains("/agents/setup/status.sh") | not)]
+                | .hooks = [(.hooks // [])[] | select('"$is_status_hook"' | not)]
                 | select(.hooks | length > 0)]
-            + [{hooks: [{type: "command", command: $command, timeout: 30, statusMessage: "Checking SNAP status..."}]}])' \
+            + [{hooks: [$hook]}])' \
         <<< "$content" 2> /dev/null)"; then
     problem "$user_settings has no valid format, so the status hook is unknown. Fix it and re-run."
-elif jq -e --argjson updated "$updated" '. == $updated' <<< "$content" > /dev/null; then
+elif jq -e --argjson hook "$hook" '[.hooks.SessionStart[]?.hooks[]? | select('"$is_status_hook"')] == [$hook]' <<< "$content" > /dev/null; then
     ok "$user_settings runs the status hook"
 elif $CHECK_ONLY; then
     problem "$user_settings does not run the status hook of $SETUP_DIR"
