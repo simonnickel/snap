@@ -46,13 +46,13 @@ test_content_of_the_user() {
     for content in '{' '[]'; do
         echo "$content" > "$settings"
         run "$SETUP"
-        check "Invalid settings are reported: $content" has "has no valid format"
+        check "Invalid settings are reported: $content" has "$settings has no valid format"
         check "Invalid settings are kept: $content" test "$(cat "$settings")" = "$content"
     done
     content='{"permissions":[]}'
     echo "$content" > "$settings"
     run "$SETUP"
-    check "An invalid part of the settings is reported: $content" has "has no valid format"
+    check "An invalid part of the settings is reported: $content" has "$settings has no valid format"
     check "An invalid part of the settings is kept: $content" json "$settings" "contains($content)"
     cp "$ROOT/settings.json" "$settings"
 
@@ -83,9 +83,10 @@ test_hook() {
     for content in '{' '{"hooks":[]}' '{"hooks":{"SessionStart":"text"}}'; do
         echo "$content" > "$settings"
         run "$SETUP"
-        check "Invalid user settings are reported: $content" has "has no valid format"
+        check "Invalid user settings are reported: $content" has "$settings has no valid format"
         check "Invalid user settings are kept: $content" test "$(cat "$settings")" = "$content"
     done
+    rm "$settings"
 }
 
 create_fixture
