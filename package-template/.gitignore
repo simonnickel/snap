@@ -5,6 +5,9 @@
 # Git
 .worktrees/
 
+# Claude Code
+.claude/settings.local.json
+
 # Xcode
 xcuserdata/
 contents.xcworkspacedata
