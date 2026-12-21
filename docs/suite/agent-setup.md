@@ -118,6 +118,7 @@ $ snap/agents/setup/setup-machine.sh
 ```
 
 - Links `snap-setup-project` and adds the status hook in `~/.claude/`, sets up `snap/` and every package next to it with this checkout and gives `snap/` access to the packages.
+- Runs only from the main worktree of `snap/`. From another worktree, it would point the whole machine to a folder that is removed later. To try out a branch, set up a single worktree with it, as described in [`snap/` itself](#snap-itself).
 - Keeps every other setting and hook of the settings files it changes.
 - `--check` reports what differs from the expected setup without changing anything.
 

@@ -46,7 +46,7 @@
 - **Which runs of the script reset a declined approval?** Only `snap-setup-project` and `setup-machine.sh`.
 - **Which checkout does snap-pipeline-branch pass?** The checkout its own skill folder resolves to.
 - **Which repositories does setup-machine.sh set up?** `snap/` and the packages next to it. Changed in the [merge review](#merge-review).
-- **Which checkout does setup-machine.sh pass for a package?** The checkout `setup-machine.sh` runs from.
+- **Which checkout does setup-machine.sh pass for a package?** The checkout `setup-machine.sh` runs from, which has to be the main worktree. Changed in the merge review.
 - **Who changes the machine and the packages?** The user, after the merge.
 - **Which commit does a run read, and what does its record hold?** `pipeline` next to `commit`.
 - **Does a run get a worktree of its own?** One per run, kept.

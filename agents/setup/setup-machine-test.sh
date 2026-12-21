@@ -27,6 +27,15 @@ test_machine() {
     check "A repository that is no package stays as it is" not test -e "$WORKSPACE/project/.snap"
 }
 
+test_worktree() {
+    local worktree="$SNAP/.worktrees/branch"
+    git -C "$SNAP" worktree add -q -b branch "$worktree"
+    run "$worktree/agents/setup/setup-machine.sh"
+    check "A run from a worktree is rejected" fails
+    check "It names the main worktree" has "Run $SETUP"
+    check "It changes nothing" links_to "$HOME/.claude/skills/snap-setup-project" "$SNAP/agents/setup/snap-setup-project"
+}
+
 test_declined_approval() {
     write_approval '{hasTrustDialogAccepted: true, hasClaudeMdExternalIncludesApproved: false, hasClaudeMdExternalIncludesWarningShown: true}'
     run "$SETUP" --check
@@ -97,6 +106,7 @@ test_hook() {
 create_fixture
 # The other tests start from the machine the first one sets up.
 test_machine
+test_worktree
 test_declined_approval
 test_hook
 test_content_of_the_user

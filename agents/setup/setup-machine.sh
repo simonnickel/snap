@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Sets up a machine for SNAP with the checkout it runs from, as described in snap/docs/suite/agent-setup.md.
+# Sets up a machine for SNAP with the checkout it runs from, as described in snap/docs/suite/agent-setup.md. It has to be
+# the main worktree of the checkout, since the machine would break once another worktree is removed.
 # Run by the user, once per machine and after a skill is added or removed:
 # - Links the skill snap-setup-project into ~/.claude/skills/ and adds the status hook to ~/.claude/settings.json.
 # - Sets up snap/ and every package next to it with setup-project.sh, since their links are local and missing in a
@@ -20,9 +21,12 @@ esac
 SETUP_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SNAP_DIR="$(cd -P "$SETUP_DIR/../.." && pwd)"
 SETUP_PROJECT="$SETUP_DIR/snap-setup-project/scripts/setup-project.sh"
-# The workspace folder holds the main worktree of snap/, also when the script runs from another worktree.
 MAIN_DIR="$(cd -P "$(git -C "$SNAP_DIR" worktree list --porcelain | sed -n '1s/^worktree //p')" && pwd)"
-WORKSPACE_DIR="$(dirname "$MAIN_DIR")"
+if [[ "$SNAP_DIR" != "$MAIN_DIR" ]]; then
+    echo "✗ $SNAP_DIR is a worktree. Run $MAIN_DIR/agents/setup/setup-machine.sh, since the whole machine would point to the worktree." >&2
+    exit 1
+fi
+WORKSPACE_DIR="$(dirname "$SNAP_DIR")"
 
 PROBLEMS=0
 
@@ -85,7 +89,7 @@ PACKAGES=()
 for dir in "$WORKSPACE_DIR"/*/; do
     dir="$(cd -P "$dir" && pwd)"
     [[ -e "$dir/.git" ]] || continue
-    if [[ "$dir" != "$MAIN_DIR" ]]; then
+    if [[ "$dir" != "$SNAP_DIR" ]]; then
         is_package "$dir" || continue
         PACKAGES+=("$dir")
     fi
@@ -104,7 +108,7 @@ done
 # MARK: - Access to the packages
 
 # Lets a session in snap/ work in every package, in the local settings, which reach every worktree of snap/.
-settings="$MAIN_DIR/.claude/settings.local.json"
+settings="$SNAP_DIR/.claude/settings.local.json"
 packages="$(printf '%s\n' ${PACKAGES[@]+"${PACKAGES[@]}"} | jq -Rn '[inputs | select(length > 0)]')"
 content="$([[ -s "$settings" ]] && cat "$settings" || echo '{}')"
 if ! missing="$(jq -r --argjson packages "$packages" '
