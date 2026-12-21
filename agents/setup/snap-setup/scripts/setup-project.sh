@@ -3,32 +3,29 @@ set -euo pipefail
 
 # Sets up SNAP in one repository or worktree, as described in snap/docs/suite/agent-setup.md.
 # Run by the skills snap-setup and snap-pipeline-branch, by setup.sh and by experiment.py:
-# - Adds the imports of .snap/ to AGENTS.md, for the user to commit.
+# - Adds the import of the global layer to AGENTS.md where it imports nothing from .snap/, for the user to commit.
 # - Links the instructions in .snap/ and the skills in .claude/skills/ to a checkout of snap/.
 # - Adds the status hook to the local settings of the main worktree.
 # - Resets a declined approval of the external imports, so the next session asks again.
 # After changing it, run the tests of setup.sh and experiment.py as well, since these call it.
-# Usage: setup-project.sh [--check | --check-package] [--checkout <path>] [--keep-approval] [<folder>]
-#   --check          Report the state of the folder and what differs from the set-up state, without changing anything.
-#   --check-package  Exit with 0 only if the repository is a package of the suite, without changing anything.
-#   --checkout path  The checkout of snap/ to point to, given as any folder inside it. With --check, the expected one.
-#   --keep-approval  Leave a declined approval of the external imports in ~/.claude.json unchanged.
-#   <folder>         A folder of the repository, the current folder by default.
+# Usage: setup-project.sh [--check] [--checkout <path>] [--keep-approval] [<folder>]
+#   --check         Report the state of the folder and what differs from the set-up state, without changing anything.
+#   --checkout path The checkout of snap/ to point to, given as any folder inside it. With --check, the expected one.
+#   --keep-approval Leave a declined approval of the external imports in ~/.claude.json unchanged.
+#   <folder>        A folder of the repository, the current folder by default.
 #
 # Each line of the report that starts with ✗ is a problem, which setup.sh --check lists. With --check, the line
 # `Checkout: <path>` names the checkout an enabled project points to, which status.sh reads.
 
-usage() { echo "Usage: $(basename "$0") [--check | --check-package] [--checkout <path>] [--keep-approval] [<folder>]" >&2; exit 2; }
+usage() { echo "Usage: $(basename "$0") [--check] [--checkout <path>] [--keep-approval] [<folder>]" >&2; exit 2; }
 
 CHECK_ONLY=false
-CHECK_PACKAGE=false
 KEEP_APPROVAL=false
 CHECKOUT_ARGUMENT=""
 FOLDER="."
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --check) CHECK_ONLY=true ;;
-        --check-package) CHECK_PACKAGE=true ;;
         --keep-approval) KEEP_APPROVAL=true ;;
         --checkout) [[ $# -ge 2 ]] || usage; CHECKOUT_ARGUMENT="$2"; shift ;;
         -*) usage ;;
@@ -79,24 +76,13 @@ checkout_of() {
     return 0
 }
 
-# Compares remotes by host, owner and name, without the scheme, a user name or the suffix .git.
-normalized_url() {
-    local url="$1"
-    url="${url#*://}"
-    url="${url#*@}"
-    url="${url%/}"
-    url="${url%.git}"
-    url="${url/://}"
-    echo "$url" | tr '[:upper:]' '[:lower:]'
-}
-
 # The layers the AGENTS.md of a worktree imports, one per line.
 imported_layers() {
     [[ -f "$1/AGENTS.md" ]] || return 0
     sed -n 's/^@\.snap\/\([^[:space:]]*\).*/\1/p' "$1/AGENTS.md"
 }
 imports_snap() { [[ -n "$(imported_layers "$1")" ]]; }
-# A repository of the suite imports the suite layer.
+# The import of the suite layer tells that a repository belongs to the suite.
 imports_suite() { imported_layers "$1" | grep -xF "AGENTS-suite.md" > /dev/null; }
 
 # MARK: - Repository
@@ -212,19 +198,6 @@ fi
 
 # MARK: - Rules of a set-up project
 
-# Whether packages.json of the checkout lists the repository as a package of the suite. It decides which lines enabling a project adds.
-# Once they are there, the import of the suite layer decides, as in imports_suite.
-is_package() {
-    local origin url
-    origin="$(git -C "$TOP" remote get-url origin 2>/dev/null)" || return 1
-    origin="$(normalized_url "$origin")"
-    [[ -f "$CHECKOUT/packages.json" ]] || return 1
-    while IFS= read -r url; do
-        [[ "$(normalized_url "$url")" == "$origin" ]] && return 0
-    done < <(jq -r '.packages[].url' "$CHECKOUT/packages.json")
-    return 1
-}
-
 # The skills of a checkout that apply to a worktree, with those of the suite only in a repository of the suite.
 applying_skills() {
     local folder name suite=false
@@ -243,12 +216,6 @@ applying_layers() {
     { echo "AGENTS-global.md"; imported_layers "$2"; } | sort -u | while IFS= read -r name; do
         if [[ -f "$1/agents/$name" ]]; then echo "$name"; fi
     done
-}
-
-# The lines enabling a project adds.
-committed_lines() {
-    echo "@.snap/AGENTS-global.md"
-    if is_package; then echo "@.snap/AGENTS-suite.md"; fi
 }
 
 contains() {
@@ -278,16 +245,16 @@ has_hook() {
 
 # MARK: - Setup
 
-add_lines() {
-    local file="$TOP/AGENTS.md" content
+add_import() {
+    local file="$TOP/AGENTS.md" line="@.snap/AGENTS-global.md" content
     imports_snap "$TOP" && return 0
     if [[ -s "$file" ]]; then
         content="$(cat "$file")"
-        { committed_lines; echo; printf '%s\n' "$content"; } > "$file"
-        changed "Added the lines of SNAP at the top of $file. Commit them."
+        printf '%s\n\n%s\n' "$line" "$content" > "$file"
+        changed "Added the import of SNAP at the top of $file. Commit it."
     else
-        committed_lines > "$file"
-        changed "Created $file with the lines of SNAP. Commit it."
+        echo "$line" > "$file"
+        changed "Created $file with the import of SNAP. Commit it."
     fi
 }
 
@@ -475,10 +442,6 @@ check() {
     [[ $PROBLEMS -eq 0 ]]
 }
 
-if $CHECK_PACKAGE; then
-    is_package
-    exit
-fi
 if $CHECK_ONLY; then
     check
     exit
@@ -487,7 +450,7 @@ fi
 # MARK: - Main
 
 report_instruction_files
-add_lines
+add_import
 $IS_MAIN || set_up_main
 link_layers "$TOP" "$CHECKOUT"
 link_skills "$TOP" "$CHECKOUT"

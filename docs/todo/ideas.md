@@ -17,9 +17,10 @@
      ```
 
   4. In the workspace folder, remove `AGENTS.md`, `.claude/settings.json` and `.claude/skills`. Keep a file that holds more than the import of `AGENTS-shared.md` or is no link into `snap/`, and move its content first.
-  5. Run `snap/agents/setup.sh`. It replaces the link `~/.claude/CLAUDE.md` and sets up `snap/` and every package.
-  6. Start a session in each package and choose "Yes, allow external imports" when it asks.
-  7. Run `snap/agents/setup.sh --check`, which reports no problem.
+  5. In each package whose `AGENTS.md` still has the import `@../snap/agents/AGENTS-shared.md`, replace it with the two imports of `snap/package-template/AGENTS.md` and commit it. `setup.sh` recognizes a package by them.
+  6. Run `snap/agents/setup.sh`. It replaces the link `~/.claude/CLAUDE.md` and sets up `snap/` and every package.
+  7. Start a session in each package and choose "Yes, allow external imports" when it asks.
+  8. Run `snap/agents/setup.sh --check`, which reports no problem.
 
 ## Pipeline
 

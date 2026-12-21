@@ -55,13 +55,15 @@ ensure_link "$HOME/.claude/skills/snap-setup" "$SETUP_DIR/snap-setup" true
 
 # MARK: - Repositories
 
-# snap/ and every repository of the workspace folder whose origin is listed in packages.json, set up with this checkout.
+is_package() { grep -q '^@\.snap/AGENTS-suite\.md' "$1/AGENTS.md" 2> /dev/null; }
+
+# snap/ and every repository of the workspace folder whose AGENTS.md imports the suite layer, set up with this checkout.
 PACKAGES=()
 for dir in "$WORKSPACE_DIR"/*/; do
     dir="$(cd -P "$dir" && pwd)"
     [[ -e "$dir/.git" ]] || continue
     if [[ "$dir" != "$MAIN_DIR" ]]; then
-        "$SETUP_PROJECT" --check-package --checkout "$SNAP_DIR" "$dir" > /dev/null 2>&1 || continue
+        is_package "$dir" || continue
         PACKAGES+=("$dir")
     fi
     if $CHECK_ONLY; then

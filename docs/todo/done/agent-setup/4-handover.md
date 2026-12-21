@@ -6,7 +6,7 @@
   - `~/.claude/CLAUDE.md` links to `agents/setup/check.md`. The check tells a session to show the SNAP status a hook reported, or else to say whether the project imports from `.snap/` and that `/snap-setup` sets it up here or enables it. A subagent skips it.
   - `~/.claude/skills/snap-setup` links to `agents/setup/snap-setup/`, the only skill in every project. It sets `disable-model-invocation: true`, so only typing `/snap-setup` runs it.
 - `agents/setup/snap-setup/scripts/setup-project.sh` holds every rule of a set-up project. `snap-setup`, `setup.sh`, `snap-pipeline-branch` and the status all use it, so they agree on what a broken project is.
-  - It adds committed lines at the top of the project's `AGENTS.md` that import the layers through `.snap/`. The import of the suite layer is part of them only in a package of the suite, told by its `origin` matching `packages.json`.
+  - It adds the import of the global layer through `.snap/` at the top of the project's `AGENTS.md`, for the user to commit. The import of the suite layer, which a package has from `package-template/`, tells that a repository belongs to the suite.
   - It creates local files, listed in `.git/info/exclude`: `.snap/` with a link for each layer into the checkout, a link in `.claude/skills/` for each skill next to the project's own skills, and in the main worktree a `SessionStart` hook in `.claude/settings.local.json` that runs `agents/setup/status.sh` of the checkout.
   - In a worktree it sets up the worktree's own local files. In the main worktree it adds the hook, and the links where they are missing and its `AGENTS.md` imports them.
   - It resets a declined approval of the external imports in `~/.claude.json`, unless `--keep-approval` is given, and reports a `CLAUDE.md` that keeps `AGENTS.md` from loading.
@@ -45,7 +45,7 @@
 - **Where do the rules of a set-up project live?** In the script of `snap-setup`, with `--check`.
 - **Which runs of the script reset a declined approval?** Only `snap-setup` and `setup.sh`.
 - **Which checkout does snap-pipeline-branch pass?** The checkout its own skill folder resolves to.
-- **Which repositories does setup.sh set up?** `snap/` and the repositories that match `packages.json`.
+- **Which repositories does setup.sh set up?** `snap/` and the packages next to it. Changed in the [merge review](#merge-review).
 - **Which checkout does setup.sh pass for a package?** The checkout `setup.sh` runs from.
 - **When is the hook of a project already there?** When the hook of the current checkout is there.
 - **Who changes the machine and the packages?** The user, after the merge.
@@ -56,7 +56,7 @@
 
 ### Execution
 
-- **How does setup.sh --check tell a package apart?** `setup-project.sh --check-package`.
+- **How does setup.sh --check tell a package apart?** By its import. Changed in the [merge review](#merge-review).
 - **How do status.sh and setup.sh read the result of --check?** `setup.sh` lists the lines that start with ✗, and `status.sh` reads the line `Checkout: <path>`.
 - **Which layers does setup-project.sh link?** The global layer, the suite layer in a package, and every layer that the `AGENTS.md` of the worktree imports from `.snap/`.
 - **Which parent folders count for an instruction file that keeps AGENTS.md out?** Every parent folder, apart from `~/.claude/CLAUDE.md` and the committed files of the main worktree for a worktree below it.
@@ -89,14 +89,21 @@ Decided with the user while reviewing the finished change. They replace the earl
 - **Choice**: The import.
 - **Reason**: A session sees the line of the import also where `.snap/` is missing, so a sentence adds nothing. In nine short sessions, the check told a project that is not set up from one that is not enabled each time.
 
+#### What tells that a repository is a package of the suite?
+
+- **Options**:
+  - Its `origin`, compared with the URLs of `packages.json`.
+  - Its import of the suite layer.
+- **Choice**: The import.
+- **Reason**: `package-template/` holds the import, so a new package has it from the start. Comparing remotes only served to add it to the existing packages, which are edited once anyway to remove their old import. A package without the import is not set up by `setup.sh`.
+
 ## Checks for the user
 
 ### After the merge
 
 As decided in `### Who changes the machine and the packages?` of [2-plan.md](2-plan.md):
 
-1. Clean up the old setup and run the new one, following **Migrate machines with the old setup** in [ideas.md](../../ideas.md).
-2. In each package, remove `@../snap/agents/AGENTS-shared.md` from `AGENTS.md` and commit the lines `setup.sh` added, in the package's own repository.
+Clean up the old setup and run the new one, following **Migrate machines with the old setup** in [ideas.md](../../ideas.md). It includes replacing the old import in each package, committed in the package's own repository.
 
 ### Sessions
 

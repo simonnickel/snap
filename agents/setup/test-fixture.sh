@@ -94,9 +94,7 @@ create_fixture() {
     git -C "$SNAP" remote remove origin
 
     create_repository "$CORE" "$SNAP/package-template/AGENTS.md"
-    git -C "$CORE" remote add origin https://github.com/simonnickel/snap-core
     create_repository "$STYLE" "$SNAP/package-template/AGENTS.md"
-    git -C "$STYLE" remote add origin git@github.com:simonnickel/snap-style.git
     echo "# Project" > "$ROOT/project.md"
     create_repository "$WORKSPACE/project" "$ROOT/project.md"
     create_repository "$WORKSPACE/not-enabled" "$ROOT/project.md"
