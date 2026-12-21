@@ -84,6 +84,8 @@ normalized_url() {
 }
 
 imports_snap() { [[ -f "$1/AGENTS.md" ]] && grep -q '^@\.snap/' "$1/AGENTS.md"; }
+# A repository of the suite imports the suite layer.
+imports_suite() { [[ -f "$1/AGENTS.md" ]] && grep -q '^@\.snap/AGENTS-shared\.md[[:space:]]*$' "$1/AGENTS.md"; }
 
 # MARK: - Repository
 
@@ -199,7 +201,8 @@ fi
 
 # MARK: - Rules of a set-up project
 
-# A package of the suite is listed in packages.json of the checkout.
+# A package of the suite is listed in packages.json of the checkout. It decides which lines enabling a project adds.
+# Once they are there, the import of the suite layer decides, as in imports_suite.
 is_package() {
     local origin url
     origin="$(git -C "$TOP" remote get-url origin 2>/dev/null)" || return 1
@@ -211,7 +214,7 @@ is_package() {
     return 1
 }
 
-# The skills of the checkout that apply to the project.
+# The skills of the checkout that apply, with those of the suite only in a repository of the suite.
 applying_skills() {
     local folder name
     for folder in "$1"/agents/skills/"$SKILL_PREFIX"*/; do
@@ -222,7 +225,7 @@ applying_skills() {
     done
 }
 
-# The layers a worktree links: the global layer, the suite layer in a package and every layer its AGENTS.md imports.
+# The layers a worktree links: the global layer, the suite layer in the suite and every layer its AGENTS.md imports.
 applying_layers() {
     local name
     {
@@ -237,8 +240,6 @@ applying_layers() {
 }
 
 committed_lines() {
-    echo 'This project uses SNAP. Its instructions are in `.snap/`, set up by `snap-setup`.'
-    echo
     echo "@.snap/AGENTS-global.md"
     $1 && echo "@.snap/AGENTS-shared.md"
     return 0
@@ -316,10 +317,8 @@ link() {
 
 # Creates the local files of a worktree: .snap/, the links of the skills and, with a hook, the status hook.
 setup_local() {
-    local dir="$1" checkout="$2" with_hook="$3" package previous name path
+    local dir="$1" checkout="$2" with_hook="$3" suite="$4" previous name path
     local skills=() layers=()
-    package=false
-    is_package "$checkout" && package=true
 
     previous="$(current_checkout "$dir")"
     if [[ -n "$previous" && "$previous" != "$checkout" ]]; then
@@ -330,7 +329,7 @@ setup_local() {
         problem "$dir/.snap is no folder. Move it away and re-run."
     else
         mkdir -p "$dir/.snap"
-        while IFS= read -r name; do layers+=("$name"); done < <(applying_layers "$checkout" "$dir" "$package")
+        while IFS= read -r name; do layers+=("$name"); done < <(applying_layers "$checkout" "$dir" "$suite")
         for name in ${layers[@]+"${layers[@]}"}; do
             link "$dir/.snap/$name" "$checkout/agents/$name" && changed "Linked $dir/.snap/$name to $checkout/agents/$name."
         done
@@ -346,7 +345,7 @@ setup_local() {
         problem "$dir/.claude/skills is a link. SNAP adds a link for each skill to a folder .claude/skills/."
     else
         mkdir -p "$dir/.claude/skills"
-        while IFS= read -r name; do skills+=("$name"); done < <(applying_skills "$checkout" "$package")
+        while IFS= read -r name; do skills+=("$name"); done < <(applying_skills "$checkout" "$suite")
         local linked=()
         for name in ${skills[@]+"${skills[@]}"}; do
             link "$dir/.claude/skills/$name" "$checkout/agents/skills/$name" && linked+=("$name")
@@ -402,6 +401,12 @@ workspace_checkout() {
 }
 
 check() {
+    if ! imports_snap "$TOP" && [[ -d "$TOP/.snap" ]]; then
+        echo "State: import missing"
+        echo "✗ This project has a .snap/, but its AGENTS.md does not import it, so the session has no instructions of SNAP. Run /snap-setup to add the import, or remove .snap/ if the project does not use SNAP."
+        report_instruction_files
+        exit 1
+    fi
     if ! imports_snap "$TOP"; then
         echo "State: not enabled"
         echo "SNAP is not enabled for this project. /snap-setup enables it."
@@ -415,7 +420,7 @@ check() {
         exit 1
     fi
 
-    local checkout name path package base workspace
+    local checkout name path suite base workspace
     local skills=()
     checkout="$(current_checkout "$TOP")"
     echo "State: enabled"
@@ -440,9 +445,9 @@ check() {
             problem ".snap/ points to $checkout, the workspace AGENTS.md to $workspace, so a session reads the layers of both."
         fi
 
-        package=false
-        is_package "$checkout" && package=true
-        while IFS= read -r name; do skills+=("$name"); done < <(applying_skills "$checkout" "$package")
+        suite=false
+        imports_suite "$TOP" && suite=true
+        while IFS= read -r name; do skills+=("$name"); done < <(applying_skills "$checkout" "$suite")
         for name in ${skills[@]+"${skills[@]}"}; do
             [[ -L "$TOP/.claude/skills/$name" ]] || problem "The skill $name has no link in .claude/skills/. Run /snap-setup."
         done
@@ -492,16 +497,18 @@ is_package "$CHECKOUT" && PACKAGE=true
 
 report_instruction_files
 add_lines "$TOP" "$PACKAGE"
+SUITE=false
+imports_suite "$TOP" && SUITE=true
 if ! $IS_MAIN; then
     # The hook of the main worktree reaches every worktree, so only the main worktree has one.
     MAIN_CHECKOUT="$(current_checkout "$MAIN")"
     [[ -n "$MAIN_CHECKOUT" && -f "$MAIN_CHECKOUT/agents/AGENTS-global.md" ]] || MAIN_CHECKOUT="$CHECKOUT"
     if [[ ! -d "$MAIN/.snap" ]] || ! has_hook "$MAIN" "$(hook_command "$MAIN_CHECKOUT")"; then
-        setup_local "$MAIN" "$MAIN_CHECKOUT" true
+        setup_local "$MAIN" "$MAIN_CHECKOUT" true "$SUITE"
     fi
-    setup_local "$TOP" "$CHECKOUT" false
+    setup_local "$TOP" "$CHECKOUT" false "$SUITE"
 else
-    setup_local "$TOP" "$CHECKOUT" true
+    setup_local "$TOP" "$CHECKOUT" true "$SUITE"
 fi
 add_exclude_entries
 
