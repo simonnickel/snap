@@ -21,8 +21,8 @@ SNAP_DIR="$(dirname "$AGENTS_DIR")"
 SETUP_DIR="$AGENTS_DIR/setup"
 SETUP_PROJECT="$SETUP_DIR/snap-setup/scripts/setup-project.sh"
 # The workspace folder holds the main worktree of snap/, also when the script runs from another worktree.
-MAIN_DIR="$(git -C "$SNAP_DIR" worktree list --porcelain | sed -n '1s/^worktree //p')"
-WORKSPACE_DIR="$(cd -P "$(dirname "$MAIN_DIR")" && pwd)"
+MAIN_DIR="$(cd -P "$(git -C "$SNAP_DIR" worktree list --porcelain | sed -n '1s/^worktree //p')" && pwd)"
+WORKSPACE_DIR="$(dirname "$MAIN_DIR")"
 
 PROBLEMS=0
 
@@ -30,13 +30,13 @@ ok() { echo "✓ $1"; }
 fixed() { echo "+ $1"; }
 problem() { echo "✗ $1"; PROBLEMS=$((PROBLEMS + 1)); }
 
-# Links a path the setup owns to its target. A folder in its place is replaced, a regular file only where it is owned.
+# Links a path to its target. What is in its place is replaced only with `owned`, since it may hold content of the user.
 ensure_link() {
-    local path="$1" target="$2" owned_file="$3" hint="$4"
+    local path="$1" target="$2" owned="$3"
     if [[ -L "$path" && "$(readlink "$path")" == "$target" ]]; then
         ok "$path links to $target"
-    elif [[ -f "$path" && ! -L "$path" ]] && ! $owned_file; then
-        problem "$path is a regular file. $hint"
+    elif [[ -e "$path" && ! -L "$path" ]] && ! $owned; then
+        problem "$path is no link. Move its content elsewhere, remove it and re-run."
     elif $CHECK_ONLY; then
         problem "$path does not link to $target"
     else
@@ -50,36 +50,26 @@ ensure_link() {
 
 # MARK: - Machine
 
-# ~/.claude/CLAUDE.md holds only the check. A regular file may hold instructions of the user, so it is never replaced.
-ensure_link "$HOME/.claude/CLAUDE.md" "$SETUP_DIR/check.md" false \
-    "Move its instructions elsewhere, remove it and re-run."
-ensure_link "$HOME/.claude/skills/snap-setup" "$SETUP_DIR/snap-setup" true ""
+ensure_link "$HOME/.claude/CLAUDE.md" "$SETUP_DIR/check.md" false
+ensure_link "$HOME/.claude/skills/snap-setup" "$SETUP_DIR/snap-setup" true
 
 # MARK: - Repositories
 
 # snap/ and every repository of the workspace folder whose origin is listed in packages.json, set up with this checkout.
 PACKAGES=()
 for dir in "$WORKSPACE_DIR"/*/; do
-    dir="${dir%/}"
+    dir="$(cd -P "$dir" && pwd)"
     [[ -e "$dir/.git" ]] || continue
-    if [[ "$(cd -P "$dir" && pwd)" != "$(cd -P "$MAIN_DIR" && pwd)" ]]; then
+    if [[ "$dir" != "$MAIN_DIR" ]]; then
         "$SETUP_PROJECT" --check-package --checkout "$SNAP_DIR" "$dir" > /dev/null 2>&1 || continue
         PACKAGES+=("$dir")
     fi
     if $CHECK_ONLY; then
         if output="$("$SETUP_PROJECT" --check --checkout "$SNAP_DIR" "$dir" 2>&1)"; then
             ok "$(basename "$dir") is set up"
-            continue
+        else
+            while IFS= read -r line; do problem "$(basename "$dir"): ${line#✗ }"; done < <(grep '^✗ ' <<< "$output" || echo "$output")
         fi
-        # In the state enabled, only the lines marked ✗ are problems. Otherwise the state itself is the problem.
-        state="$(sed -n 's/^State: //p' <<< "$output" | head -n 1)"
-        while IFS= read -r line; do
-            case "$line" in
-                "State: "*|"Checkout: "*|"✓ "*) ;;
-                "✗ "*) problem "$(basename "$dir"): ${line#✗ }" ;;
-                *) [[ "$state" == "enabled" ]] || problem "$(basename "$dir"): $line" ;;
-            esac
-        done <<< "$output"
     else
         echo "Setting up $(basename "$dir"):"
         "$SETUP_PROJECT" --checkout "$SNAP_DIR" "$dir" | sed 's/^/  /' || problem "$(basename "$dir") is not fully set up, see above"
@@ -101,10 +91,9 @@ elif $CHECK_ONLY; then
     problem "$settings gives no access to: ${missing//$'\n'/, }"
 else
     mkdir -p "$(dirname "$settings")"
-    temporary="$(mktemp "$settings.XXXXXX")"
-    jq --argjson packages "$packages" '
-        .permissions.additionalDirectories |= (. // []) + ($packages - (. // []))' <<< "$content" > "$temporary"
-    mv "$temporary" "$settings"
+    updated="$(jq --argjson packages "$packages" '
+        .permissions.additionalDirectories |= (. // []) + ($packages - (. // []))' <<< "$content")"
+    echo "$updated" > "$settings"
     fixed "$settings gives access to: ${missing//$'\n'/, }"
 fi
 

@@ -14,8 +14,8 @@ set -euo pipefail
 #   --keep-approval  Leave a declined approval of the external imports in ~/.claude.json unchanged.
 #   <folder>         A folder of the repository, the current folder by default.
 #
-# With --check, the first line is `State: <state>`, followed by `Checkout: <path>` where a checkout applies.
-# status.sh and setup.sh --check read these lines.
+# Each line of the report that starts with ✗ is a problem, which setup.sh --check lists. With --check, the line
+# `Checkout: <path>` names the checkout an enabled project points to, which status.sh reads.
 
 usage() { echo "Usage: $(basename "$0") [--check | --check-package] [--checkout <path>] [--keep-approval] [<folder>]" >&2; exit 2; }
 
@@ -56,6 +56,15 @@ problem() { echo "✗ $1"; PROBLEMS=$((PROBLEMS + 1)); }
 
 physical() { (cd -P "$1" 2>/dev/null && pwd); }
 
+# Replaces the content of a file with the input once the input is complete. Keeps the permissions and a link.
+write() {
+    local temporary status=0
+    temporary="$(mktemp)"
+    { cat > "$temporary" && cat "$temporary" > "$1"; } || status=1
+    rm -f "$temporary"
+    return $status
+}
+
 # Quotes a value for a POSIX shell.
 quoted() { printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"; }
 
@@ -67,12 +76,14 @@ link_base() {
     physical "$path" || echo "$path"
 }
 
+is_checkout() { [[ -n "$1" && -f "$1/agents/AGENTS-global.md" ]]; }
+
 # The root of the checkout of snap/ that holds a folder, or nothing.
 checkout_of() {
     local root
     root="$(git -C "$1" rev-parse --show-toplevel 2>/dev/null)" || return 0
     root="$(physical "$root")"
-    [[ -f "$root/agents/AGENTS-global.md" ]] && echo "$root"
+    is_checkout "$root" && echo "$root"
     return 0
 }
 
@@ -87,15 +98,19 @@ normalized_url() {
     echo "$url" | tr '[:upper:]' '[:lower:]'
 }
 
-imports_snap() { [[ -f "$1/AGENTS.md" ]] && grep -q '^@\.snap/' "$1/AGENTS.md"; }
+# The layers the AGENTS.md of a worktree imports, one per line.
+imported_layers() {
+    [[ -f "$1/AGENTS.md" ]] || return 0
+    sed -n 's/^@\.snap\/\([^[:space:]]*\).*/\1/p' "$1/AGENTS.md"
+}
+imports_snap() { [[ -n "$(imported_layers "$1")" ]]; }
 # A repository of the suite imports the suite layer.
-imports_suite() { [[ -f "$1/AGENTS.md" ]] && grep -q '^@\.snap/AGENTS-shared\.md[[:space:]]*$' "$1/AGENTS.md"; }
+imports_suite() { imported_layers "$1" | grep -xF "AGENTS-shared.md" > /dev/null; }
 
 # MARK: - Repository
 
 if ! TOP="$(git -C "$FOLDER" rev-parse --show-toplevel 2>/dev/null)"; then
-    if $CHECK_ONLY; then echo "State: no repository"; fi
-    echo "SNAP needs a git repository. $FOLDER is not inside one."
+    echo "✗ SNAP needs a git repository. $FOLDER is not inside one."
     exit 1
 fi
 TOP="$(physical "$TOP")"
@@ -155,16 +170,32 @@ reset_approval() {
     changed "Reset the declined approval of the external imports of $key in ~/.claude.json, so the next session asks again."
 }
 
-# Whether the entry of the main worktree in ~/.claude.json matches a jq condition on the entry.
-approval_is() {
+# The answer to the approval, from the entry of the main worktree in ~/.claude.json: approved, declined, unanswered,
+# unknown where a trusted folder lacks the key, or unreadable.
+approval() {
     local file="$HOME/.claude.json"
-    [[ -f "$file" ]] && jq -e --arg a "$MAIN" --arg b "$MAIN_LISTED" \
-        "(.projects[\$a] // .projects[\$b] // {}) | $1" "$file" > /dev/null 2>&1
+    [[ -f "$file" ]] || { echo "unanswered"; return 0; }
+    jq -er --arg a "$MAIN" --arg b "$MAIN_LISTED" '
+        (.projects[$a] // .projects[$b] // {})
+        | if .hasClaudeMdExternalIncludesApproved == true then "approved"
+          elif .hasTrustDialogAccepted == true and (has("hasClaudeMdExternalIncludesApproved") | not) then "unknown"
+          elif .hasClaudeMdExternalIncludesApproved == false and .hasClaudeMdExternalIncludesWarningShown == true then "declined"
+          else "unanswered" end' "$file" 2> /dev/null || echo "unreadable"
 }
-approved() { approval_is '.hasClaudeMdExternalIncludesApproved == true'; }
-# Only an import outside the repository needs the approval, which is every one but that of snap/ from itself.
-needs_approval() { [[ "$CHECKOUT/" != "$TOP/"* ]]; }
-declined() { approval_is '.hasClaudeMdExternalIncludesWarningShown == true and .hasClaudeMdExternalIncludesApproved == false'; }
+
+# Whether a session in a folder needs the approval to import from a checkout. An import that stays in the folder of the
+# session needs none, such as that of snap/ from itself.
+needs_approval() { [[ "$2/" != "$1/"* ]]; }
+
+report_approval() {
+    case "$(approval)" in
+        approved) echo "✓ The import of the layers is approved." ;;
+        declined) problem "The import of the layers was declined, so a session has the skills of SNAP without its instructions. Run /snap-setup, so the next session asks again." ;;
+        unanswered) echo "The import of the layers is not approved yet. Choose \"Yes, allow external imports\" when a session asks." ;;
+        unknown) problem "~/.claude.json has no hasClaudeMdExternalIncludesApproved for the trusted folder $MAIN. Its format may have changed, so the approval of the import is unknown." ;;
+        unreadable) problem "~/.claude.json could not be read, so the approval of the import is unknown." ;;
+    esac
+}
 
 # MARK: - Checkout
 
@@ -180,9 +211,7 @@ if [[ -n "$CHECKOUT_ARGUMENT" ]]; then
     [[ -n "$CHECKOUT" ]] || { echo "$CHECKOUT_ARGUMENT is not inside a checkout of snap/." >&2; exit 2; }
 else
     CHECKOUT="$(current_checkout "$TOP")"
-    if [[ -z "$CHECKOUT" || ! -f "$CHECKOUT/agents/AGENTS-global.md" ]]; then
-        CHECKOUT="$OWN_CHECKOUT"
-    fi
+    is_checkout "$CHECKOUT" || CHECKOUT="$OWN_CHECKOUT"
 fi
 
 # MARK: - Rules of a set-up project
@@ -200,35 +229,30 @@ is_package() {
     return 1
 }
 
-# The skills of the checkout that apply, with those of the suite only in a repository of the suite.
+# The skills of a checkout that apply to a worktree, with those of the suite only in a repository of the suite.
 applying_skills() {
-    local folder name
+    local folder name suite=false
+    imports_suite "$2" && suite=true
     for folder in "$1"/agents/skills/"$SKILL_PREFIX"*/; do
         [[ -d "$folder" ]] || continue
         name="$(basename "$folder")"
-        if [[ "$name" == "$SUITE_SKILL_PREFIX"* ]] && ! $2; then continue; fi
+        if [[ "$name" == "$SUITE_SKILL_PREFIX"* ]] && ! $suite; then continue; fi
         echo "$name"
     done
 }
 
-# The layers a worktree links: the global layer, the suite layer in the suite and every layer its AGENTS.md imports.
+# The layers of a checkout that apply to a worktree: the global one, by which the checkout is found, and the imported ones.
 applying_layers() {
     local name
-    {
-        echo "AGENTS-global.md"
-        $3 && echo "AGENTS-shared.md"
-        if [[ -f "$2/AGENTS.md" ]]; then
-            sed -n 's/^@\.snap\/\([^[:space:]]*\).*/\1/p' "$2/AGENTS.md"
-        fi
-    } | sort -u | while IFS= read -r name; do
-        [[ -f "$1/agents/$name" ]] && echo "$name"
+    { echo "AGENTS-global.md"; imported_layers "$2"; } | sort -u | while IFS= read -r name; do
+        if [[ -f "$1/agents/$name" ]]; then echo "$name"; fi
     done
 }
 
+# The lines enabling a project adds.
 committed_lines() {
     echo "@.snap/AGENTS-global.md"
-    $1 && echo "@.snap/AGENTS-shared.md"
-    return 0
+    if is_package "$CHECKOUT"; then echo "@.snap/AGENTS-shared.md"; fi
 }
 
 contains() {
@@ -266,15 +290,13 @@ valid_settings() {
 # MARK: - Setup
 
 add_lines() {
-    local file="$1/AGENTS.md" temporary
-    imports_snap "$1" && return 0
-    if [[ -f "$file" ]]; then
-        temporary="$(mktemp "$file.XXXXXX")"
-        { committed_lines "$2"; echo; cat "$file"; } > "$temporary"
-        mv "$temporary" "$file"
+    local file="$TOP/AGENTS.md"
+    imports_snap "$TOP" && return 0
+    if [[ -s "$file" ]]; then
+        { committed_lines; echo; cat "$file"; } | write "$file"
         changed "Added the lines of SNAP at the top of $file. Commit them."
     else
-        committed_lines "$2" > "$file"
+        committed_lines > "$file"
         changed "Created $file with the lines of SNAP. Commit it."
     fi
 }
@@ -301,149 +323,167 @@ link() {
     ln -sfn "$target" "$path"
 }
 
-# Creates the local files of a worktree: .snap/, the links of the skills and, with a hook, the status hook.
-setup_local() {
-    local dir="$1" checkout="$2" with_hook="$3" suite="$4" previous name path
-    local skills=() layers=()
-
+# Links the layers in .snap/ of a worktree.
+link_layers() {
+    local dir="$1" checkout="$2" previous name path layers=()
+    if [[ -L "$dir/.snap" ]] || [[ -e "$dir/.snap" && ! -d "$dir/.snap" ]]; then
+        problem "$dir/.snap is no folder. Move it away and re-run."
+        return 0
+    fi
     previous="$(current_checkout "$dir")"
     if [[ -n "$previous" && "$previous" != "$checkout" ]]; then
         changed "The checkout of $dir changes from $previous to $checkout."
     fi
 
-    if [[ -e "$dir/.snap" && ! -d "$dir/.snap" ]] || [[ -L "$dir/.snap" ]]; then
-        problem "$dir/.snap is no folder. Move it away and re-run."
-    else
-        mkdir -p "$dir/.snap"
-        while IFS= read -r name; do layers+=("$name"); done < <(applying_layers "$checkout" "$dir" "$suite")
-        for name in ${layers[@]+"${layers[@]}"}; do
-            link "$dir/.snap/$name" "$checkout/agents/$name" && changed "Linked $dir/.snap/$name to $checkout/agents/$name."
-        done
-        for path in "$dir"/.snap/*; do
-            [[ -L "$path" ]] || continue
-            contains "$(basename "$path")" ${layers[@]+"${layers[@]}"} && continue
-            rm "$path"
-            removed "Removed $path, a layer that does not apply."
-        done
-    fi
+    mkdir -p "$dir/.snap"
+    while IFS= read -r name; do layers+=("$name"); done < <(applying_layers "$checkout" "$dir")
+    for name in ${layers[@]+"${layers[@]}"}; do
+        link "$dir/.snap/$name" "$checkout/agents/$name" && changed "Linked $dir/.snap/$name to $checkout/agents/$name."
+    done
+    for path in "$dir"/.snap/*; do
+        [[ -L "$path" ]] || continue
+        contains "$(basename "$path")" ${layers[@]+"${layers[@]}"} && continue
+        rm "$path"
+        removed "Removed $path, a layer that does not apply."
+    done
+}
 
+# Links each skill in .claude/skills/ of a worktree, next to the skills of the project.
+link_skills() {
+    local dir="$1" checkout="$2" name path skills=() linked=()
     if [[ -L "$dir/.claude/skills" ]]; then
         problem "$dir/.claude/skills is a link. SNAP adds a link for each skill to a folder .claude/skills/."
-    else
-        mkdir -p "$dir/.claude/skills"
-        while IFS= read -r name; do skills+=("$name"); done < <(applying_skills "$checkout" "$suite")
-        local linked=()
-        for name in ${skills[@]+"${skills[@]}"}; do
-            link "$dir/.claude/skills/$name" "$checkout/agents/skills/$name" && linked+=("$name")
-        done
-        if [[ ${#linked[@]} -gt 0 ]]; then
-            changed "Linked ${#linked[@]} skill(s) in $dir/.claude/skills/ to $checkout/agents/skills/: ${linked[*]}."
-        fi
-        for path in "$dir"/.claude/skills/"$SKILL_PREFIX"*; do
-            [[ -L "$path" ]] || continue
-            contains "$(basename "$path")" ${skills[@]+"${skills[@]}"} && continue
-            rm "$path"
-            removed "Removed $path, a skill that does not exist or does not apply."
-        done
+        return 0
     fi
 
-    $with_hook || return 0
-    local file="$dir/.claude/settings.local.json" command temporary
-    command="$(hook_command "$checkout")"
-    has_hook "$dir" "$command" && return 0
-    if ! valid_settings "$dir"; then
+    mkdir -p "$dir/.claude/skills"
+    while IFS= read -r name; do skills+=("$name"); done < <(applying_skills "$checkout" "$dir")
+    for name in ${skills[@]+"${skills[@]}"}; do
+        link "$dir/.claude/skills/$name" "$checkout/agents/skills/$name" && linked+=("$name")
+    done
+    if [[ ${#linked[@]} -gt 0 ]]; then
+        changed "Linked ${#linked[@]} skill(s) in $dir/.claude/skills/ to $checkout/agents/skills/: ${linked[*]}."
+    fi
+    for path in "$dir"/.claude/skills/"$SKILL_PREFIX"*; do
+        [[ -L "$path" ]] || continue
+        contains "$(basename "$path")" ${skills[@]+"${skills[@]}"} && continue
+        rm "$path"
+        removed "Removed $path, a skill that does not exist or does not apply."
+    done
+}
+
+# Adds the status hook of a checkout to the main worktree, which reaches every worktree, in place of one of another checkout.
+add_hook() {
+    local file="$MAIN/.claude/settings.local.json" command
+    command="$(hook_command "$1")"
+    has_hook "$MAIN" "$command" && return 0
+    if ! valid_settings "$MAIN"; then
         problem "$file is no valid JSON object, so the status hook is not added. Fix it and re-run."
         return 0
     fi
-    temporary="$(mktemp "$file.XXXXXX")"
-    { [[ -s "$file" ]] && cat "$file" || echo '{}'; } | jq --arg command "$command" --arg marker "$HOOK_MARKER" '
+    mkdir -p "$MAIN/.claude"
+    { if [[ -s "$file" ]]; then cat "$file"; else echo '{}'; fi; } | jq --arg command "$command" --arg marker "$HOOK_MARKER" '
         .hooks = (.hooks // {})
         | .hooks.SessionStart = (
             [(.hooks.SessionStart // [])[]
                 | .hooks = [(.hooks // [])[] | select((.command // "") | contains($marker) | not)]
                 | select(.hooks | length > 0)]
             + [{hooks: [{type: "command", command: $command, timeout: 30, statusMessage: "Checking SNAP status..."}]}])' \
-        > "$temporary"
-    mv "$temporary" "$file"
+        | write "$file"
     changed "Added the status hook to $file."
+}
+
+# Sets up what a worktree needs of the main worktree, without changing the checkout the main worktree points to.
+set_up_main() {
+    local checkout
+    checkout="$(current_checkout "$MAIN")"
+    is_checkout "$checkout" || checkout="$OWN_CHECKOUT"
+    # The branch of the main worktree may not enable SNAP yet, so its links would have no import.
+    if imports_snap "$MAIN" && [[ ! -d "$MAIN/.snap" ]]; then
+        link_layers "$MAIN" "$checkout"
+        link_skills "$MAIN" "$checkout"
+    fi
+    add_hook "$checkout"
 }
 
 # MARK: - Check
 
-check() {
-    if ! imports_snap "$TOP" && [[ -d "$TOP/.snap" ]]; then
-        echo "State: import missing"
-        echo "✗ This project has a .snap/, but its AGENTS.md does not import it, so the session has no instructions of SNAP. Run /snap-setup to add the import, or remove .snap/ if the project does not use SNAP."
-        report_instruction_files
-        exit 1
-    fi
-    if ! imports_snap "$TOP"; then
-        echo "State: not enabled"
-        echo "SNAP is not enabled for this project. /snap-setup enables it."
-        report_instruction_files
-        exit 1
-    fi
-    if [[ ! -d "$TOP/.snap" ]]; then
-        echo "State: not set up here"
-        echo "This project uses SNAP, but it is not set up here. /snap-setup sets it up."
-        report_instruction_files
-        exit 1
-    fi
-
-    local checkout name path suite base
-    local skills=()
-    checkout="$(current_checkout "$TOP")"
-    echo "State: enabled"
-    echo "Checkout: ${checkout:-unknown}"
-    echo "SNAP is enabled for this project, with the checkout ${checkout:-of .snap/}."
-
+check_layers() {
+    local name path
     while IFS= read -r name; do
         [[ -e "$TOP/.snap/$name" ]] || problem ".snap/$name, imported by AGENTS.md, is missing or dangling. Run /snap-setup."
-    done < <(sed -n 's/^@\.snap\/\([^[:space:]]*\).*/\1/p' "$TOP/AGENTS.md")
+    done < <(imported_layers "$TOP")
     for path in "$TOP"/.snap/*; do
         [[ -L "$path" && ! -e "$path" ]] && problem ".snap/$(basename "$path") points to $(readlink "$path"), which does not exist."
     done
+    return 0
+}
 
-    if [[ -z "$checkout" || ! -f "$checkout/agents/AGENTS-global.md" ]]; then
-        problem "The checkout ${checkout:-of .snap/} does not exist. Run /snap-setup to point the project to a checkout."
-    else
-        if [[ -n "$CHECKOUT_ARGUMENT" && "$checkout" != "$CHECKOUT" ]]; then
-            problem "The project points to $checkout, not to $CHECKOUT."
+check_skills() {
+    local checkout="$1" name path base skills=()
+    while IFS= read -r name; do skills+=("$name"); done < <(applying_skills "$checkout" "$TOP")
+    for name in ${skills[@]+"${skills[@]}"}; do
+        [[ -L "$TOP/.claude/skills/$name" ]] || problem "The skill $name has no link in .claude/skills/. Run /snap-setup."
+    done
+    for path in "$TOP"/.claude/skills/"$SKILL_PREFIX"*; do
+        [[ -L "$path" ]] || continue
+        name="$(basename "$path")"
+        if [[ ! -e "$path" ]]; then
+            problem ".claude/skills/$name points to $(readlink "$path"), which does not exist. Run /snap-setup."
+            continue
         fi
-
-        suite=false
-        imports_suite "$TOP" && suite=true
-        while IFS= read -r name; do skills+=("$name"); done < <(applying_skills "$checkout" "$suite")
-        for name in ${skills[@]+"${skills[@]}"}; do
-            [[ -L "$TOP/.claude/skills/$name" ]] || problem "The skill $name has no link in .claude/skills/. Run /snap-setup."
-        done
-        for path in "$TOP"/.claude/skills/"$SKILL_PREFIX"*; do
-            [[ -L "$path" ]] || continue
-            name="$(basename "$path")"
-            if [[ ! -e "$path" ]]; then
-                problem ".claude/skills/$name points to $(readlink "$path"), which does not exist. Run /snap-setup."
-                continue
-            fi
-            base="$(link_base "$path" 3)"
-            if [[ "$base" != "$checkout" ]]; then
-                problem ".claude/skills/$name points to $base, .snap/ to $checkout."
-            elif ! contains "$name" ${skills[@]+"${skills[@]}"}; then
-                problem ".claude/skills/$name is a skill that does not apply to the project. Run /snap-setup."
-            fi
-        done
-
-        if $IS_MAIN && ! has_hook "$TOP" "$(hook_command "$checkout")"; then
-            problem "The status hook of $checkout is missing from .claude/settings.local.json. Run /snap-setup."
+        base="$(link_base "$path" 3)"
+        if [[ "$base" != "$checkout" ]]; then
+            problem ".claude/skills/$name points to $base, .snap/ to $checkout."
+        elif ! contains "$name" ${skills[@]+"${skills[@]}"}; then
+            problem ".claude/skills/$name is a skill that does not apply to the project. Run /snap-setup."
         fi
-    fi
+    done
+}
 
+check_exclude_entries() {
     local entry
     for entry in "${EXCLUDE_ENTRIES[@]}"; do
         grep -qxF "$entry" "$COMMON/info/exclude" 2> /dev/null || problem "$entry is missing from the exclude list of git. Run /snap-setup."
     done
+}
 
+check_enabled() {
+    local checkout
+    checkout="$(current_checkout "$TOP")"
+    if is_checkout "$checkout"; then
+        echo "Checkout: $checkout"
+        echo "SNAP is enabled for this project, with the checkout $checkout."
+        if [[ -n "$CHECKOUT_ARGUMENT" && "$checkout" != "$CHECKOUT" ]]; then
+            problem "The project points to $checkout, not to $CHECKOUT."
+        fi
+        check_skills "$checkout"
+        if $IS_MAIN && ! has_hook "$TOP" "$(hook_command "$checkout")"; then
+            problem "The status hook of $checkout is missing from .claude/settings.local.json. Run /snap-setup."
+        fi
+    else
+        problem "SNAP is enabled for this project, but the checkout ${checkout:-of .snap/} does not exist. Run /snap-setup to point the project to a checkout."
+    fi
+    check_layers
+    check_exclude_entries
     report_instruction_files
     [[ $PROBLEMS -eq 0 ]] && echo "✓ The local files are set up."
+    if is_checkout "$checkout" && needs_approval "$(physical "$FOLDER")" "$checkout"; then report_approval; fi
+}
+
+check() {
+    if imports_snap "$TOP" && [[ -d "$TOP/.snap" ]]; then
+        check_enabled
+    else
+        if imports_snap "$TOP"; then
+            problem "This project uses SNAP, but it is not set up here. /snap-setup sets it up."
+        elif [[ -d "$TOP/.snap" ]]; then
+            problem "This project has a .snap/, but its AGENTS.md does not import it, so a session has no instructions of SNAP. Run /snap-setup to add the import, or remove .snap/ if the project does not use SNAP."
+        else
+            problem "SNAP is not enabled for this project. /snap-setup enables it."
+        fi
+        report_instruction_files
+    fi
     [[ $PROBLEMS -eq 0 ]]
 }
 
@@ -458,32 +498,22 @@ fi
 
 # MARK: - Main
 
-PACKAGE=false
-is_package "$CHECKOUT" && PACKAGE=true
-
 report_instruction_files
-add_lines "$TOP" "$PACKAGE"
-SUITE=false
-imports_suite "$TOP" && SUITE=true
-if ! $IS_MAIN; then
-    # The hook of the main worktree reaches every worktree, so only the main worktree has one.
-    MAIN_CHECKOUT="$(current_checkout "$MAIN")"
-    [[ -n "$MAIN_CHECKOUT" && -f "$MAIN_CHECKOUT/agents/AGENTS-global.md" ]] || MAIN_CHECKOUT="$CHECKOUT"
-    if [[ ! -d "$MAIN/.snap" ]] || ! has_hook "$MAIN" "$(hook_command "$MAIN_CHECKOUT")"; then
-        setup_local "$MAIN" "$MAIN_CHECKOUT" true "$SUITE"
-    fi
-    setup_local "$TOP" "$CHECKOUT" false "$SUITE"
-else
-    setup_local "$TOP" "$CHECKOUT" true "$SUITE"
-fi
+add_lines
+$IS_MAIN || set_up_main
+link_layers "$TOP" "$CHECKOUT"
+link_skills "$TOP" "$CHECKOUT"
+$IS_MAIN && add_hook "$CHECKOUT"
 add_exclude_entries
 
 reset_approval
 
-if needs_approval && declined; then
+answer="approved"
+needs_approval "$TOP" "$CHECKOUT" && answer="$(approval)"
+if [[ "$answer" == "declined" ]]; then
     # Claude Code does not ask again after a declined answer, so no dialog follows.
-    problem "The import of the layers was declined earlier, so the next session loads the skills without the instructions. Run /snap-setup, so the next session asks again."
-elif $CHANGED && needs_approval && ! approved; then
+    report_approval
+elif $CHANGED && [[ "$answer" != "approved" ]]; then
     echo "The next session asks \"Allow external CLAUDE.md file imports?\". Choose \"Yes, allow external imports\", so it loads the layers of $CHECKOUT."
 elif ! $CHANGED && [[ $PROBLEMS -eq 0 ]]; then
     echo "✓ $TOP is set up with $CHECKOUT. Nothing to change."

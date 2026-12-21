@@ -93,7 +93,7 @@ The folder that holds `snap/` and the packages has no files of SNAP. An `AGENTS.
 
 Where `permissions.additionalDirectories` of `.claude/settings.local.json` lists other repositories, as in `snap/`, it adds the git status of each and the problems `setup.sh --check` reports, including each package that is not set up.
 
-It fetches the checkout with a timeout and never pulls. It changes no file. Where the checkout moved, the hook reports the path of the status script it expected.
+It fetches the checkout and the listed repositories with a timeout and never pulls. It changes no file. Where the checkout moved, the hook reports the path of the status script it expected.
 
 ## Behavior of Claude Code
 

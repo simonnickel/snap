@@ -31,8 +31,7 @@ of `snap/` the script lies in. Its session starts in a worktree of its own, deta
 checkout, so the session reads the instructions and the skills of that commit, while the main checkout and the
 sessions of other projects keep reading theirs. A change to the pipeline is tested by committing it, such as on a
 branch, and naming the commit in an option. An `AGENTS.md` of `snap/` without the import of `.snap/` would leave the
-session without instructions, so `run` rejects such a commit before any run starts. It also needs the main checkout of
-`snap/` to be set up, since setting up a worktree would otherwise point the main checkout to the worktree of the run.
+session without instructions, so `run` rejects such a commit before any run starts.
 
 The item belongs to the repository of the checkout the script is started from. The session gets access to the main
 checkout of that repository with `--add-dir`, and the appended system prompt names it, so the run reads its input there
@@ -193,8 +192,6 @@ def run(arguments):
         sys.exit("experiment.py: no `claude` on the PATH")
     current = git(SNAP, "rev-parse", "HEAD").strip()
     snap_main = main_worktree(SNAP)
-    if not os.path.isdir(os.path.join(snap_main, ".snap")):
-        sys.exit(f"experiment.py: {snap_main} is not set up. Run its agents/setup.sh first.")
     item_main = main_worktree(root)
     of_snap = git(root, "rev-parse", "--path-format=absolute", "--git-common-dir") == \
         git(SNAP, "rev-parse", "--path-format=absolute", "--git-common-dir")

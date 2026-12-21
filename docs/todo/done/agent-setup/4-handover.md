@@ -8,7 +8,7 @@
 - `agents/setup/snap-setup/scripts/setup-project.sh` holds every rule of a set-up project. `snap-setup`, `setup.sh`, `snap-pipeline-branch` and the status all use it, so they agree on what a broken project is.
   - It adds committed lines at the top of the project's `AGENTS.md` that import the layers through `.snap/`. The import of the suite layer is part of them only in a package of the suite, told by its `origin` matching `packages.json`.
   - It creates local files, listed in `.git/info/exclude`: `.snap/` with a link for each layer into the checkout, a link in `.claude/skills/` for each skill next to the project's own skills, and in the main worktree a `SessionStart` hook in `.claude/settings.local.json` that runs `agents/setup/status.sh` of the checkout.
-  - In a worktree it sets up the worktree's own local files, and those of the main worktree where missing.
+  - In a worktree it sets up the worktree's own local files. In the main worktree it adds the hook, and the links where they are missing and its `AGENTS.md` imports them.
   - It resets a declined approval of the external imports in `~/.claude.json`, unless `--keep-approval` is given, and reports a `CLAUDE.md` that keeps `AGENTS.md` from loading.
   - With `--check`, it reports the state of a folder and each broken local file without changing anything.
 - `agents/setup/status.sh`, moved from `agents/workspace/`, reports at the start of a session for a project that is not enabled, one whose import is missing, one that is not set up here and an enabled one. For an enabled project, it adds the checkout, whether it is behind its remote after a fetch with a timeout, the state of the approval and every broken local file. Where the local settings give access to other repositories, as in `snap/`, it adds their git status and the problems of `setup.sh --check`.
@@ -57,7 +57,7 @@
 ### Execution
 
 - **How does setup.sh --check tell a package apart?** `setup-project.sh --check-package`.
-- **How do status.sh and setup.sh read the result of --check?** Lines `State: <state>` and `Checkout: <path>` at the start of the output.
+- **How do status.sh and setup.sh read the result of --check?** `setup.sh` lists the lines that start with ✗, and `status.sh` reads the line `Checkout: <path>`.
 - **Which layers does setup-project.sh link?** The global layer, the suite layer in a package, and every layer that the `AGENTS.md` of the worktree imports from `.snap/`.
 - **Which parent folders count for an instruction file that keeps AGENTS.md out?** Every parent folder, apart from `~/.claude/CLAUDE.md` and the committed files of the main worktree for a worktree below it.
 
