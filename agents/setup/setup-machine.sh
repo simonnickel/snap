@@ -4,7 +4,8 @@ set -euo pipefail
 # Sets up a machine for SNAP with the checkout it runs from, as described in snap/docs/suite/agent-setup.md.
 # Run by the user, once per machine and after a skill is added or removed:
 # - Links the skill snap-setup-project into ~/.claude/skills/ and adds the status hook to ~/.claude/settings.json.
-# - Sets up snap/ and every package next to it with setup-project.sh.
+# - Sets up snap/ and every package next to it with setup-project.sh, since their links are local and missing in a
+#   clone. This saves running the skill snap-setup-project in each of them.
 # - Gives sessions in snap/ access to the packages.
 # Usage: setup-machine.sh [--check]
 #   --check  Report what differs from the expected setup without changing anything.
