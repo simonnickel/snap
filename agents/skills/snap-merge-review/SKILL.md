@@ -1,0 +1,34 @@
+---
+name: snap-merge-review
+description: Support the user in reviewing a branch of the current project before merging it. Sets the branch up so the user can tick off parts of its change in a Git client by staging them, and commits the fixes agreed in the conversation on the branch. Use for requests to set up a merge review or to prepare a branch for the user to review. Not for a review by the agent.
+argument-hint: <branch>
+---
+
+The user reviews the change in a worktree of its own, the review worktree, between the two phases. Fixes are discussed in the conversation.
+
+## Fixes
+
+A fix the user agrees to during the review goes to both worktrees:
+
+- Apply it in the review worktree and leave it unstaged, so the user sees it there.
+- Make the same change in the worktree of the branch and commit it there without asking, as described in `snap/docs/conventions/git.md`.
+- Check that the files of the review worktree match the branch. If they differ through an edit of the user, ask whether to commit it as well.
+
+## Phase 1: Set up
+
+- Take the start commit of the change from the conversation, or else the commit where the branch diverged from the default branch.
+- If the branch has no worktree, create one as described in `snap/docs/conventions/git.md`. The fixes are committed there.
+- Create the review worktree, a detached worktree of the branch in `.worktrees/<branch>-review` of the main worktree.
+- In the review worktree, run `git reset -N <start commit>`, so the whole change is unstaged and new files show as a diff.
+- Check that nothing is staged and that the files match the branch.
+- Report the path of the review worktree to open in the Git client, that staging a part ticks it off and that nothing is committed there. Name the worktree of the branch as the place the fixes are committed.
+
+## Phase 2: Finish
+
+- Once the user ends the review, check for a last time that the files match the branch.
+- Ask before removing the review worktree, since the ticks are lost with it.
+
+## Constraints
+
+- Never changes what is staged in the review worktree.
+- Does not merge or push.
