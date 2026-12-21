@@ -69,8 +69,8 @@ The links of `.snap/` point outside the repository, so Claude Code asks once to 
 
 `snap/` holds its layers and skills in its own repository, so it commits its whole setup:
 
-- `AGENTS.md` states that the repository is set up through its committed files and imports both layers from inside the repository.
-- `CLAUDE.md` imports `@AGENTS.md`. It keeps the `AGENTS.md` of the workspace folder from loading, so a session of `snap/` reads no layers of another checkout.
+- `AGENTS.md` imports both layers from inside the repository.
+- `CLAUDE.md` imports `@AGENTS.md` and states that the repository is set up through its committed files, which the check of `~/.claude/CLAUDE.md` relies on. It keeps the `AGENTS.md` of the workspace folder from loading, so a session of `snap/` reads no layers of another checkout.
 - `.claude/skills` as a relative link to `../agents/skills`.
 - `.claude/settings.json` with the status hook.
 
