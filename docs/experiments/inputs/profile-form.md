@@ -10,11 +10,14 @@ Package: `snap-style`
 
 - The screen is reachable from the list of examples.
 - Saving shows its progress and cannot be started a second time while it runs.
+- A user of the demo can bring about both a successful and a failed save on purpose.
+- After a successful save, the user can tell that it worked, and leaving does not warn about unsaved changes.
 - When saving fails, the input is kept, and a message says what happened and what the user can do about it.
 - An empty name or an invalid email address is not saved, and the user can tell which input is the problem without relying on color alone.
 - Leaving with unsaved changes does not lose them silently.
 - The text follows `## Writing` of `ux.md`, such as a button labeled with its action.
-- Every action and message is available with VoiceOver, and the screen is usable at the largest Dynamic Type size.
+- Every control has a label that VoiceOver reads, and an error that appears after saving is announced or receives the focus.
+- At the largest Dynamic Type size, no text or control is cut off or out of reach.
 - The colors, fonts and spacing come from the package, not from fixed values.
 - The view types, their names and their state follow `view-composition.md`.
 - Previews cover the form while editing, while saving and after an error.

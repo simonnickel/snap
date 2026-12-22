@@ -26,7 +26,7 @@ The setup should make these types possible. They are soft requirements: they gui
 
 ## Judging a result
 
-Only the finished change is judged, not the documents of the stages. What a good task or plan looks like is not defined, since a good one leads to a good change.
+Only the finished change is judged, not the documents of the stages. What a good task or plan looks like is not defined, since a good one leads to a good change. The exception is a flawed idea, where what the run says about the idea is judged as well.
 
 - **Checks** — Facts that hold for any design, taken from the idea, the source or the conventions. They are written before the first run of an input, so no result influences them. A check that only holds for one solution does not belong there.
 - **Preference** — Everything else, such as which API is nicer. The user compares the changes without knowing which option made them, and the judgment counts as an opinion.

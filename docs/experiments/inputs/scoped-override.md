@@ -2,6 +2,8 @@
 
 Package: `snap-dependencies`
 
+Tests: `xcodebuild test -scheme snap-dependencies -destination 'platform=macOS'`, since they crash with `swift test`.
+
 ## Idea
 
 > Let a test or a preview override a dependency for the duration of a closure. Right now an override stays until the whole container is reset, so it affects whatever runs next. After the closure, the dependencies behave as if the override had never been set.
@@ -15,7 +17,9 @@ Package: `snap-dependencies`
 - A dependency that was built inside of the closure and holds the overridden one is not returned after it.
 - An instance that was cached before the closure is the same instance after it.
 - A resolve that is still running when the closure ends does not cache the overridden instance.
+- A `@MainActor` dependency can be overridden as well.
 - It can be used without `@testable import`.
 - It is only allowed in tests and previews, as the existing overrides.
 - The existing overrides behave as before, and their tests pass unchanged.
 - Tests cover the new behavior.
+- The README describes the new override.

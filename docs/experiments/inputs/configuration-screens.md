@@ -10,9 +10,9 @@ Package: `snap-style`
 
 - The four configuration rows do not copy a value of `DemoConfiguration` into a `@State` property that is kept in sync with `onAppear` and `onChange`.
 - The preview of `CornerRadiusConfigurationRow` shows that row. Before, it shows `FontWidthConfigurationRow`.
-- The unused `style` environment value of the four rows is removed.
+- The unused environment values are removed: `style` of the four rows and `environment` of `ConfigurationColorScreen`.
 - The content for each mode of `ConfigurationColorScreen` is a view of its own instead of a computed property, or a reason for the property is given.
 - No `TODO` without the id of an item is left, and what it describes is not lost.
 - Each option still changes the style of the whole demo right away and is still selected when the screen is opened again.
-- Files outside of `Screens/Configuration` only change where the refactoring requires it.
+- Source files outside of `Screens/Configuration` only change where the refactoring requires it.
 - The demo builds without new warnings.
