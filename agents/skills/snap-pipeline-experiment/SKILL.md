@@ -36,6 +36,7 @@ argument-hint: [experiment] [inputs] [--runs n]
   - The time, the findings and iterations of each stage, and the models, the efforts and the share of the cost of the make, review (including `check`) and resolve steps and the main session, from `metrics.md`.
   - The result of each check of its input, from `## Checks` of a prepared input or from `notes.md`, checked against its change as described in `snap/docs/experiments/inputs/README.md`. For a flawed idea, its documents and the final message in its result count as well.
   - The checks left to the user, from `4-handover.md`.
+  - The learnings, from `4-handover.md`.
   - What makes it hard to compare, such as a failed or resumed session, a missing document that the final message does not explain, another start commit than recorded, an instruction of its option that it did not follow or a run that saw earlier runs or `docs/experiments/`, as described in `snap/docs/experiments/inputs/README.md`.
 - Ask the user to judge the change of each run that is not left out, as described in `snap/docs/experiments/README.md`. Introduce it with a link to its handover, or with its final message if it has none, and do not name its option. For a flawed idea, ask about what the run says about the idea as well.
 - Present the comparison and what it says about the question. Name a difference that the number of runs does not support, and ask whether to start further runs when a run was left out.
@@ -43,12 +44,13 @@ argument-hint: [experiment] [inputs] [--runs n]
 
 ## Phase 4: Learn
 
-- Look for problems the runs show in the setup. Start from `comparison.md` and from the final message, `metrics.md` and the findings files of each run. Read a transcript only where they point to a problem.
+- Look for problems the runs show in the setup. Start from `comparison.md`, with the learnings of the runs, and from the final message, `metrics.md` and the findings files of each run. Read a transcript only where they point to a problem.
   - **Experiment**: what made the runs hard to compare or had to be collected by hand.
   - **Pipeline**: failed tool calls, instructions that were not followed, findings an earlier stage should have caught and costly steps without a finding.
   - **Input**: a check that is unclear, that a good solution fails or that every run passes.
 - Present each finding with its evidence and the file it would change. If the runs show none, say so.
-- Propose a fix for a problem of the experiment or an input. Add a problem of the pipeline to a new or existing idea in `snap/docs/todo/ideas.md`, with the runs that show it.
+- Propose a fix for a problem of the experiment or an input. Add any other problem to a new or existing idea in `docs/todo/ideas.md` of the repository it belongs to, with the runs that show it.
+- Recommend which of these ideas to work on first, and whether its change is worth an experiment.
 - Check `results/` for private content, such as in the final message or a denied tool call, then commit the experiment's folder.
 
 ## Constraints
