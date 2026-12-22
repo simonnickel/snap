@@ -15,10 +15,10 @@ The change is defined in `snap/agents/workflow/pipeline/pipeline-overview.md`.
   - Read `snap/agents/workflow/pipeline/pipeline-overview.md`, `snap/agents/workflow/recording-decisions.md` and the stage's definition in `snap/agents/workflow/pipeline/stages/`.
   - Read the stage's output, as its definition describes, including the findings of earlier reviews in its document, and the documents of the earlier stages.
   - For the Task stage, look up whether each item the task waits for is in `done/`.
-- For the Execution stage, or without an item, read the change and the code around it that is needed to understand it.
-- For the Execution stage:
+- For the Execution stage, or without an item:
+  - Read the change and the code around it that is needed to understand it.
   - Build and run the tests.
-  - Do every check of the plan's `## Verification`.
+- For the Execution stage, do every check of the plan's `## Verification`.
 
 ## Phase 2: Analyze
 
@@ -27,7 +27,10 @@ The change is defined in `snap/agents/workflow/pipeline/pipeline-overview.md`.
   - For an item, the document of the stage as written content.
   - For the Execution stage, or without an item, the change: its code and the written content it changes.
   - For the Handover stage, the uncommitted changes, such as the removed mentions of the item.
-- For an item, go through the shared review criteria of `snap/agents/workflow/pipeline/pipeline-overview.md` and the review criteria of the stage's definition, and collect a finding for each one that applies.
+- Go through each criterion of these lists and collect a finding for each problem it applies to:
+  - The criteria of `snap/docs/conventions/review.md` for the kind of subject, code or written content.
+  - For an item, the shared review criteria of `snap/agents/workflow/pipeline/pipeline-overview.md` and the review criteria of the stage's definition.
+- Confirm a suspected problem in code by running it, where possible without changing the project.
 - Record a problem that several criteria find only once.
 - Leave out a finding that is already recorded, as described in `snap/agents/workflow/recording-findings.md`.
 
