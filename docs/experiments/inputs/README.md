@@ -52,6 +52,18 @@ Results are compared only within an experiment, since the models, the tools, the
 - Replace an input with a new one of the same category when its change has been made in the suite, or when the conventions have changed what it asks for.
 - Prefer a change that is not planned in the suite, so the input stays usable for long.
 
+### Finding a new input
+
+1. Collect three to five candidates from the source of the packages, and include the current input.
+2. Drop a candidate when an item in a TODO list suggests its solution.
+3. Try out what the remaining candidates claim in a copy outside of the repositories, such as reproducing a bug. Look for related errors the idea does not mention, since they make good checks.
+4. Check that the package builds and its tests pass before the change, and note the command when it is not the usual one.
+5. Compare the candidates by the criteria. Give the reason for the choice and for each rejected candidate in the commit message.
+6. Write the checks as facts. A check that a different but good solution would fail describes a design, so rewrite it.
+7. Let a subagent without the conversation review the idea and its checks.
+
+After the first experiment with an input, replace it or sharpen its checks when every run passes all of them, or when they do not tell the runs apart.
+
 ## Starting a run
 
 - Start every run of a change from the same commit of its repository.
