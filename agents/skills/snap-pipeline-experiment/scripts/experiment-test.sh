@@ -41,6 +41,8 @@ CLAUDE
         grep -qF -- "--model claude-opus-5-6 --effort medium" <<< "$(tr '\n' ' ' < "$ROOT/bin/arguments")"
     check "A run reports its result as JSON" \
         grep -qF -- "--output-format json" <<< "$(tr '\n' ' ' < "$ROOT/bin/arguments")"
+    check "A run is told not to read the inputs and results of experiments" \
+        grep -qF "Do not read or search \`docs/experiments/\`" "$ROOT/bin/arguments"
     check "A run starts without hooks" grep -qxF '{"disableAllHooks": true}' "$ROOT/bin/arguments"
 
     git -C "$SNAP" worktree add -q -b without-import "$SNAP/.worktrees/without-import"

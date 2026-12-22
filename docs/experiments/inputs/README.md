@@ -53,3 +53,4 @@ Results are compared only within an experiment, since the models, the tools, the
 
 - Start every run of a change from the same commit of its repository.
 - Pass only the text of the idea to the run, not its heading or this document.
+- A run must not read `docs/experiments/`, since it shows what the inputs test and how earlier runs solved them. `experiment.py` tells it so. Afterwards, search its transcripts, including the ones of its subagents, for a sentence that only this folder contains, other than the idea itself, and repeat a run that has one.

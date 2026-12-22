@@ -44,14 +44,15 @@ an item of `snap/`, so its worktree holds the pipeline under test, and from the 
 script is started from otherwise. For an item of `snap/`, the script rejects an input that names an item whose folder is
 committed in the main worktree but missing at the commit under test, since the item's branch would hold no task.
 
-The autonomous mode, the checkout and the start commit of the item and the option's instructions are appended to the
-system prompt, so they do not become part of the item. Claude Code records the appended system prompt with the session
-and sends it again when the session is resumed, until the conversation is compacted, so a run resumed after a
-compaction loses them. The record of a run is written before the session starts, so a run that is interrupted or still
-running is part of the experiment. It holds `pipeline`, the commit the run read, next to `commit`, the commit the
-item's branch starts from. Calls from different commits can add to the same experiment, as long as they start from the
-same working tree, since the folder of the experiment is the one of that working tree. A call from another checkout
-needs the folder copied there and back, or committed, or it starts an experiment of its own under the same name.
+The autonomous mode, the checkout and the start commit of the item, the rule not to read `docs/experiments/` and the
+option's instructions are appended to the system prompt, so they do not become part of the item. Claude Code records
+the appended system prompt with the session and sends it again when the session is resumed, until the conversation is
+compacted, so a run resumed after a compaction loses them. The record of a run is written before the session starts, so
+a run that is interrupted or still running is part of the experiment. It holds `pipeline`, the commit the run read,
+next to `commit`, the commit the item's branch starts from. Calls from different commits can add to the same
+experiment, as long as they start from the same working tree, since the folder of the experiment is the one of that
+working tree. A call from another checkout needs the folder copied there and back, or committed, or it starts an
+experiment of its own under the same name.
 
 The branch of a run is the local `pipeline/` branch whose committed `metrics.md` names its session.
 """
@@ -173,7 +174,8 @@ def run_instructions(checkout, commit, instructions):
             f"`{checkout}`, which is the working folder of the item: read its input there, and create the item's branch "
             f"and worktree in it, as `snap-pipeline-branch` describes, with the branch starting from the commit "
             f"`{commit}`. Start a new branch, even if a worktree already works on the item. Follow the skills as "
-            "written, without asking.")
+            "written, without asking. Do not read or search `docs/experiments/` of `snap/`, in any checkout, and tell "
+            "each subagent the same: it holds the inputs and the results of experiments, which would change the result.")
     return text + (f"\n\n{instructions}" if instructions else "")
 
 
