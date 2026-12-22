@@ -15,11 +15,20 @@ The setup should make these types possible. They are soft requirements: they gui
 | Models per step | Is a smaller model enough for some steps, such as reviews? | A model and an effort per step of a run |
 | Structure of the pipeline | Is each stage and each round of reviews worth its cost? | Runs that skip or limit a part of the pipeline |
 | Instructions | Does a rule, a convention or a skill improve the result? | Runs with another version of the instructions, or without a part of them |
-| Detail of the input | How much does a detailed task improve the result over an idea? | The same change as an idea, a draft and a task |
+| Detail of the input | How much does a detailed task improve the result over an idea? | The same change as an idea and as a task, such as one an earlier run wrote |
 | Repeatability | How much do the results of the same option differ? | Several runs of the same option |
 | Documentation of a package | Can an agent use a package correctly from its documentation alone? | Runs that see the documentation of a package, but not its source |
 
 ## Comparing options
 
 - An option differs from the baseline in one thing, so a difference can be explained.
-- The results come first: the known problems solved, the new problems introduced and the checks left to the user. Cost and time come second.
+- The results come first, as described in [Judging a result](#judging-a-result). Cost and time come second.
+
+## Judging a result
+
+Only the finished change is judged, not the documents of the stages. What a good task or plan looks like is not defined, since a good one leads to a good change.
+
+- **Checks** — Facts that hold for any design, taken from the idea, the source or the conventions. They are written before the first run of an input, so no result influences them. A check that only holds for one solution does not belong there.
+- **Preference** — Everything else, such as which API is nicer. The user compares the changes without knowing which option made them, and the judgment counts as an opinion.
+
+New problems a change introduces and checks left to the user count as well.

@@ -30,10 +30,11 @@ argument-hint: [experiment] [inputs] [--runs n]
   - The input, the commits, the version of Claude Code and the branch.
   - The cost, from its result. If the result is empty or the run was resumed, take the cost from `metrics.md` and state its unit, which differs.
   - The time, the findings and iterations of each stage, and the models, the efforts and the share of the cost of the make, review (including `check`) and resolve steps and the main session, from `metrics.md`.
+  - The result of each check in `## Checks` of its input, for an input of `docs/experiments/inputs/`, checked against its change.
   - The checks left to the user, from `4-handover.md`.
   - What makes it hard to compare, such as a failed or resumed session, a missing document, another start commit than recorded, an instruction of its option that it did not follow or a run that read `docs/experiments/`, as described in `docs/experiments/inputs/README.md`.
+- Ask the user to judge the handovers and changes of the runs, with a link to each handover and without naming the option of a run.
 - Present the comparison and what it says about the question. Name a difference that the number of runs does not support.
-- Ask the user to judge the handovers and changes of the runs, with a link to each handover.
 - Record the judgment in `notes.md`.
 - Check `results/` for private content, such as in the final message or a denied tool call, then commit the experiment's folder.
 

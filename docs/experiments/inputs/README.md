@@ -2,7 +2,10 @@
 
 Inputs for the runs of `snap-pipeline-experiment`. The categories they cover are stable, while an input is replaced when it no longer fits. They are not part of the TODO list, and their results are not merged.
 
-Each file holds the idea for one change: what to change, in a few sentences.
+Each file holds one change:
+
+- **`## Idea`** — What to change, in a few sentences. It is the only part a run gets.
+- **`## Checks`** — What the result of a run is checked against, as described in [Judging a result](../README.md#judging-a-result).
 
 ## Choosing inputs
 
