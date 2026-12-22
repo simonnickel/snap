@@ -1,6 +1,6 @@
 ---
 name: snap-merge-review
-description: Support the user in reviewing a branch of the current project before merging it. Sets the branch up so the user can tick off parts of its change in a Git client by staging them, and commits the fixes agreed in the conversation on the branch. Use for requests to set up a merge review or to prepare a branch for the user to review. Not for a review by the agent.
+description: Support the user in reviewing a branch of the current project before merging it. Sets the branch up so the user can stage the parts of its change they have reviewed in a Git client, and commits the fixes agreed in the conversation on the branch. Use for requests to set up a merge review or to prepare a branch for the user to review. Not for a review by the agent.
 argument-hint: <branch>
 ---
 
@@ -21,18 +21,18 @@ A fix outside the scope of the branch is a change of its own. Ask whether to com
 
 ## Phase 1: Set up
 
-- If the review worktree exists, continue the review in it and skip the rest of this phase, since resetting it would lose the ticks.
+- If the review worktree exists, continue the review in it and skip the rest of this phase, since resetting it would lose what is staged.
 - Take the start commit of the change from the conversation, or else the commit where the branch diverged from the default branch.
 - If the branch has no worktree, create one as described in `snap/docs/conventions/git.md`. The fixes are committed there.
 - Create the review worktree, a detached worktree of the branch in `.worktrees/<branch>-review` of the main worktree.
 - In the review worktree, run `git reset -N <start commit>`, so the whole change is unstaged and new files show as a diff.
 - Check that nothing is staged and that the files match the branch.
-- Report the path of the review worktree to open in the Git client, that staging a part ticks it off and that nothing is committed there. Name the worktree of the branch as the place the fixes are committed.
+- Report the path of the review worktree to open in the Git client, that staging marks a part as reviewed and that nothing is committed there. Name the worktree of the branch as the place the fixes are committed.
 
 ## Phase 2: Finish
 
 - Once the user ends the review, check for a last time that the files match the branch.
-- Ask before removing the review worktree, since the ticks are lost with it.
+- Ask before removing the review worktree, since what is staged is lost with it.
 
 ## Constraints
 
