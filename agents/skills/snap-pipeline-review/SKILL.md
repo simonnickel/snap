@@ -30,6 +30,7 @@ The change is defined in `snap/agents/workflow/pipeline/pipeline-overview.md`.
 - Go through each criterion of these lists and collect a finding for each problem it applies to:
   - The criteria of `snap/docs/conventions/review.md` for the kind of subject, code or written content.
   - For an item, the shared review criteria of `snap/agents/workflow/pipeline/pipeline-overview.md` and the review criteria of the stage's definition.
+- Without an item, if the change contains the documents of one, check that it meets each requirement of the task.
 - Confirm a suspected problem in code by running it, where possible without changing the project.
 - Record a problem that several criteria find only once.
 - Leave out a finding that is already recorded, as described in `snap/agents/workflow/recording-findings.md`.
