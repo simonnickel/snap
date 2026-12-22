@@ -18,13 +18,9 @@ Skip what is unlikely to matter in another session.
 
 ## Phase 2: Place
 
-- Determine where each candidate belongs, following the loaded documentation conventions. Without them, propose a location.
+- Determine where each candidate belongs, following `snap/docs/documentation.md`.
 - Read each target and compare the candidate with it, following the content checks in `snap/docs/conventions/review.md`.
 
 ## Phase 3: Present
 
-Present findings. State for each finding its target and the evidence from the conversation.
-
-## Constraints
-
-- If nothing meaningful was learned, say so. Do not invent improvements.
+Present findings. State for each finding its target and the evidence from the conversation. If there are no findings, say so.
