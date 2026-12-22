@@ -39,6 +39,15 @@ argument-hint: [experiment] [inputs] [--runs n]
 - Ask the user to judge the change of each run that is not left out, as described in `snap/docs/experiments/README.md`. Introduce it with a link to its handover, or with its final message if it has none, and do not name its option. For a flawed idea, ask about what the run says about the idea as well.
 - Present the comparison and what it says about the question. Name a difference that the number of runs does not support, and ask whether to start further runs when a run was left out.
 - Record the judgment in `notes.md`.
+
+## Phase 4: Learn
+
+- Look for problems the runs show in the setup. Start from `comparison.md` and from the final message, `metrics.md` and the findings files of each run. Read a transcript only where they point to a problem.
+  - **Experiment**: what made the runs hard to compare or had to be collected by hand.
+  - **Pipeline**: failed tool calls, instructions that were not followed, findings an earlier stage should have caught and costly steps without a finding.
+  - **Input**: a check that is unclear, that a good solution fails or that every run passes.
+- Present each finding with its evidence and the file it would change. If the runs show none, say so.
+- Propose a fix for a problem of the experiment or an input. Add a problem of the pipeline to a new or existing idea in `snap/docs/todo/ideas.md`, with the runs that show it.
 - Check `results/` for private content, such as in the final message or a denied tool call, then commit the experiment's folder.
 
 ## Constraints
