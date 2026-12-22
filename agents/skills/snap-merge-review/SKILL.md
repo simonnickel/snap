@@ -12,11 +12,13 @@ A fix the user agrees to during the review goes to both worktrees:
 
 - Apply it in the review worktree and leave it unstaged, so the user sees it there.
 - Make the same change in the worktree of the branch and commit it there without asking.
-- Commit each fix as a commit of its own, also where `### Amending` of `snap/docs/conventions/git.md` would amend, so the history keeps the reviewed change apart from the fixes of the review.
+- Do not amend a commit from before the review, even where `### Amending` of `snap/docs/conventions/git.md` would, so the history keeps the reviewed change apart from the fixes of the review.
+  - A commit from before the review is one the branch had when the review worktree was created. The oldest entry of the reflog of the review worktree names it.
 - Check that the files of the review worktree match the branch. If they differ through an edit of the user, ask whether to commit it as well.
 
 ## Phase 1: Set up
 
+- If the review worktree exists, continue the review in it and skip the rest of this phase, since resetting it would lose the ticks.
 - Take the start commit of the change from the conversation, or else the commit where the branch diverged from the default branch.
 - If the branch has no worktree, create one as described in `snap/docs/conventions/git.md`. The fixes are committed there.
 - Create the review worktree, a detached worktree of the branch in `.worktrees/<branch>-review` of the main worktree.
