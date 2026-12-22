@@ -55,6 +55,10 @@ test_enabling() {
     check "A project outside the suite gets no suite skill" not test -e "$project/.claude/skills/snap-suite-audit"
 
     project="$WORKSPACE/not-enabled"
+    echo "Text" > "$project/CLAUDE.md"
+    run "$SETUP_PROJECT" --check "$project"
+    check "A CLAUDE.md of a project without SNAP is not reported" lacks "keeps AGENTS.md from loading"
+    rm "$project/CLAUDE.md"
     git -C "$project" worktree add -q -b enable "$project/.worktrees/enable"
     run "$SETUP_PROJECT" "$project/.worktrees/enable"
     check "A worktree is enabled" test -L "$project/.worktrees/enable/.snap/AGENTS-global.md"

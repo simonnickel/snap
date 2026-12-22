@@ -345,12 +345,12 @@ check() {
 
     if imports_snap; then
         problem "This project uses SNAP, but it is not set up here. /snap-setup-project sets it up."
+        report_instruction_files
     elif [[ -d "$TOP/.snap" ]]; then
         problem "This project has a .snap/, but its AGENTS.md does not import it, so a session has no instructions of SNAP. Run /snap-setup-project to add the import, or remove .snap/ if the project does not use SNAP."
     else
         problem "SNAP is not enabled for this project. /snap-setup-project enables it."
     fi
-    report_instruction_files
 }
 
 # MARK: - Setup
