@@ -249,6 +249,9 @@ add_import() {
 
 report_missing_layers() {
     local name
+    if ! imported_layers | grep -xF "AGENTS-global.md" > /dev/null; then
+        problem "AGENTS.md does not import the global layer. Add @.snap/AGENTS-global.md at its top and commit it."
+    fi
     while IFS= read -r name; do
         [[ -f "$CHECKOUT/agents/$name" ]] || problem "AGENTS.md imports .snap/$name, which $CHECKOUT does not have."
     done < <(imported_layers)

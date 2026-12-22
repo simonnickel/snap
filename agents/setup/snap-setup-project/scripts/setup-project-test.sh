@@ -148,6 +148,11 @@ test_repair() {
     rm "$CORE/CLAUDE.md"
     rm "$WORKSPACE/CLAUDE.md"
 
+    echo "@.snap/AGENTS-suite.md" > "$STYLE/AGENTS.md"
+    run "$SETUP_PROJECT" --check "$STYLE"
+    check "A missing import of the global layer is reported" has "AGENTS.md does not import the global layer"
+    git -C "$STYLE" checkout -q AGENTS.md
+
     echo "@.snap/AGENTS-gone.md" >> "$STYLE/AGENTS.md"
     run "$SETUP_PROJECT" --check "$STYLE"
     check "An import the checkout does not have is reported" has "AGENTS.md imports .snap/AGENTS-gone.md"
