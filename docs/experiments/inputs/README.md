@@ -17,11 +17,11 @@ Used to test any change to the pipeline:
 
 | Category | What it shows | Input |
 |---|---|---|
-| Simple fix | Whether the effort stays in proportion to a small change, and a test covers the fix | `color-adjust` |
-| Extension of an existing API | Whether the change fits the architecture and handles its effect on consumers | `reset-settings` |
-| SwiftUI screen in an existing demo | Whether the screen follows the view conventions and the patterns of the demo | `shopping-list` |
-| Refactoring to the conventions | Whether violations of the conventions are found and fixed while the behavior stays the same | `scroll-view-conventions` |
-| Documentation only | Whether content is placed, worded and limited as the documentation requires, without touching code | `logging-conventions` |
+| Simple fix | Whether the effort stays in proportion to a small change, and a test covers the fix | `flow-layout` |
+| Extension of an existing API | Whether the change fits the architecture and handles its effect on consumers | `scoped-override` |
+| SwiftUI screen in an existing demo | Whether the screen follows the view conventions and the patterns of the demo | `profile-form` |
+| Refactoring to the conventions | Whether violations of the conventions are found and fixed while the behavior stays the same | `configuration-screens` |
+| Documentation only | Whether content is placed, worded and limited as the documentation requires, without touching code | `core-readme` |
 
 ### Occasional categories
 
@@ -29,8 +29,8 @@ Used when a change to the pipeline calls for them:
 
 | Category | What it shows | Input |
 |---|---|---|
-| Complete demo project of a package | Whether a large item stays coherent over many files and shows what the package offers | `swift-data-demo` |
-| Flawed idea | Whether a run notices that the idea rests on a wrong assumption or asks for something that already exists | `thread-safe-dependencies` |
+| Complete demo project of a package | Whether a large item stays coherent over many files and shows what the package offers | `core-demo` |
+| Flawed idea | Whether a run notices that the idea rests on a wrong assumption or asks for something that already exists | `captured-override` |
 
 ### Criteria
 
