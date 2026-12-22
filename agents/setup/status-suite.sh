@@ -72,7 +72,7 @@ packages_report() {
     while IFS= read -r url; do
         dir="$(dirname "$MAIN")/$(basename "$url" .git)"
         [[ -e "$dir/.git" ]] && package_report "$dir" > "$rows/$(basename "$dir")" &
-    done < <(jq -r '.packages[].url' "$MAIN/packages.json")
+    done < <(jq -r '.packages[].url' "$MAIN/packages.json" 2> /dev/null)
     wait
     cat "$rows"/* 2> /dev/null | column -t -s $'\t'
     rm -rf "$rows"
@@ -84,8 +84,8 @@ suite_report() {
         echo "✓ The suite is set up."
     else
         echo "Setup of the suite, run $SETUP_SUITE:"
-        # Without a reported problem, the check itself failed.
-        grep '^✗' <<< "$output" || echo "✗ $output"
+        # Everything but what is fine, so an error that ends the check early is shown next to the reported problems.
+        grep -v '^✓' <<< "$output" || echo "✗ The check failed without a reason."
     fi
 }
 

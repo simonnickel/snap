@@ -85,7 +85,10 @@ ensure_clone() {
 set_up_repository "$CHECKOUT"
 
 PACKAGES=()
-urls="$(jq -r '.packages[].url' "$CHECKOUT/packages.json")"
+if ! urls="$(jq -r '.packages[].url' "$CHECKOUT/packages.json" 2> /dev/null)"; then
+    problem "$CHECKOUT/packages.json could not be read, so the packages are unknown. Fix it and re-run."
+    exit 1
+fi
 while IFS= read -r url <&3; do
     dir="$WORKSPACE/$(basename "$url" .git)"
     ensure_clone "$url" "$dir" || continue

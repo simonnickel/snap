@@ -64,6 +64,7 @@ test_packages() {
     echo '{' > "$SNAP/packages.json"
     run "$SETUP_SUITE" --check
     check "An unreadable packages.json fails instead of counting as no packages" fails
+    check "It is reported as a problem" has "✗ $SNAP/packages.json could not be read"
     git -C "$SNAP" checkout -q packages.json
 }
 
