@@ -30,7 +30,7 @@ Loaded in every project that enables SNAP, as described in `snap/docs/suite/agen
   - **`snap/agents/workflow/pipeline/pipeline-overview.md`** — Imported by `AGENTS-global.md`. Describes the stages an item of the TODO list moves through and links to the definitions of the stages, which are read when needed.
   - **`snap/agents/workflow/resolving-findings.md`** — Imported by `AGENTS-global.md`. How to resolve the findings of a review, in a skill or in a conversation.
 - **`snap/agents/skills/`** — Recurring multi-step workflows.
-- **`snap/agents/setup/`** — The setup of SNAP on a machine and in a project: the skill `snap-setup-project` and the status.
+- **`snap/agents/setup/`** — The scripts that set up SNAP on a machine, for the suite and in a project, and report its status, including the skill `snap-setup-project`.
 
 ## SNAP suite
 
