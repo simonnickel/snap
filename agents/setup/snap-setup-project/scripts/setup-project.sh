@@ -133,7 +133,8 @@ reset_approval() {
     [[ -f "$file" ]] || return 0
     # Resolved, since replacing a link would leave the file it points to unchanged.
     file="$(readlink -f "$file")"
-    jq -e 'type == "object"' "$file" > /dev/null 2>&1 || { problem "$file is no valid JSON, so a declined approval is not reset."; return 0; }
+    # The setup reports a file that is no valid JSON with the state of the approval.
+    jq -e 'type == "object"' "$file" > /dev/null 2>&1 || return 0
     key="$(jq -r --arg a "$MAIN" --arg b "$MAIN_LISTED" 'first((.projects // {}) | to_entries[]
         | select(.key == $a or .key == $b)
         | select(.value.hasClaudeMdExternalIncludesWarningShown == true and .value.hasClaudeMdExternalIncludesApproved == false)
@@ -371,15 +372,15 @@ set_up() {
     reset_approval
 
     needs_approval "$TOP" "$CHECKOUT" && answer="$(approval)"
-    if [[ "$answer" == "declined" ]]; then
-        # Claude Code does not ask again after a declined answer, so no dialog follows.
+    if [[ "$answer" != "approved" && "$answer" != "unanswered" ]]; then
+        # Claude Code does not ask again after a declined answer, and whether it asks is unknown in the other cases.
         report_approval
         return 0
     fi
     if ! $CHANGED && [[ $PROBLEMS -eq 0 ]]; then
         ok "$TOP is set up with $CHECKOUT. Nothing to change."
     fi
-    if [[ "$answer" != "approved" ]]; then
+    if [[ "$answer" == "unanswered" ]]; then
         echo "The next session asks \"Allow external CLAUDE.md file imports?\". Choose \"Yes, allow external imports\", so it loads the layers of $CHECKOUT."
     fi
 }

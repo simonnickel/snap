@@ -13,6 +13,8 @@ test_approval() {
     write_approval '{hasTrustDialogAccepted: true}'
     run "$SETUP_PROJECT" --check "$CORE"
     check "A missing key is reported" has "Its format may have changed"
+    run "$SETUP_PROJECT" "$CORE"
+    check "Setting up reports it instead of announcing a question" eval 'has "Its format may have changed" && lacks "The next session asks"'
     write_approval '{hasTrustDialogAccepted: true, hasClaudeMdExternalIncludesApproved: false, hasClaudeMdExternalIncludesWarningShown: false}'
     run "$SETUP_PROJECT" --check "$CORE"
     check "An unanswered approval is reported" has "not approved yet"
@@ -40,6 +42,9 @@ test_approval() {
     echo '{' > "$CLAUDE_JSON"
     run "$SETUP_PROJECT" --check "$CORE"
     check "An unreadable file is reported" has "could not be read"
+    run "$SETUP_PROJECT" "$CORE"
+    check "Setting up reports it once and announces no question" \
+        eval 'has "could not be read" && lacks "The next session asks" && test "$(grep -c "^✗" <<< "$OUTPUT")" = 1'
     rm "$CLAUDE_JSON"
 }
 
