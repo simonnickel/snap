@@ -1,6 +1,6 @@
 ---
 name: snap-reflect
-description: Review the current conversation for learnings worth persisting in the project's documentation, skills or memory. Use for requests to reflect on the session or capture learnings.
+description: Review the current conversation for learnings worth persisting in documentation, skills or memory. Use for requests to reflect on the session or capture learnings.
 ---
 
 ## Phase 1: Identify candidates
