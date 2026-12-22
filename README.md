@@ -123,15 +123,16 @@ Coding agent sessions in the suite, and in every project that enables SNAP, shar
 
 ### Usage
 
-Clone `snap/` into a workspace folder of its own and run the setup, which clones the packages next to it:
+Clone `snap/` and run the setup of the machine:
 
 ```sh
-$ mkdir snaps && cd snaps
 $ git clone https://github.com/simonnickel/snap
 $ snap/agents/setup/setup-machine.sh
 ```
 
-It sets up the status and the skill `snap-setup-project` from [agents/setup/](./agents/setup/) for every project of the machine, and SNAP for `snap/` and every package. A session in `snap/` shows the status of all packages and can work across them. Another project enables SNAP by running `/snap-setup-project` in a session there. [agent-setup.md](./docs/suite/agent-setup.md) describes the setup in detail.
+It sets up the status and the skill `snap-setup-project` from [agents/setup/](./agents/setup/) for every project of the machine. A project enables SNAP by running `/snap-setup-project` in a session there.
+
+To work on the suite, clone `snap/` into a workspace folder of its own and run `snap/agents/setup/setup-suite.sh` after the setup of the machine. It clones the packages next to `snap/` and sets up SNAP for `snap/` and every package. A session in `snap/` then shows the status of all packages and can work across them. [agent-setup.md](./docs/suite/agent-setup.md) describes the setup in detail.
 
 
 ## History

@@ -13,23 +13,29 @@ Every project of the machine gets a [status](#status) at the start of each sessi
 
 ## Setting up a machine
 
-Clone `snap/` into a workspace folder of its own, since the packages are cloned next to it, and run the setup:
+Clone `snap/` and run the setup of the machine:
 
 ```sh
-$ mkdir snaps && cd snaps
 $ git clone https://github.com/simonnickel/snap
 $ snap/agents/setup/setup-machine.sh
 ```
 
 - Adds a hook to `~/.claude/settings.json` that runs the [status](#status).
 - Links the skill `snap-setup-project` into `~/.claude/skills/`.
+
+### Setting up the suite
+
+To work on the suite, clone `snap/` into a workspace folder of its own instead, since the packages are cloned next to it, and run the setup of the suite after the one of the machine:
+
+```sh
+$ mkdir snaps && cd snaps
+$ git clone https://github.com/simonnickel/snap
+$ snap/agents/setup/setup-machine.sh
+$ snap/agents/setup/setup-suite.sh
+```
+
 - Clones each package of `snap/packages.json` that is missing next to `snap/`, without changing the Git state of an existing one.
 - Sets up `snap/` and every package.
-
-### After a change to the skills or instructions
-
-- A change to an existing skill or instruction reaches the next session, since the links point into the checkout.
-- An added or removed skill needs another run of `setup-machine.sh`, and of `/snap-setup-project` in each enabled project outside the suite. The status reports it until then.
 
 ## Enabling a project
 
@@ -45,7 +51,7 @@ The imports at the top of the project's `AGENTS.md`, here of a package of the su
 ```
 
 - `snap-setup-project` adds the import of the global layer where `AGENTS.md` imports nothing from `.snap/`, and the user commits it.
-- A new package has the import of the suite layer from `package-template/`, and no script adds it. `setup-machine.sh` reports a package of `snap/packages.json` without it.
+- A new package has the import of the suite layer from `package-template/`, and no script adds it. `setup-suite.sh` reports a package of `snap/packages.json` without it.
 - The status reports a `CLAUDE.md` that keeps `AGENTS.md` from loading, as described in [claude-code-behavior.md](claude-code-behavior.md), and no script changes it.
 
 ### Local
@@ -70,6 +76,11 @@ Claude Code asks once per repository to approve the import, since it leads out o
 - `snap-pipeline-branch` creates them with the worktree, pointing to the checkout its session reads.
 - A worktree created another way, such as with `git worktree add`, is reported as not set up until `snap-setup-project` runs in it.
 
+### After a change to the skills or instructions
+
+- A change to an existing skill or instruction reaches the next session, since the links point into the checkout.
+- An added or removed skill needs another run of `setup-suite.sh` for the suite, and of `/snap-setup-project` in each enabled project outside of it. The status reports it until then.
+
 ## `snap/` itself
 
 `snap/` is set up like every other project. It adds the [status of the suite](#status-of-the-suite) and the [work across packages](#work-across-packages), and its worktrees read a different checkout:
@@ -82,7 +93,7 @@ Claude Code asks once per repository to approve the import, since it leads out o
 
 A session in `snap/` or one of its worktrees can work in every package:
 
-- `setup-machine.sh` lists each package of `snap/packages.json` that it set up under `permissions.additionalDirectories` in `.claude/settings.local.json` of the main worktree.
+- `setup-suite.sh` lists each package of `snap/packages.json` that it set up under `permissions.additionalDirectories` in `.claude/settings.local.json` of the main worktree.
 - The `AGENTS.md` of a package does not load in such a session, so `AGENTS-suite.md` asks to read it before working in the package.
 
 The folder that holds `snap/` and the packages has no files of SNAP. An `AGENTS.md` there would load in every session below it, next to the one of the project, so a project that reads another checkout would get the layers of both.
@@ -102,7 +113,7 @@ A subagent does not run it, and it changes no file. Where the checkout moved, th
 A session in `snap/` or one of its worktrees also gets the report of `snap/agents/setup/status-suite.sh`, through a hook that `snap/` commits in `.claude/settings.json`:
 
 - The Git status of every package next to the main worktree of `snap/`, after a fetch with a timeout. It never pulls.
-- The problems `setup-machine.sh --check` reports, including each package that is missing or not set up.
+- The problems `setup-suite.sh --check` reports, including each package that is missing or not set up.
 
 It leaves out `snap/` itself, which the status above covers. A session in a subfolder of `snap/` does not get it.
 
@@ -120,7 +131,7 @@ The scripts of the setup lie in `snap/agents/setup/`. The header of each states 
 
 The test of a script lies next to it, named like the script with the suffix `-test`, such as `snap/agents/setup/setup-machine-test.sh`. Run it after changing the script:
 
-- A change to `setup-project.sh` needs the tests of `setup-machine.sh` and of `experiment.py` in `snap-pipeline-experiment` as well, since both call it.
+- A change to `setup-project.sh` needs the tests of `setup-suite.sh` and of `experiment.py` in `snap-pipeline-experiment` as well, since both call it.
 - A change to `snap/agents/setup/test-fixture.sh`, which the tests share, needs every test.
 - `status-project.sh`, `status-suite.sh` and the `fetch.sh` they share have no test, since they change no file of a project and their output shows at the start of a session.
 

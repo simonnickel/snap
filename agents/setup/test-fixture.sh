@@ -1,5 +1,6 @@
 # What the tests of the scripts that set up SNAP share: a temporary workspace and the functions to check a script in it.
-# Sourced by setup-machine-test.sh, setup-project-test.sh and experiment-test.sh. It checks nothing itself.
+# Sourced by setup-machine-test.sh, setup-suite-test.sh, setup-project-test.sh and experiment-test.sh. It checks nothing
+# itself.
 #
 # It copies this checkout, including uncommitted changes and new files, into a temporary folder with a home folder and
 # packages of its own, and removes the folder at the end. A test changes nothing outside of it, uses no network and
@@ -20,6 +21,7 @@ CORE="$WORKSPACE/snap-core"
 STYLE="$WORKSPACE/snap-style"
 REMOTES="$ROOT/remotes"
 SETUP_MACHINE="$SNAP/agents/setup/setup-machine.sh"
+SETUP_SUITE="$SNAP/agents/setup/setup-suite.sh"
 SETUP_PROJECT="$SNAP/agents/setup/snap-setup-project/scripts/setup-project.sh"
 EXPERIMENT="$SNAP/agents/skills/snap-pipeline-experiment/scripts/experiment.py"
 

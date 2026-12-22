@@ -2,7 +2,7 @@
 set -uo pipefail
 
 # Reports the status of the suite, as described in snap/docs/suite/agent-setup.md: the git status of every package next to
-# the main worktree of snap/ and what differs from the setup of the machine. It leaves out snap/, since status-project.sh
+# the main worktree of snap/ and what differs from the setup of the suite. It leaves out snap/, since status-project.sh
 # already fetches it at the same time, and a second fetch would block on the first.
 # Run by the hook of snap/.claude/settings.json at the start of a session in snap/ or one of its worktrees. It fetches the
 # packages and changes no file.
@@ -21,9 +21,9 @@ while [[ $# -gt 0 ]]; do
 done
 
 SCRIPT_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# The packages lie next to the main worktree, and the machine is set up from it.
+# The packages lie next to the main worktree, and the suite is set up from it.
 MAIN="$(git -C "$SCRIPT_DIR" worktree list --porcelain | sed -n '1s/^worktree //p')"
-SETUP_MACHINE="$MAIN/agents/setup/setup-machine.sh"
+SETUP_SUITE="$MAIN/agents/setup/setup-suite.sh"
 
 has_upstream() { git -C "$1" rev-parse '@{u}' > /dev/null 2>&1; }
 
@@ -64,7 +64,8 @@ package_report() {
     printf '%s\t%s\t%s\n' "$(basename "$dir")" "$branch" "$(IFS=,; echo "${details[*]}" | sed 's/,/, /g')"
 }
 
-# Each package in parallel, so the fetches take as long as the slowest one. A missing one is a problem of the machine.
+# Each package in parallel, so the fetches take as long as the slowest one. The setup of the suite reports a missing
+# one.
 packages_report() {
     local rows url dir
     rows="$(mktemp -d)"
@@ -77,12 +78,12 @@ packages_report() {
     rm -rf "$rows"
 }
 
-machine_report() {
+suite_report() {
     local output
-    if output="$("$SETUP_MACHINE" --check 2>&1)"; then
-        echo "✓ The machine is set up."
+    if output="$("$SETUP_SUITE" --check 2>&1)"; then
+        echo "✓ The suite is set up."
     else
-        echo "Setup of the machine, run $SETUP_MACHINE:"
+        echo "Setup of the suite, run $SETUP_SUITE:"
         # Without a reported problem, the check itself failed.
         grep '^✗' <<< "$output" || echo "✗ $output"
     fi
@@ -91,7 +92,7 @@ machine_report() {
 report="$(
     packages_report
     echo
-    machine_report
+    suite_report
 )"
 
 if $AS_HOOK; then

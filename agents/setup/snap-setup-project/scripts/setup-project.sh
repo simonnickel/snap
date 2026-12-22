@@ -2,19 +2,19 @@
 set -euo pipefail
 
 # Sets up SNAP in one repository or worktree, as described in snap/docs/suite/agent-setup.md.
-# Run by the skills snap-setup-project and snap-pipeline-branch, by setup-machine.sh and by experiment.py. With --check,
+# Run by the skills snap-setup-project and snap-pipeline-branch, by setup-suite.sh and by experiment.py. With --check,
 # also run by status-project.sh at the start of a session:
 # - Adds the import of the global layer to AGENTS.md where it imports nothing from .snap/, for the user to commit.
 # - Links the instructions in .snap/ and the skills in .claude/skills/ to a checkout of snap/.
 # - Resets a declined approval of the external imports, so the next session asks again.
-# After changing it, run the tests of setup-machine.sh and experiment.py as well, since these call it.
+# After changing it, run the tests of setup-suite.sh and experiment.py as well, since these call it.
 # Usage: setup-project.sh [--check] [--checkout <path>] [--keep-approval] [<folder>]
 #   --check         Report the state of the folder and what differs from the set-up state, without changing anything.
 #   --checkout path The checkout of snap/ to point to, given as any folder inside it. With --check, the expected one.
 #   --keep-approval Leave a declined approval of the external imports in ~/.claude.json unchanged.
 #   <folder>        A folder of the repository, the current folder by default.
 #
-# Each line of the report that starts with ✗ is a problem, which setup-machine.sh --check lists. With --check, the line
+# Each line of the report that starts with ✗ is a problem, which setup-suite.sh --check lists. With --check, the line
 # `Checkout: <path>` names the checkout an enabled project points to, which status-project.sh reads.
 
 usage() { echo "Usage: $(basename "$0") [--check] [--checkout <path>] [--keep-approval] [<folder>]" >&2; exit 2; }
