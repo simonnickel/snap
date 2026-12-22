@@ -24,7 +24,7 @@ test_approval() {
     check "--approve stores the approval" json "$CLAUDE_JSON" '.projects[].hasClaudeMdExternalIncludesApproved'
     check "It keeps the rest of the file" json "$CLAUDE_JSON" '.other == 1 and .projects[].hasTrustDialogAccepted'
     run "$SETUP_PROJECT" --check "$CORE"
-    check "An approved import is reported" has "✓ Import of the layers is approved."
+    check "An approved import is not mentioned" eval 'succeeds && lacks "Import of the layers"'
     run "$SETUP_PROJECT" --check --approve "$CORE"
     check "--check does not approve" has "Usage: setup-project.sh"
 
@@ -139,7 +139,7 @@ test_repair() {
 
     run "$SETUP_PROJECT" "$STYLE"
     run "$SETUP_PROJECT" --check "$STYLE"
-    check "Setting up again repairs the links" has "✓ Local files are set up."
+    check "Setting up again repairs the links" lacks "has no link" "do not apply"
 
     ln -sfn "$ROOT/gone/agents/AGENTS-global.md" "$STYLE/.snap/AGENTS-global.md"
     run "$SETUP_PROJECT" --check "$STYLE"
@@ -147,7 +147,7 @@ test_repair() {
     check "It is reported only once" test "$(grep -c '^✗' <<< "$OUTPUT")" = 1
     run "$SETUP_PROJECT" "$STYLE"
     run "$SETUP_PROJECT" --check "$STYLE"
-    check "Setting up again points to an existing checkout" has "✓ Local files are set up."
+    check "Setting up again points to an existing checkout" eval 'has "✓ Using SNAP from $SNAP" && lacks "does not exist"'
 
     echo "Text" > "$WORKSPACE/CLAUDE.md"
     run "$SETUP_PROJECT" --check "$STYLE"

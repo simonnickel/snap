@@ -168,7 +168,7 @@ needs_approval() { [[ "$2/" != "$1/"* ]]; }
 
 report_approval() {
     case "$(approval)" in
-        approved) ok "Import of the layers is approved." ;;
+        approved) ;;
         open) problem "Import of the layers is not approved, so a session has the skills of SNAP without its instructions. Run /snap-setup-project and allow the import." ;;
         unknown) problem "~/.claude.json has no hasClaudeMdExternalIncludesApproved for the trusted folder $MAIN. Its format may have changed, so the approval of the import is unknown." ;;
         unreadable) problem "~/.claude.json could not be read, so the approval of the import is unknown." ;;
@@ -347,7 +347,6 @@ check() {
             problem "SNAP is enabled for this project, but the checkout ${CURRENT:-of .snap/} does not exist. Run /snap-setup-project to point the project to a checkout."
         fi
         report_instruction_files
-        [[ $PROBLEMS -eq 0 ]] && ok "Local files are set up."
         if is_checkout "$CURRENT" && needs_approval "$(physical "$FOLDER")" "$CURRENT"; then report_approval; fi
         return 0
     fi
