@@ -10,7 +10,7 @@ Package: `snap-style`
 
 - The screen is reachable from the list of examples.
 - Saving shows its progress and cannot be started a second time while it runs.
-- A user of the demo can bring about both a successful and a failed save on purpose.
+- Both a successful and a failed save can be reached in the running demo, without changing the code.
 - After a successful save, the user can tell that it worked, and leaving does not warn about unsaved changes.
 - When saving fails, the input is kept, and a message says what happened and what the user can do about it.
 - An empty name or an invalid email address is not saved, and the user can tell which input is the problem without relying on color alone.

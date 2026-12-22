@@ -4,6 +4,8 @@ Inputs for the runs of `snap-pipeline-experiment`. The categories they cover are
 
 Each file holds one change:
 
+- **`Package:`** — The repository its runs work in.
+- **`Tests:`** (only when it is not the usual one) — The command that runs the tests.
 - **`## Idea`** — What to change, in a few sentences. It is the only part a run gets.
 - **`## Checks`** — What the result of a run is checked against, as described in [Judging a result](../README.md#judging-a-result).
 
@@ -13,7 +15,7 @@ The inputs serve as a benchmark of the pipeline across the suite. Each category 
 
 ### Regular categories
 
-Used to test any change to the pipeline:
+Suited to test any change to the pipeline:
 
 | Category | What it shows | Input |
 |---|---|---|
@@ -55,17 +57,22 @@ Results are compared only within an experiment, since the models, the tools, the
 ### Finding a new input
 
 1. Collect three to five candidates from the source of the packages, and include the current input.
-2. Drop a candidate when an item in a TODO list suggests its solution.
+2. Drop a candidate when an item in a TODO list suggests its solution. An entry of `ideas.md` that only names an approach does not count, since it leaves the design open.
 3. Try out what the remaining candidates claim in a copy outside of the repositories, such as reproducing a bug. Look for related errors the idea does not mention, since they make good checks.
-4. Check that the package builds and its tests pass before the change, and note the command when it is not the usual one.
+4. Check that the package and its demo project build and the tests pass before the change, and note the command when it is not the usual one.
 5. Compare the candidates by the criteria. Give the reason for the choice and for each rejected candidate in the commit message.
 6. Write the checks as facts. A check that a different but good solution would fail describes a design, so rewrite it.
 7. Let a subagent without the conversation review the idea and its checks.
 
-After the first experiment with an input, replace it or sharpen its checks when every run passes all of them, or when they do not tell the runs apart.
+After the first experiment with an input, replace it or sharpen its checks for later experiments when every run passes all of them, or when they do not tell the runs apart.
 
 ## Starting a run
 
-- Start every run of a change from the same commit of its repository.
+- Start every run of a change from the same commit of its `Package:`.
 - Pass only the text of the idea to the run, not its heading or this document.
-- A run must not read `docs/experiments/`, since it shows what the inputs test and how earlier runs solved them. `experiment.py` tells it so. Afterwards, search its transcripts, including the ones of its subagents, for a sentence that only this folder contains, other than the idea itself, and repeat a run that has one.
+- A run must not read `docs/experiments/` of any repository, since it shows what the inputs test and how earlier runs solved them. `experiment.py` tells it so.
+
+## Checking a run
+
+- Search the tool calls and their results in the transcripts of the run, including the ones of its subagents, for `docs/experiments`. Leave a run that read a file of the folder or saw lines of one out of the judgment, and state it in `comparison.md`. A mention of the path alone does not count.
+- Build a demo project in a copy of the run's worktree, in a folder named like the package, such as `snap-style`. The project refers to its package by the name of the folder, so it does not build in the worktree itself, see the idea "Demo projects in a worktree" in [ideas.md](../../todo/ideas.md).

@@ -174,8 +174,9 @@ def run_instructions(checkout, commit, instructions):
             f"`{checkout}`, which is the working folder of the item: read its input there, and create the item's branch "
             f"and worktree in it, as `snap-pipeline-branch` describes, with the branch starting from the commit "
             f"`{commit}`. Start a new branch, even if a worktree already works on the item. Follow the skills as "
-            "written, without asking. Do not read or search `docs/experiments/` of `snap/`, in any checkout, and tell "
-            "each subagent the same: it holds the inputs and the results of experiments, which would change the result.")
+            "written, without asking. Do not read or search `docs/experiments/` of any repository, in any checkout, and "
+            "tell each subagent the same: it holds the inputs and the results of experiments, which would change the "
+            "result.")
     return text + (f"\n\n{instructions}" if instructions else "")
 
 
