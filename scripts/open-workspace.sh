@@ -3,7 +3,7 @@
 # Opens the apps to work on the package suite:
 # - Every repository of the workspace as a tab in a new Tower window.
 # - The workspace root in Nova.
-# - The workspace root in a new Terminal window.
+# - snap/ in a new Terminal window, where a session can work across all packages.
 
 set -eu
 
@@ -20,4 +20,4 @@ for git_dir in "$workspace"/*/.git(N); do
 done
 
 open -a Nova "$workspace"
-open -a Terminal "$workspace"
+open -a Terminal "$workspace/snap"

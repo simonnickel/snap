@@ -103,7 +103,7 @@ Mermaid: [Docs](http://mermaid.js.org/intro/), [Editor](https://mermaid.live/)
 
 ## Agents
 
-Coding agent sessions in the suite share instructions and skills from this repository.
+Coding agent sessions in the suite, and in every project that enables SNAP, share instructions and skills from this repository.
 
 ### Contents
 
@@ -123,13 +123,16 @@ Coding agent sessions in the suite share instructions and skills from this repos
 
 ### Usage
 
-Clone the packages next to `snap/` in a shared workspace folder and run:
+Clone `snap/` and run the setup of the machine:
 
 ```sh
-$ snap/agents/setup.sh
+$ git clone https://github.com/simonnickel/snap
+$ snap/agents/setup/setup-machine.sh
 ```
 
-It links the instructions into place and copies the skills into the skill folders of the supported tools. [agent-setup.md](./docs/suite/agent-setup.md) describes the setup in detail, including when to re-run it.
+It sets up the status and the skill `snap-setup-project` from [agents/setup/](./agents/setup/) for every project of the machine. A project enables SNAP by running `/snap-setup-project` in a session there.
+
+To work on the suite, clone `snap/` into a workspace folder of its own and run `snap/agents/setup/setup-suite.sh` after the setup of the machine. It clones the packages next to `snap/` and sets up SNAP for `snap/` and every package. A session in `snap/` then shows the status of all packages and can work across them. [agent-setup.md](./docs/suite/agent-setup.md) describes the setup in detail.
 
 
 ## History
@@ -141,4 +144,4 @@ It links the instructions into place and copies the skills into the skill folder
 
 ## Package collections
 
-`packages.json` defines a [Swift Package Collection](https://www.swift.org/blog/package-collections/) of the suite. It is not published yet.
+`packages.json` defines a [Swift Package Collection](https://www.swift.org/blog/package-collections/) of the suite. It is not published yet. The setup of the suite clones the packages it lists.

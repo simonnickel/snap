@@ -19,6 +19,7 @@ Partly inspired by [PackageTemplate](https://github.com/mattmassicotte/PackageTe
     1. Update Badge and Documentation URLs in README.md
     2. Update `.spi.yml` to contain target names
 6. Add the package to [packages-overview.md](packages-overview.md), [packages.json](../../packages.json) and the [README](../../README.md), including its dependency graph
+7. Run `snap/agents/setup/setup-suite.sh` to set up the package and give sessions in `snap/` access to it
 
 
 ## Package template content
@@ -58,7 +59,7 @@ I chose to use the MIT License (created by GitHub template) because it is most c
 
 ### AGENTS.md
 
-Imports the suite layer, as described in [agent-setup.md](agent-setup.md) (see [AGENTS.md](../../package-template/AGENTS.md)).
+The imports that load the global and the suite instructions of SNAP, as described in [agent-setup.md](agent-setup.md) (see [AGENTS.md](../../package-template/AGENTS.md)).
 
 
 ### README.md

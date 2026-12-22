@@ -17,9 +17,8 @@ argument-hint: [experiment] [input] [--runs n]
 
 - Present the options, the input, the number of runs and the estimated cost from earlier runs of the same input, or state that the cost is unknown.
 - Ask the user to confirm before starting, since every run is a full pipeline run.
-- For a change to the pipeline that the experiment tests, set it up as described in the docstring and record it in the notes of the experiment.
+- For a change to the pipeline that the experiment tests, make sure it is committed and named in the `commit` of its option, as described in the docstring, and record it in the notes of the experiment.
 - Start `run` in the background and report when it ends, with the sessions that failed.
-- Restore the setup of a tested change once the runs end.
 
 ## Phase 3: Compare
 

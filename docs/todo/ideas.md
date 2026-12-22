@@ -2,9 +2,26 @@
 
 - **Inert modifier reference**: Add an example of a `ViewModifier` with its inert variant to `code-reference/`, as `swiftui.md` requires.
 - **Git location**: Reconsider where `git.md` belongs, now that `agents/workflow/` holds the processes an agent follows. Its rules also bind people working without an agent.
-- **Generic agent support**: Make the agent setup work for any coding agent, not only Claude Code, so other agents, such as Codex, get the skills, the status and the instructions of a project that enables SNAP. `agent-setup` commits the lines that import the layers in `AGENTS.md`, which other agents read as well. Claude Code resolves the `@` imports. Whether another agent resolves them or reads the files of `.snap/` from the committed sentence is untested. `agent-setup` limits the skills, the status hook and the approval to Claude Code.
+- **Generic agent support**: Make the agent setup work for any coding agent, not only Claude Code, so other agents, such as Codex, get the skills, the status and the instructions of a project that enables SNAP. An enabled project commits the lines that import the layers in `AGENTS.md`, which other agents read as well. Claude Code resolves the `@` imports. Whether another agent resolves them or reads the files of `.snap/` itself is untested. The links of the skills in `.claude/skills/`, the approval and both status hooks, the global one and the one in `snap/.claude/settings.json`, are specific to Claude Code. The status scripts print plain text without `--hook`, so another agent can run them its own way. What the setup relies on from Claude Code is in `docs/suite/claude-code-behavior.md`, and the behavior of another agent would go into a file of its own next to it.
 - **Full forms in packages**: Replace the contractions in the docs and comments of the packages with full forms, as `writing-style.md` requires. Five packages have them, in about 11 files.
 - **Resolve guidance**: Extend `agents/workflow/resolving-findings.md` with how to approach an open question and when to ask the user.
+- **Migrate machines with the old setup**: Clean up every machine that was set up before SNAP was enabled per project, and set it up again. The old setup applied to every project: `~/.claude/CLAUDE.md` linked to `AGENTS-global.md`, the skills were copied into four skill folders and the workspace folder had its own `AGENTS.md` and `.claude/settings.json`. A copied skill wins over the link of a project, and an `AGENTS.md` of the workspace folder loads in every package next to its own, so both have to go. On each machine, in this order:
+  1. Pull `snap/` and every package.
+  2. End the running sessions, since they lose their skills.
+  3. Remove the copied skills:
+
+     ```sh
+     for dir in ~/.claude/skills ~/Library/Developer/Xcode/CodingAssistant/ClaudeAgentConfig/skills "${CODEX_HOME:-$HOME/.codex}/skills" ~/Library/Developer/Xcode/CodingAssistant/codex/skills; do
+         find "$dir" -mindepth 1 -maxdepth 1 -name 'snap-*' ! -name snap-setup-project -print -exec rm -rf {} + 2>/dev/null
+     done
+     ```
+
+  4. Remove `~/.claude/CLAUDE.md` where it is a link into `snap/`. Otherwise the global instructions keep loading in every project.
+  5. In the workspace folder, remove `AGENTS.md`, `.claude/settings.json` and `.claude/skills`. Keep a file that holds more than the import of `AGENTS-shared.md` or is no link into `snap/`, and move its content first.
+  6. In each package whose `AGENTS.md` still has the import `@../snap/agents/AGENTS-shared.md`, replace it with the two imports of `snap/package-template/AGENTS.md` and commit it. `setup-suite.sh` reports a package without them.
+  7. Run `snap/agents/setup/setup-machine.sh`, which adds the status hook and `snap-setup-project` to `~/.claude/`. Then run `snap/agents/setup/setup-suite.sh`, which clones the packages that are missing and sets up `snap/` and every package.
+  8. Start a session in each package and choose "Yes, allow external imports" when it asks.
+  9. Run `snap/agents/setup/setup-machine.sh --check` and `snap/agents/setup/setup-suite.sh --check`, which report no problem.
 
 ## Pipeline
 

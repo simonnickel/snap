@@ -36,7 +36,3 @@ Each phase is a `## Phase <n>: <name>` section. Skills use this structure and di
 - **Gather context** — read files and collect inputs before analysis
 - **Analyze** — evaluate the gathered context against defined criteria
 - **Present** — present the result and ask how to proceed
-
-## Setup
-
-- After changing a skill in `snap/agents/skills/`, run `snap/agents/setup.sh`, as described in `snap/docs/suite/agent-setup.md`.

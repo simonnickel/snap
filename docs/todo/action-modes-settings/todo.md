@@ -5,7 +5,7 @@
 The alternative is a settings file:
 
 - A JSON file holds one mode per action, such as `{"commit": "ask", "build": "auto"}`.
-- Global defaults live in `agents/`, linked into `~/.claude/` by `setup.sh`. What stays global changes with [agent-setup](../agent-setup/).
+- Global defaults live in `agents/`. Only the status hook and `snap-setup-project` are global on the machine, so the defaults reach an enabled project through its setup, as `docs/suite/agent-setup.md` describes.
 - A project overrides them in `<repo>/.claude/agent-modes.json`, or in a gitignored `agent-modes.local.json` for one machine.
 - Session changes stay in the conversation, since a file would carry over into the next session.
 - A `SessionStart` hook merges the layers and adds a summary to the context.
@@ -19,7 +19,7 @@ Its limits:
 
 Findings:
 
-- The user sees the output of a `SessionStart` hook through `systemMessage`, as `agents/workspace/status.sh` shows.
+- The user sees the output of a `SessionStart` hook through `systemMessage`, as `agents/setup/status-project.sh` shows.
 - A `PreToolUse` hook can return the permission decision `ask`. Not tested yet.
 - Only the commit mode is fully enforceable. Claude Code permission rules already cover it without a hook: an `ask` rule for `Bash(git commit:*)`, or `deny` for Never. Whether auto mode respects an `ask` rule is unverified.
 - The merged layers and the skill add custom machinery for modes that only instructions can enforce anyway.
