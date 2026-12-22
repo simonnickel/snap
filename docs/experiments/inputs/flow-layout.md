@@ -2,7 +2,7 @@
 
 Package: `snap-style`
 
-Tests: `swift test`, after `swift package update` as long as `Package.resolved` is outdated.
+Tests: `swift test`.
 
 ## Idea
 
