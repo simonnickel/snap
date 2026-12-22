@@ -1,28 +1,30 @@
 #!/usr/bin/env python3
-"""Starts the runs of a pipeline experiment and compares them, so a change to the pipeline can be judged by its runs.
+"""Starts the runs of a pipeline experiment, so a change to the pipeline can be judged by its runs.
 
-Usage:
-    experiment.py run <experiment> <input> [--runs <n>]
-    experiment.py compare <experiment>
+Usage: experiment.py <experiment> <input> [--runs <n>]
 
 An experiment is the folder `docs/pipeline/experiments/<experiment>/` of the checkout the script is started from:
 
-- `options.json`, the options to test, written by hand before `run`. A list of objects, each with a unique `label`
-  and optionally `instructions` appended to the system prompt of the run, a `model` and an `effort` for the session
-  and a `commit` of `snap/` whose pipeline the run reads. An option without instructions, model, effort and commit
-  serves as the baseline. For example:
+- `options.json`, the options to test, written before the runs. A list of objects, each with a unique `label`, the
+  `model` and the `effort` of the session, and optionally `instructions` appended to the system prompt of the run and a
+  `commit` of `snap/` whose pipeline the run reads. The model is a full id, since an alias such as `opus` moves to a
+  newer model. An option without instructions and commit serves as the baseline. For example:
 
       [
-        {"label": "baseline"},
-        {"label": "sonnet-reviews", "instructions": "Start every review subagent with the model sonnet."},
-        {"label": "new-review", "commit": "pipeline/new-review"}
+        {"label": "baseline", "model": "claude-opus-5-6", "effort": "medium"},
+        {"label": "sonnet-reviews", "model": "claude-opus-5-6", "effort": "medium",
+         "instructions": "Start every review subagent with the model sonnet."},
+        {"label": "new-review", "model": "claude-opus-5-6", "effort": "medium", "commit": "pipeline/new-review"}
       ]
 
-- `runs.jsonl`, the record of what each run ran with, one JSON object per run, appended by `run`.
-- `comparison.md`, the comparison, written as a whole by `compare`.
-- Notes written by hand, under any name.
+- `runs.jsonl`, the record of what each run ran with, one JSON object per run, appended by the script.
+- `results/<session>.json`, what Claude Code reports at the end of a run, written by the script. It holds the cost of
+  the run in USD at list price (`total_cost_usd`), also per model (`modelUsage`), both including the subagents.
+  The file is empty for an interrupted run and does not cover a part resumed by hand. The time of a run is taken from
+  its `metrics.md`, since `duration_ms` appears to leave out the time a session waits for a subagent.
+- Other files, such as notes and the comparison, which the script does not touch.
 
-`run` starts `--runs` runs of the input, such as an idea, an item id or a task description, for each option, one
+The script starts `--runs` runs of the input, such as an idea, an item id or a task description, for each option, one
 after the other. Each run is a headless `claude -p` session with `/snap-pipeline <input>` as its prompt. It runs
 without hooks, such as the status hooks of SNAP, since a commit under test has the hooks of its own time, so the
 options would start with different context.
@@ -33,13 +35,13 @@ of `snap/` the script lies in. Its session starts in a worktree of its own, deta
 checkout, so the session reads the instructions and the skills of that commit, while the main worktree and the
 sessions of other projects keep reading theirs. A change to the pipeline is tested by committing it, such as on a
 branch, and naming the commit in an option. An `AGENTS.md` of `snap/` without the import of `.snap/` would leave the
-session without instructions, so `run` rejects such a commit before any run starts.
+session without instructions, so the script rejects such a commit before any run starts.
 
 The item belongs to the repository of the checkout the script is started from. The session gets access to the main
 checkout of that repository with `--add-dir`, and the appended system prompt names it, so the run reads its input there
 and creates the item's branch and worktree in that repository. The item's branch starts from the commit under test for
 an item of `snap/`, so its worktree holds the pipeline under test, and from the current commit of the checkout the
-script is started from otherwise. For an item of `snap/`, `run` rejects an input that names an item whose folder is
+script is started from otherwise. For an item of `snap/`, the script rejects an input that names an item whose folder is
 committed in the main worktree but missing at the commit under test, since the item's branch would hold no task.
 
 The autonomous mode, the checkout and the start commit of the item and the option's instructions are appended to the
@@ -51,13 +53,7 @@ item's branch starts from. Calls from different commits can add to the same expe
 same working tree, since the folder of the experiment is the one of that working tree. A call from another checkout
 needs the folder copied there and back, or committed, or it starts an experiment of its own under the same name.
 
-`compare` finds the branch of each run through its session id in the committed `metrics.md` of the local `pipeline/`
-branches, and reads `metrics.md` and `4-handover.md` from that branch, without a checkout of it.
-
-An experiment ends with a `compare`, a judgment of the handovers and changes of its runs in the notes and a commit of
-its folder, before the branches and worktrees of its runs are cleaned up, including the worktrees the runs started in.
-`comparison.md` then holds the only copy of their metrics and checks: a later `compare` would replace their rows with
-ones without a branch, and its links to the handovers break once the worktrees are removed.
+The branch of a run is the local `pipeline/` branch whose committed `metrics.md` names its session.
 """
 
 import argparse
@@ -71,10 +67,10 @@ import uuid
 from datetime import datetime, timezone
 
 EXPERIMENTS = os.path.join("docs", "pipeline", "experiments")
-STAGES = ["Task", "Plan", "Execution", "Handover"]
-# The kinds of step that `compare` shows the cost and models of, with the steps of `## Steps` of `metrics.md` they cover.
-KINDS = {"Make": ["make"], "Review": ["review", "check"], "Resolve": ["resolve"], "Main session": ["run"]}
-OPTION_FIELDS = ["label", "instructions", "model", "effort", "commit"]
+REQUIRED_FIELDS = ["label", "model", "effort"]
+OPTION_FIELDS = [*REQUIRED_FIELDS, "instructions", "commit"]
+# The values of `claude --effort`, which only warns about another value and runs with the default effort.
+EFFORTS = ["low", "medium", "high", "xhigh", "max"]
 # The folder of the worktrees the runs start in, below `.worktrees/` of the main worktree of `snap/`.
 RUN_WORKTREES = os.path.join(".worktrees", "experiments")
 # The checkout of `snap/` the script lies in: `agents/skills/snap-pipeline-experiment/scripts/experiment.py`.
@@ -111,8 +107,14 @@ def read_options(folder):
         sys.exit(f"experiment.py: {path} holds no list of options")
     labels = []
     for option in options:
-        if not isinstance(option, dict) or not option.get("label"):
-            sys.exit(f"experiment.py: an option in {path} has no label")
+        missing = [field for field in REQUIRED_FIELDS if not isinstance(option, dict) or not option.get(field)]
+        if missing:
+            sys.exit(f"experiment.py: an option in {path} has no {' and no '.join(missing)}")
+        if not option["model"].startswith("claude-"):
+            sys.exit(f"experiment.py: option `{option['label']}` needs a full model id, not `{option['model']}`")
+        if option["effort"] not in EFFORTS:
+            sys.exit(f"experiment.py: option `{option['label']}` needs an effort of {', '.join(EFFORTS)}, "
+                     f"not `{option['effort']}`")
         unknown = set(option) - set(OPTION_FIELDS)
         if unknown:
             sys.exit(f"experiment.py: option `{option['label']}` has unknown fields: {', '.join(sorted(unknown))}")
@@ -120,14 +122,6 @@ def read_options(folder):
     if len(set(labels)) != len(labels):
         sys.exit(f"experiment.py: the labels in {path} are not unique")
     return options
-
-
-def read_records(folder):
-    path = os.path.join(folder, "runs.jsonl")
-    if not os.path.exists(path):
-        return []
-    with open(path) as file:
-        return [json.loads(line) for line in file if line.strip()]
 
 
 # MARK: - Run
@@ -203,6 +197,7 @@ def run(arguments):
         check_pipeline(option, pipelines[option["label"]], item_main, of_snap, arguments.input)
     version = subprocess.run([claude, "--version"], capture_output=True, text=True).stdout.strip()
 
+    os.makedirs(os.path.join(folder, "results"), exist_ok=True)
     failed = []
     for option in options:
         pipeline = pipelines[option["label"]]
@@ -233,15 +228,12 @@ def run(arguments):
                        "--append-system-prompt", run_instructions(item_main, commit, option.get("instructions")),
                        "--add-dir", item_main,
                        "--settings", json.dumps({"disableAllHooks": True}),
-                       "--session-id", session, "--permission-mode", "auto"]
-            if option.get("model"):
-                command += ["--model", option["model"]]
-            if option.get("effort"):
-                command += ["--effort", option["effort"]]
+                       "--session-id", session, "--permission-mode", "auto",
+                       "--model", option["model"], "--effort", option["effort"], "--output-format", "json"]
             print(f"experiment.py: run {number} of {arguments.runs} of option `{option['label']}`, session {session}, "
                   f"pipeline {pipeline[:7]}", flush=True)
-            # The output of the session goes to the output of the script.
-            status = subprocess.run(command, cwd=worktree).returncode
+            with open(os.path.join(folder, "results", f"{session}.json"), "w") as result:
+                status = subprocess.run(command, cwd=worktree, stdin=subprocess.DEVNULL, stdout=result).returncode
             if status != 0:
                 print(f"experiment.py: session {session} ended with status {status}", flush=True)
                 failed.append(session)
@@ -249,217 +241,12 @@ def run(arguments):
         sys.exit(f"experiment.py: {len(failed)} of {len(options) * arguments.runs} sessions failed: {', '.join(failed)}")
 
 
-# MARK: - Compare
-
-def section(text, heading):
-    """The content of a `## ` section of a Markdown document, without its heading, or None without the section."""
-    match = re.search(rf"^## {re.escape(heading)}[ \t]*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
-    return match.group(1).strip() if match else None
-
-
-def table(text):
-    """The rows of the first table in the text, each a dict from the column names to the cells."""
-    lines = [line.strip() for line in (text or "").splitlines() if line.strip().startswith("|")]
-    if len(lines) < 2:
-        return []
-    cells = [[cell.strip() for cell in line.strip("|").split("|")] for line in lines]
-    header = cells[0]
-    return [dict(zip(header, row)) for row in cells[2:]]
-
-
-def weighted(cell):
-    """The weighted tokens of a cost cell of `metrics.md`, such as `121k (3%)`."""
-    match = re.match(r"([\d.]+)([kM]?)", cell or "")
-    if not match:
-        return None
-    return float(match.group(1)) * {"": 1, "k": 1000, "M": 1_000_000}[match.group(2)]
-
-
-def tokens(value):
-    if value >= 1_000_000:
-        return f"{value / 1_000_000:.1f}M"
-    if value >= 1000:
-        return f"{value / 1000:.0f}k"
-    return f"{value:.0f}"
-
-
-def branches_of(root, session):
-    """The local `pipeline/` branches whose committed `metrics.md` names the session, with the path of the file."""
-    refs = (git(root, "for-each-ref", "--format=%(refname:short)", "refs/heads/pipeline/") or "").split()
-    if not refs:
-        return {}
-    found = {}
-    for line in (git(root, "grep", "-l", "-F", session, *refs, "--", "docs/todo/*metrics.md") or "").splitlines():
-        branch, path = line.split(":", 1)
-        found.setdefault(branch, path)
-    return found
-
-
-def worktrees(root):
-    """The path of the worktree of each branch that has one."""
-    paths, current = {}, None
-    for line in (git(root, "worktree", "list", "--porcelain") or "").splitlines():
-        if line.startswith("worktree "):
-            current = line[len("worktree "):]
-        elif line.startswith("branch refs/heads/"):
-            paths[line[len("branch refs/heads/"):]] = current
-    return paths
-
-
-def sentence(text):
-    return text[0].upper() + text[1:] + "."
-
-
-def cell(text):
-    return (text or "").strip().replace("|", "\\|").replace("\n", "<br>")
-
-
-def summary_values(metrics, marks):
-    """The time and cost of the total and the findings and iterations per stage, from `## Summary` of `metrics.md`."""
-    rows = {row.get("Stage"): row for row in table(section(metrics, "Summary"))}
-    total = rows.get("**Total**")
-    if total is None:
-        marks.append("no total in `## Summary`")
-    time, cost = (total or {}).get("Time", ""), (total or {}).get("Cost", "")
-    if total is not None and not (time and cost):
-        marks.append("no time or cost of the total")
-    findings = []
-    for stage in STAGES:
-        row = rows.get(stage)
-        if row is None:
-            continue
-        if "Findings" not in row or "Iterations" not in row:
-            marks.append(f"no findings or iterations of {stage}")
-            continue
-        findings.append(f"{stage} {row['Findings']} / {row['Iterations']}")
-    return time, cost.split(" (")[0], ", ".join(findings)
-
-
-def step_values(metrics, marks):
-    """The cost and models of each kind of step, from `## Steps` of `metrics.md`."""
-    rows = table(section(metrics, "Steps"))
-    if not rows:
-        marks.append("no `## Steps`")
-        return {kind: "" for kind in KINDS}
-    values = {}
-    for kind, steps in KINDS.items():
-        matching = [row for row in rows if row.get("Step") in steps]
-        if not matching:
-            values[kind] = ""
-            continue
-        costs = [weighted(row.get("Cost")) for row in matching]
-        models = sorted({model.strip() for row in matching for model in row.get("Model", "").split(",") if model.strip() not in ("", "–")})
-        if None in costs or not models:
-            marks.append(f"no cost or model of a {kind.lower()} step")
-        values[kind] = ", ".join(filter(None, [tokens(sum(filter(None, costs))), ", ".join(models)]))
-    if not values["Main session"]:
-        marks.append("no main session in `## Steps`")
-    return values
-
-
-def run_row(root, folder, number, record, open_worktrees):
-    session = record.get("session", "")
-    pipeline = record.get("pipeline")
-    read = f", pipeline `{pipeline[:7]}`" if pipeline and pipeline != record.get("commit") else ""
-    ran_with = f"`{record.get('commit', '')[:7]}`{read}, {record.get('version', '')}<br>{cell(record.get('input'))}"
-    empty = [""] * (5 + len(KINDS))
-    branches = branches_of(root, session)
-    if not branches:
-        return [str(number), ran_with, *empty, f"Session `{session}` is on no branch."]
-    if len(branches) > 1:
-        names = ", ".join(f"`{branch}`" for branch in sorted(branches))
-        return [str(number), ran_with, *empty, f"Session `{session}` is on several branches: {names}."]
-
-    branch, metrics_path = next(iter(branches.items()))
-    metrics = git(root, "show", f"{branch}:{metrics_path}") or ""
-    marks = []
-    time, cost, findings = summary_values(metrics, marks)
-    steps = step_values(metrics, marks)
-    start = re.search(r"^- \*\*Start commit\*\*: `([^`]+)`", metrics, re.M)
-    if not start:
-        marks.append("no start commit in `metrics.md`")
-    elif not record.get("commit", "").startswith(start.group(1)) and not start.group(1).startswith(record.get("commit", "-")):
-        marks.append(f"starts from `{start.group(1)}`, not the commit of its record")
-
-    handover_path = os.path.dirname(metrics_path) + "/4-handover.md"
-    handover = git(root, "show", f"{branch}:{handover_path}")
-    checks = ""
-    if handover is None:
-        marks.append("no `4-handover.md`")
-    else:
-        checks = cell(section(handover, "Checks for the user") or "–")
-    handover_cell = f"`{branch}`" if handover is None else f"`{branch}`<br>`{handover_path}`"
-    if handover is not None and branch in open_worktrees:
-        link = os.path.relpath(os.path.join(open_worktrees[branch], handover_path), folder)
-        handover_cell = f"`{branch}`<br>[`{handover_path}`]({link})"
-    return [str(number), ran_with, time, cost, findings, *steps.values(), checks, handover_cell,
-            sentence("; ".join(marks)) if marks else ""]
-
-
-def compare(arguments):
-    root = checkout_root()
-    folder = experiment_folder(root, arguments.experiment)
-    options = read_options(folder)
-    records = read_records(folder)
-    open_worktrees = worktrees(root)
-
-    # Sections follow the order of the options, then labels that only the record holds, such as of a removed option.
-    labels = [option["label"] for option in options]
-    labels += [label for label in dict.fromkeys(record["option"]["label"] for record in records) if label not in labels]
-    lines = [
-        f"# Comparison: {arguments.experiment}",
-        "",
-        "Generated by `experiment.py` of `snap-pipeline-experiment` from `options.json`, `runs.jsonl` and the branches of the runs. Do not edit.",
-        "",
-        "- **Ran with**: the commit the branch of the run starts from, the commit of `snap/` whose pipeline it read where "
-        "that differs, the version of Claude Code and the input.",
-        "- **Time** and **Cost**: of the whole run, from `## Summary` of its `metrics.md`.",
-        "- **Findings**: the findings and the iterations of each stage, such as `Plan 7 / 2`.",
-        "- **Make**, **Review**, **Resolve** and **Main session**: the cost of each kind of step and the models that ran it, "
-        "from `## Steps` of its `metrics.md`. Review includes the checks of a resolve.",
-        "- **Checks for the user**: from its `4-handover.md`.",
-        "- **Handover**: the branch and the path of `4-handover.md`, linked while the branch has a worktree.",
-    ]
-    for label in labels:
-        runs = [record for record in records if record["option"]["label"] == label]
-        option = runs[0]["option"] if runs else next(option for option in options if option["label"] == label)
-        lines += ["", f"## {label}", ""]
-        if option.get("instructions"):
-            lines += ["- **Instructions**:", "", *[f"  > {line}".rstrip() for line in option["instructions"].splitlines()], ""]
-        else:
-            lines.append("- **Instructions**: –")
-        lines += [f"- **Model**: {option.get('model') or 'default'}", f"- **Effort**: {option.get('effort') or 'default'}", ""]
-        if not runs:
-            lines.append("No runs.")
-            continue
-        header = ["Run", "Ran with", "Time", "Cost", "Findings", *KINDS, "Checks for the user", "Handover", "Marks"]
-        lines += ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
-        for number, record in enumerate(runs, 1):
-            row = run_row(root, folder, number, record, open_worktrees)
-            if record["option"] != option:
-                row[-1] = (row[-1] + " " if row[-1] else "") + "Ran with an option that differs from the one above."
-            lines.append("| " + " | ".join(row) + " |")
-
-    output = os.path.join(folder, "comparison.md")
-    with open(output, "w") as file:
-        file.write("\n".join(lines) + "\n")
-    print(f"Wrote {output}: {len(records)} runs of {len(labels)} options.")
-
-
 def main():
-    parser = argparse.ArgumentParser(description="Start the runs of a pipeline experiment and compare them.")
-    commands = parser.add_subparsers(dest="command", required=True)
-    run_parser = commands.add_parser("run", help="start the runs of the input for each option of the experiment")
-    run_parser.add_argument("experiment", help=f"the name of the experiment's folder in {EXPERIMENTS}")
-    run_parser.add_argument("input", help="the run to do, such as an idea, an item id or a task description")
-    run_parser.add_argument("--runs", type=int, default=1, help="the number of runs per option, 1 by default")
-    compare_parser = commands.add_parser("compare", help="write comparison.md of the experiment")
-    compare_parser.add_argument("experiment", help=f"the name of the experiment's folder in {EXPERIMENTS}")
-    arguments = parser.parse_args()
-    if arguments.command == "run":
-        run(arguments)
-    else:
-        compare(arguments)
+    parser = argparse.ArgumentParser(description="Start the runs of a pipeline experiment.")
+    parser.add_argument("experiment", help=f"the name of the experiment's folder in {EXPERIMENTS}")
+    parser.add_argument("input", help="the run to do, such as an idea, an item id or a task description")
+    parser.add_argument("--runs", type=int, default=1, help="the number of runs per option, 1 by default")
+    run(parser.parse_args())
 
 
 if __name__ == "__main__":
