@@ -28,6 +28,7 @@ Text shown in an app follows `## Writing` of `ux.md` where it differs.
 
 - Avoid phrasing that is open to misinterpretation.
 - Cut vague qualifiers ("generally", "typically", "in most cases") or state the actual condition.
+- Cut a statement that changes nothing for its reader, such as a rule against something nobody would do.
 
 ## References
 
