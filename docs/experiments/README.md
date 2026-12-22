@@ -6,7 +6,7 @@ The skill describes how to run an experiment. The changes its runs are asked to 
 
 ## Types of experiments
 
-The skill and its script should make these types possible. They are soft requirements: they guide the design, but a type only has to be supported once an experiment needs it. "Value of the pipeline" and "Documentation of a package" are not supported yet.
+The skill and its script should make these types possible. They are soft requirements: they guide the design, but a type only has to be supported once an experiment needs it. "Value of the pipeline" and "Documentation of a package" are not supported yet, see the ideas "Runs without the pipeline" and "Runs without the source of a package" in [ideas.md](../todo/ideas.md).
 
 | Type | Question | What the skill has to allow |
 |---|---|---|
