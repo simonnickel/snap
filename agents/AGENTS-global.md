@@ -16,6 +16,7 @@
 - Question assumptions in a request or design that look wrong, and explain why.
 - When moving to the next topic, mention the previous one only if something unexpected happened.
 - When proposing or adding a statement to documentation, name the file and section it goes into and why, following `documentation.md`.
+- Review a change as described in `review.md` before presenting it.
 
 ## Asking questions
 
