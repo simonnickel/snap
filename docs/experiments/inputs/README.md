@@ -13,6 +13,8 @@ Each file holds one change:
 
 The inputs serve as a benchmark of the pipeline across the suite. Each category is a kind of work that challenges the pipeline in its own way.
 
+Prefer inputs without a demo project for now. A run cannot build one in its worktree, so it cannot check its own change there, see the idea "Demo projects in a worktree" in [ideas.md](../../todo/ideas.md).
+
 ### Regular categories
 
 Suited to test any change to the pipeline:
@@ -64,7 +66,7 @@ Results are compared only within an experiment, since the models, the tools, the
 6. Write the checks as facts. A check that a different but good solution would fail describes a design, so rewrite it.
 7. Let a subagent without the conversation review the idea and its checks.
 
-After the first experiment with an input, replace it or sharpen its checks for later experiments when every run passes all of them, or when they do not tell the runs apart.
+When every run of an experiment passes all checks of an input, sharpen the checks for later experiments or replace the input. Options that do equally well are no reason to change it, since that is a result.
 
 ## Starting a run
 
@@ -76,4 +78,4 @@ After the first experiment with an input, replace it or sharpen its checks for l
 
 - Search the tool calls and their results in the transcripts of the run, including the ones of its subagents, for `docs/experiments` and for the branches and commits of earlier runs of the same input.
 - Leave a run out of the judgment when it saw content of that folder or of an earlier run, and state it in `comparison.md`. The name of a path or a branch alone does not count.
-- Build a demo project in a copy of the run's worktree, in a folder named like the package, such as `snap-style`. The project refers to its package by the name of the folder, so it does not build in the worktree itself, see the idea "Demo projects in a worktree" in [ideas.md](../../todo/ideas.md).
+- Build a demo project in a copy of the run's worktree, in a folder named like the package, such as `snap-style`. The project refers to its package by the name of the folder, so it does not build in the worktree itself.
