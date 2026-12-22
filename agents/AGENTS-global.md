@@ -27,6 +27,7 @@
 
 - When proposing a text or code change before applying it, use a fenced ```diff block (`-`/`+` lines) so it renders as a colored diff.
 - Put the file path above the block. Start the block with a hunk header (`@@ -23,1 +23,2 @@`) for the line numbers.
+- When revising a proposal, show the full revised diff of each file the revision changes, not only the changed lines.
 - After applying a change, do not repeat it as a diff. The edit is already shown. Summarize only what the edit does not show, such as reasons or what was left out.
 
 ## Presenting findings
