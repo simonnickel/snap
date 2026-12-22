@@ -9,6 +9,7 @@ argument-hint: [experiment] [inputs] [--runs n]
 ## Phase 1: Gather context
 
 - Take the experiment's name, the inputs of its runs and the number of runs per option from the arguments. Ask the user for what is missing.
+- Without an experiment in the arguments, recommend one of `snap/docs/experiments/ideas.md`.
 - Unless the user names other inputs, recommend prepared ones of `snap/docs/experiments/inputs/`. Choose them and check them against the current code as described in `## Choosing inputs` of the README of that folder.
 - Call the script from the checkout whose commit the runs start from, for a prepared input a checkout of its `Package:`. Use the same one for every call of an experiment, as described in its docstring.
 - For an existing experiment, read its `options.json`, `runs.jsonl`, `notes.md` and `comparison.md`.
@@ -51,6 +52,7 @@ argument-hint: [experiment] [inputs] [--runs n]
 - Present each finding with its evidence and the file it would change. If the runs show none, say so.
 - Propose a fix for a problem of the experiment or an input. Add any other problem to a new or existing idea in `docs/todo/ideas.md` of the repository it belongs to, with the runs that show it.
 - Recommend which of these ideas to work on first, and whether its change is worth an experiment.
+- If the experiment answers the question of an entry in `snap/docs/experiments/ideas.md`, remove the entry.
 - Check `results/` for private content, such as in the final message or a denied tool call, then commit the experiment's folder.
 - List what the runs left behind and recommend what to keep, such as ideas a run added to the TODO list on its branch.
 
