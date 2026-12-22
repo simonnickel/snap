@@ -144,4 +144,4 @@ To work on the suite, clone `snap/` into a workspace folder of its own and run `
 
 ## Package collections
 
-`packages.json` defines a [Swift Package Collection](https://www.swift.org/blog/package-collections/) of the suite. It is not published yet. The setup of a machine clones the packages it lists.
+`packages.json` defines a [Swift Package Collection](https://www.swift.org/blog/package-collections/) of the suite. It is not published yet. The setup of the suite clones the packages it lists.
