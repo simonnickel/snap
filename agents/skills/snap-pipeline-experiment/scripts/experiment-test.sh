@@ -8,7 +8,7 @@ set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../../../setup/test-fixture.sh"
 
 test_experiment() {
-    local folder="$SNAP/docs/pipeline/experiments/test"
+    local folder="$SNAP/docs/experiments/records/test"
     mkdir -p "$ROOT/bin" "$folder"
     # Prints where the session of a run reads the instructions and the skills from.
     cat > "$ROOT/bin/claude" <<'CLAUDE'
@@ -41,6 +41,8 @@ CLAUDE
         grep -qF -- "--model claude-opus-5-6 --effort medium" <<< "$(tr '\n' ' ' < "$ROOT/bin/arguments")"
     check "A run reports its result as JSON" \
         grep -qF -- "--output-format json" <<< "$(tr '\n' ' ' < "$ROOT/bin/arguments")"
+    check "A run is told not to read the inputs and results of experiments in any repository" \
+        grep -qF "Do not read or search \`docs/experiments/\` of any repository" "$ROOT/bin/arguments"
     check "A run starts without hooks" grep -qxF '{"disableAllHooks": true}' "$ROOT/bin/arguments"
 
     git -C "$SNAP" worktree add -q -b without-import "$SNAP/.worktrees/without-import"

@@ -3,7 +3,7 @@
 
 Usage: experiment.py <experiment> <input> [--runs <n>]
 
-An experiment is the folder `docs/pipeline/experiments/<experiment>/` of the checkout the script is started from:
+An experiment is the folder `docs/experiments/records/<experiment>/` of the checkout the script is started from:
 
 - `options.json`, the options to test, written before the runs. A list of objects, each with a unique `label`, the
   `model` and the `effort` of the session, and optionally `instructions` appended to the system prompt of the run and a
@@ -44,14 +44,15 @@ an item of `snap/`, so its worktree holds the pipeline under test, and from the 
 script is started from otherwise. For an item of `snap/`, the script rejects an input that names an item whose folder is
 committed in the main worktree but missing at the commit under test, since the item's branch would hold no task.
 
-The autonomous mode, the checkout and the start commit of the item and the option's instructions are appended to the
-system prompt, so they do not become part of the item. Claude Code records the appended system prompt with the session
-and sends it again when the session is resumed, until the conversation is compacted, so a run resumed after a
-compaction loses them. The record of a run is written before the session starts, so a run that is interrupted or still
-running is part of the experiment. It holds `pipeline`, the commit the run read, next to `commit`, the commit the
-item's branch starts from. Calls from different commits can add to the same experiment, as long as they start from the
-same working tree, since the folder of the experiment is the one of that working tree. A call from another checkout
-needs the folder copied there and back, or committed, or it starts an experiment of its own under the same name.
+The autonomous mode, the checkout and the start commit of the item, the rule not to read `docs/experiments/` and the
+option's instructions are appended to the system prompt, so they do not become part of the item. Claude Code records
+the appended system prompt with the session and sends it again when the session is resumed, until the conversation is
+compacted, so a run resumed after a compaction loses them. The record of a run is written before the session starts, so
+a run that is interrupted or still running is part of the experiment. It holds `pipeline`, the commit the run read,
+next to `commit`, the commit the item's branch starts from. Calls from different commits can add to the same
+experiment, as long as they start from the same working tree, since the folder of the experiment is the one of that
+working tree. A call from another checkout needs the folder copied there and back, or committed, or it starts an
+experiment of its own under the same name.
 
 The branch of a run is the local `pipeline/` branch whose committed `metrics.md` names its session.
 """
@@ -66,7 +67,7 @@ import sys
 import uuid
 from datetime import datetime, timezone
 
-EXPERIMENTS = os.path.join("docs", "pipeline", "experiments")
+EXPERIMENTS = os.path.join("docs", "experiments", "records")
 REQUIRED_FIELDS = ["label", "model", "effort"]
 OPTION_FIELDS = [*REQUIRED_FIELDS, "instructions", "commit"]
 # The values of `claude --effort`, which only warns about another value and runs with the default effort.
@@ -173,7 +174,9 @@ def run_instructions(checkout, commit, instructions):
             f"`{checkout}`, which is the working folder of the item: read its input there, and create the item's branch "
             f"and worktree in it, as `snap-pipeline-branch` describes, with the branch starting from the commit "
             f"`{commit}`. Start a new branch, even if a worktree already works on the item. Follow the skills as "
-            "written, without asking.")
+            "written, without asking. Do not read or search `docs/experiments/` of any repository, in any checkout, and "
+            "tell each subagent the same: it holds the inputs and the results of experiments, which would change the "
+            "result.")
     return text + (f"\n\n{instructions}" if instructions else "")
 
 
