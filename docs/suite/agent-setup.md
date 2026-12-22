@@ -133,6 +133,7 @@ The test of a script lies next to it, named like the script with the suffix `-te
 
 - A change to `setup-project.sh` needs the tests of `setup-suite.sh` and of `experiment.py` in `snap-pipeline-experiment` as well, since both call it.
 - A change to `snap/agents/setup/test-fixture.sh`, which the tests share, needs every test.
-- `status-project.sh`, `status-suite.sh` and the `fetch.sh` they share have no test, since they change no file of a project and their output shows at the start of a session.
+- A change to `setup-suite.sh` needs the test of `status-suite.sh` as well, which shows its report.
+- `status-project.sh` and `fetch.sh` have no test, since they change no file of a project and their output shows at the start of a session.
 
 A test works in a temporary folder of its own, so it leaves the setup of the machine unchanged and can run at the same time as the others.
