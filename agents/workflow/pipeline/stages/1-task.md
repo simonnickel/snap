@@ -9,7 +9,7 @@ Defines what to do and the context needed for it.
 ## Output
 
 - A new item has an id, as described in `snap/docs/documentation.md`.
-- An idea the item is made from is removed from `ideas.md`.
+- An idea the item is made from is removed from `ideas.md`, and each link to it points to the folder of the item instead.
 - `1-task.md` is written in the folder of the item, as described in [Document](#document).
 
 ### Document

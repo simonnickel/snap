@@ -71,10 +71,12 @@ Add one when there is content for it, not upfront.
 - **`decisions.md`** — A decision, the alternatives considered and the reason for the choice.
 - **`<topic>.md`** — A guide for a single topic, e.g. usage, setup or migration.
 - **`todo/`** — Outstanding work, the TODO list.
-  - **`ideas.md`** — Rough ideas, one bullet each.
+  - **`ideas.md`** — Rough ideas, one bullet each, starting with a bold name.
   - **`<id>/`** — One item, with a short slug as its id, such as `error-handling`.
-    - Documentation that an item affects links to its folder, such as `see [error-handling](docs/todo/error-handling/)`.
   - **`done/`** — Finished items, kept for reference.
+  - Documentation that an idea or an item affects links to it:
+    - An idea by its name in `ideas.md`, such as `see the idea "Error handling" in [ideas.md](docs/todo/ideas.md)`.
+    - An item by its folder, such as `see [error-handling](docs/todo/error-handling/)`.
   - Its items move through the pipeline in `snap/agents/workflow/pipeline/pipeline-overview.md`.
 
 ## Source comments
