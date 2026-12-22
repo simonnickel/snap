@@ -22,11 +22,15 @@ Finalizes the item and hands the finished change over to the user.
   - The checks the earlier stages left to the user.
 - **`## Open findings`** (optional)
   - The findings the documents of earlier stages record as open, each with its id and stage.
+- **`## Learnings`** (optional)
+  - What the run shows the documentation, the conventions or the pipeline lack, each with its evidence and the file it would change.
 
 ## Approach
 
-Nothing specific to this stage.
+- Look for learnings in the findings files, `## Metrics` of `3-execution.md` and `metrics.md`, such as a finding an earlier stage should have caught or a problem that recurs.
+- Only recommend a learning, without applying it or adding it to the TODO list, since a single run is weak evidence and the learning may belong to another repository.
 
 ## Review criteria
 
 - **Broken link**: a relative link in the item's folder is broken.
+- **Unsupported learning**: the run does not show the problem, or the file it would change already covers it.

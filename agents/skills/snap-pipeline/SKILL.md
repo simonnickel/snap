@@ -42,6 +42,7 @@ Report:
 
 - The item's branch and worktree.
 - `4-handover.md`, and the open findings of the Handover stage, which it cannot list itself.
+- The learnings of `4-handover.md`, if any, for the user to decide.
 - The `## Summary` table of `metrics.md`.
 
 Leave the branch and the worktree in place. The run does not merge, push or clean up.
