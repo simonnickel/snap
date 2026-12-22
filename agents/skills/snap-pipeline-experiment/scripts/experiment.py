@@ -166,7 +166,7 @@ def check_pipeline(option, pipeline, item_main, of_snap, item_input):
 
 def set_up(worktree):
     """Points a worktree of `snap/` to itself, so its session reads the pipeline of its commit."""
-    result = subprocess.run([SETUP_PROJECT, "--keep-approval", "--checkout", worktree, worktree],
+    result = subprocess.run([SETUP_PROJECT, "--checkout", worktree, worktree],
                             capture_output=True, text=True)
     if result.returncode != 0:
         print(result.stdout + result.stderr, flush=True)

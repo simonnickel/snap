@@ -31,11 +31,12 @@ To work on the suite, clone `snap/` into a workspace folder of its own instead, 
 $ mkdir snaps && cd snaps
 $ git clone https://github.com/simonnickel/snap
 $ snap/agents/setup/setup-machine.sh
-$ snap/agents/setup/setup-suite.sh
+$ snap/agents/setup/setup-suite.sh --approve
 ```
 
 - Clones each package of `snap/packages.json` that is missing next to `snap/`, without changing the Git state of an existing one.
 - Sets up `snap/` and every package.
+- With `--approve`, stores the [approval of the import](#approval-of-the-import) for every package.
 
 ## Enabling a project
 
@@ -65,10 +66,12 @@ Their entries in `.git/info/exclude` hold for every worktree of the repository. 
 
 ### Approval of the import
 
-Claude Code asks once per repository to approve the import, since it leads out of the folder the session starts in. Only a session in the root folder of a checkout of `snap/` that reads itself needs no approval.
+Claude Code loads the import only once it is approved for the repository, since it leads out of the folder the session starts in. Until then, a session has the skills without the instructions, and the status reports it. Only a session in the root folder of a checkout of `snap/` that reads itself needs no approval.
 
-- Choose "Yes, allow external imports" in the dialog, where "No" is preselected. The approval then holds for every worktree and subfolder of the repository.
-- After a declined answer, Claude Code does not ask again, and a session has the skills without the instructions. The status reports it, and `snap-setup-project` resets the answer, so the next session asks again.
+- Claude Code does not ask for an import of `AGENTS.md`, as described in [claude-code-behavior.md](claude-code-behavior.md). `/snap-setup-project` asks instead and stores the approval in `~/.claude.json`, where Claude Code keeps it.
+- `setup-suite.sh --approve` stores it for every package of the suite at once.
+- The scripts store it only with `--approve`, so it stays a decision of the user.
+- It holds for every worktree and subfolder of the repository, and covers every import from outside its folder.
 
 ### Worktrees
 

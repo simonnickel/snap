@@ -8,19 +8,24 @@ set -euo pipefail
 # - Sets up snap/ and every package with setup-project.sh, since their links are local and missing in a clone. This saves
 #   running the skill snap-setup-project in each of them.
 # - Gives sessions in snap/ access to the packages.
-# Usage: setup-suite.sh [--check]
-#   --check  Report what differs from the expected setup without changing anything.
+# Usage: setup-suite.sh [--check | --approve]
+#   --check    Report what differs from the expected setup without changing anything.
+#   --approve  Store the approval a session needs to load the instructions, for every package.
 
-usage() { echo "Usage: $(basename "$0") [--check]" >&2; exit 2; }
+usage() { echo "Usage: $(basename "$0") [--check | --approve]" >&2; exit 2; }
 
 CHECK_ONLY=false
+APPROVE=""
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --check) CHECK_ONLY=true ;;
+        --approve) APPROVE="--approve" ;;
         *) usage ;;
     esac
     shift
 done
+
+if $CHECK_ONLY && [[ -n "$APPROVE" ]]; then usage; fi
 
 SCRIPT_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CHECKOUT="$(cd -P "$SCRIPT_DIR/../.." && pwd)"
@@ -63,7 +68,7 @@ set_up_repository() {
         fi
     else
         echo "Setting up $name:"
-        output="$("$SETUP_PROJECT" --checkout "$CHECKOUT" "$dir" 2>&1)" || succeeded=false
+        output="$("$SETUP_PROJECT" ${APPROVE:+"$APPROVE"} --checkout "$CHECKOUT" "$dir" 2>&1)" || succeeded=false
         sed 's/^/  /' <<< "$output"
         if grep -q '^+ ' <<< "$output"; then CHANGED=true; fi
         $succeeded || problem "$name is not fully set up, see above."

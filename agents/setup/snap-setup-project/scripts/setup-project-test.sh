@@ -7,44 +7,41 @@ set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../../test-fixture.sh"
 
 test_approval() {
-    write_approval '{hasTrustDialogAccepted: true, hasClaudeMdExternalIncludesApproved: true}'
-    run "$SETUP_PROJECT" --check "$CORE"
-    check "An approved import is reported" has "✓ The import of the layers is approved."
     write_approval '{hasTrustDialogAccepted: true}'
-    run "$SETUP_PROJECT" --check "$CORE"
+    run "$SETUP_PROJECT" --approve "$CORE"
     check "A missing key is reported" has "Its format may have changed"
-    run "$SETUP_PROJECT" "$CORE"
-    check "Setting up reports it instead of announcing a question" eval 'has "Its format may have changed" && lacks "The next session asks"'
-    write_approval '{hasTrustDialogAccepted: true, hasClaudeMdExternalIncludesApproved: false, hasClaudeMdExternalIncludesWarningShown: false}'
-    run "$SETUP_PROJECT" --check "$CORE"
-    check "An unanswered approval is reported" has "not approved yet"
-    check "An unanswered approval is no problem" succeeds
+    check "It is not added" json "$CLAUDE_JSON" '.projects[] | has("hasClaudeMdExternalIncludesApproved") | not'
 
     write_approval '{hasTrustDialogAccepted: true, hasClaudeMdExternalIncludesApproved: false, hasClaudeMdExternalIncludesWarningShown: true}'
-    run "$SETUP_PROJECT" --keep-approval "$CORE"
-    check "--keep-approval reports a declined approval" has "was declined"
-    check "--keep-approval keeps it" json "$CLAUDE_JSON" '.projects[].hasClaudeMdExternalIncludesWarningShown'
+    cp "$CLAUDE_JSON" "$ROOT/open.json"
     run "$SETUP_PROJECT" "$CORE"
-    check "Setting up resets a declined approval" json "$CLAUDE_JSON" '.projects[].hasClaudeMdExternalIncludesWarningShown == false'
-    check "It announces the question of the next session" has "The next session asks"
-    check "It keeps the rest of the file" json "$CLAUDE_JSON" '.other == 1'
-    run "$SETUP_PROJECT" "$CORE"
-    check "A run without a change repeats it" has "Nothing to change." "The next session asks"
+    check "An import that is not approved is a problem" has "✗ The import of the layers is not approved"
+    check "Only --approve stores the approval" cmp "$CLAUDE_JSON" "$ROOT/open.json"
+    run_in "$CORE" "$SNAP/agents/setup/status-project.sh"
+    check "The status shows the problem last" eval '[[ "$(tail -1 <<< "$OUTPUT")" == "✗ The import"* ]]'
+    run "$SETUP_PROJECT" --approve "$CORE"
+    check "--approve stores the approval" json "$CLAUDE_JSON" '.projects[].hasClaudeMdExternalIncludesApproved'
+    check "It keeps the rest of the file" json "$CLAUDE_JSON" '.other == 1 and .projects[].hasTrustDialogAccepted'
+    run "$SETUP_PROJECT" --check "$CORE"
+    check "An approved import is reported" has "✓ The import of the layers is approved."
+    run "$SETUP_PROJECT" --check --approve "$CORE"
+    check "--check does not approve" has "Usage: setup-project.sh"
 
-    write_approval '{hasClaudeMdExternalIncludesApproved: false, hasClaudeMdExternalIncludesWarningShown: true}'
-    mv "$CLAUDE_JSON" "$ROOT/linked.json"
-    ln -s "$ROOT/linked.json" "$CLAUDE_JSON"
-    run "$SETUP_PROJECT" "$CORE"
+    mv "$ROOT/open.json" "$ROOT/linked.json"
+    ln -sf "$ROOT/linked.json" "$CLAUDE_JSON"
+    run "$SETUP_PROJECT" --approve "$CORE"
     check "A linked file stays a link" test -L "$CLAUDE_JSON"
-    check "The file it points to is reset" json "$ROOT/linked.json" '.projects[].hasClaudeMdExternalIncludesWarningShown == false'
+    check "The file it points to is changed" json "$ROOT/linked.json" '.projects[].hasClaudeMdExternalIncludesApproved'
     rm "$CLAUDE_JSON"
 
     echo '{' > "$CLAUDE_JSON"
-    run "$SETUP_PROJECT" --check "$CORE"
+    run "$SETUP_PROJECT" --approve "$CORE"
     check "An unreadable file is reported" has "could not be read"
-    run "$SETUP_PROJECT" "$CORE"
-    check "Setting up reports it once and announces no question" \
-        eval 'has "could not be read" && lacks "The next session asks" && test "$(grep -c "^✗" <<< "$OUTPUT")" = 1'
+    check "It is kept" test "$(cat "$CLAUDE_JSON")" = '{'
+    rm "$CLAUDE_JSON"
+
+    run "$SETUP_PROJECT" --approve "$CORE"
+    check "The approval is stored before the first session" succeeds
     rm "$CLAUDE_JSON"
 }
 
@@ -94,6 +91,7 @@ test_own_files() {
     check "Git shows only the import and the skill of the project" \
         test "$OUTPUT" = "$(printf ' M AGENTS.md\n?? .claude/skills/snap-own/SKILL.md')"
 
+    "$SETUP_PROJECT" --approve "$project" > /dev/null
     echo "Text" > "$project/CLAUDE.md"
     run "$SETUP_PROJECT" --check "$project"
     check "A CLAUDE.md without the import is reported" has "$project/CLAUDE.md keeps AGENTS.md from loading"
@@ -122,13 +120,13 @@ test_own_files() {
 test_worktrees_of_snap() {
     local worktree="$SNAP/.worktrees/branch"
     git -C "$SNAP" worktree add -q -b branch "$worktree"
-    run "$SETUP_PROJECT" --keep-approval --checkout "$worktree/docs" "$worktree"
+    run "$SETUP_PROJECT" --checkout "$worktree/docs" "$worktree"
     check "A worktree can read itself" links_to "$worktree/.snap/AGENTS-global.md" "$worktree/agents/AGENTS-global.md"
-    check "It needs no approval then" lacks "The next session asks"
+    check "It needs no approval then" succeeds
     check "The main worktree still reads itself" \
         links_to "$SNAP/.snap/AGENTS-global.md" "$SNAP/agents/AGENTS-global.md"
     run "$SETUP_PROJECT" --checkout "$SNAP" "$worktree"
-    check "A change of the checkout is reported" has "changes from $worktree to $SNAP" "The next session asks"
+    check "A change of the checkout is reported" has "changes from $worktree to $SNAP" "is not approved"
 }
 
 test_repair() {

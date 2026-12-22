@@ -19,9 +19,8 @@
   4. Remove `~/.claude/CLAUDE.md` where it is a link into `snap/`. Otherwise the global instructions keep loading in every project.
   5. In the workspace folder, remove `AGENTS.md`, `.claude/settings.json` and `.claude/skills`. Keep a file that holds more than the import of `AGENTS-shared.md` or is no link into `snap/`, and move its content first.
   6. In each package whose `AGENTS.md` still has the import `@../snap/agents/AGENTS-shared.md`, replace it with the two imports of `snap/package-template/AGENTS.md` and commit it. `setup-suite.sh` reports a package without them.
-  7. Run `snap/agents/setup/setup-machine.sh`, which adds the status hook and `snap-setup-project` to `~/.claude/`. Then run `snap/agents/setup/setup-suite.sh`, which clones the packages that are missing and sets up `snap/` and every package.
-  8. Start a session in each package and choose "Yes, allow external imports" when it asks.
-  9. Run `snap/agents/setup/setup-machine.sh --check` and `snap/agents/setup/setup-suite.sh --check`, which report no problem.
+  7. Run `snap/agents/setup/setup-machine.sh`, which adds the status hook and `snap-setup-project` to `~/.claude/`. Then run `snap/agents/setup/setup-suite.sh --approve`, which clones the packages that are missing, sets up `snap/` and every package and approves their import of the instructions.
+  8. Run `snap/agents/setup/setup-machine.sh --check` and `snap/agents/setup/setup-suite.sh --check`, which report no problem.
 
 ## Pipeline
 

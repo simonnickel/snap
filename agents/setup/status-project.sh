@@ -53,8 +53,13 @@ checkout_report() {
 setup="$("$SETUP_PROJECT" --check "$FOLDER" 2>&1)"
 checkout="$(sed -n 's/^Checkout: //p' <<< "$setup")"
 report="$(
-    grep -v '^Checkout: ' <<< "$setup"
-    [[ -n "$checkout" ]] && checkout_report "$checkout"
+    lines="$(
+        grep -v '^Checkout: ' <<< "$setup"
+        [[ -n "$checkout" ]] && checkout_report "$checkout"
+    )"
+    grep -v '^✗' <<< "$lines"
+    # Last, so what is left to do stands out.
+    grep '^✗' <<< "$lines"
 )"
 
 if $AS_HOOK; then

@@ -12,7 +12,7 @@ test_suite() {
     check "--check lists the packages without access" has "gives no access to: $CORE, $STYLE"
     check "--check changes nothing" not test -e "$SNAP/.snap"
 
-    run "$SETUP_SUITE"
+    run "$SETUP_SUITE" --approve
     check "The setup succeeds" succeeds
     check "It asks for a new session" has "Start a new session"
     check "It leaves the machine to setup-machine.sh" not test -e "$HOME/.claude/skills" -o -e "$HOME/.claude/settings.json"
@@ -68,11 +68,16 @@ test_packages() {
     git -C "$SNAP" checkout -q packages.json
 }
 
-test_declined_approval() {
+test_approval() {
     write_approval '{hasTrustDialogAccepted: true, hasClaudeMdExternalIncludesApproved: false, hasClaudeMdExternalIncludesWarningShown: true}'
     run "$SETUP_SUITE" --check
-    check "A declined approval is a problem of the suite" has "✗ snap-core: The import of the layers was declined"
-    rm "$CLAUDE_JSON"
+    check "A missing approval is a problem of the suite" has "✗ snap-core: The import of the layers is not approved"
+    run "$SETUP_SUITE"
+    check "The setup does not approve on its own" fails
+    run "$SETUP_SUITE" --approve
+    check "--approve approves every package" json "$CLAUDE_JSON" '[.projects[].hasClaudeMdExternalIncludesApproved] == [true, true]'
+    run "$SETUP_SUITE" --check --approve
+    check "--check does not approve" has "Usage: setup-suite.sh"
 }
 
 # The files a user has on their own.
@@ -104,6 +109,6 @@ create_fixture
 test_suite
 test_worktree
 test_packages
-test_declined_approval
+test_approval
 test_own_files
 finish

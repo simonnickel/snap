@@ -6,27 +6,27 @@ set -euo pipefail
 # also run by status-project.sh at the start of a session:
 # - Adds the import of the global layer to AGENTS.md where it imports nothing from .snap/, for the user to commit.
 # - Links the instructions in .snap/ and the skills in .claude/skills/ to a checkout of snap/.
-# - Resets a declined approval of the external imports, so the next session asks again.
+# - With --approve, stores the approval of the external imports, which a session needs to load the instructions.
 # After changing it, run the tests of setup-suite.sh and experiment.py as well, since these call it.
-# Usage: setup-project.sh [--check] [--checkout <path>] [--keep-approval] [<folder>]
+# Usage: setup-project.sh [--check] [--checkout <path>] [--approve] [<folder>]
 #   --check         Report the state of the folder and what differs from the set-up state, without changing anything.
 #   --checkout path The checkout of snap/ to point to, given as any folder inside it. With --check, the expected one.
-#   --keep-approval Leave a declined approval of the external imports in ~/.claude.json unchanged.
+#   --approve       Store the approval in ~/.claude.json. Only for a user who agreed to it.
 #   <folder>        A folder of the repository, the current folder by default.
 #
 # Each line of the report that starts with ✗ is a problem, which setup-suite.sh --check lists. With --check, the line
 # `Checkout: <path>` names the checkout an enabled project points to, which status-project.sh reads.
 
-usage() { echo "Usage: $(basename "$0") [--check] [--checkout <path>] [--keep-approval] [<folder>]" >&2; exit 2; }
+usage() { echo "Usage: $(basename "$0") [--check] [--checkout <path>] [--approve] [<folder>]" >&2; exit 2; }
 
 CHECK_ONLY=false
-KEEP_APPROVAL=false
+APPROVE=false
 CHECKOUT_ARGUMENT=""
 FOLDER=""
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --check) CHECK_ONLY=true ;;
-        --keep-approval) KEEP_APPROVAL=true ;;
+        --approve) APPROVE=true ;;
         --checkout) [[ $# -ge 2 ]] || usage; CHECKOUT_ARGUMENT="$2"; shift ;;
         -*) usage ;;
         *) [[ -z "$FOLDER" ]] || usage; FOLDER="$1" ;;
@@ -34,6 +34,7 @@ while [[ $# -gt 0 ]]; do
     shift
 done
 FOLDER="${FOLDER:-.}"
+if $CHECK_ONLY && $APPROVE; then usage; fi
 
 # Resolved, so a call through the link ~/.claude/skills/snap-setup-project finds the checkout the link points to.
 SCRIPT_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -133,38 +134,32 @@ report_instruction_files() {
 
 # MARK: - Approval
 
-# Resets a declined approval of the external imports, so the next session asks again. Writes nothing else.
-reset_approval() {
+# Stores the approval of the external imports, as Claude Code does when the user allows them in its dialog. It does not show
+# the dialog for an import in AGENTS.md, only where a CLAUDE.md leads to it. Writes nothing else.
+store_approval() {
     local file="$HOME/.claude.json" key temporary
-    $KEEP_APPROVAL && return 0
-    [[ -f "$file" ]] || return 0
+    [[ "$(approval)" == "open" ]] || return 0
+    [[ -f "$file" ]] || echo '{}' > "$file"
     # Resolved, since replacing a link would leave the file it points to unchanged.
     file="$(readlink -f "$file")"
-    # The setup reports a file that is no valid JSON with the state of the approval.
-    jq -e 'type == "object"' "$file" > /dev/null 2>&1 || return 0
-    key="$(jq -r --arg a "$MAIN" --arg b "$MAIN_LISTED" 'first((.projects // {}) | to_entries[]
-        | select(.key == $a or .key == $b)
-        | select(.value.hasClaudeMdExternalIncludesWarningShown == true and .value.hasClaudeMdExternalIncludesApproved == false)
-        | .key) // empty' "$file")"
-    [[ -n "$key" ]] || return 0
+    key="$(jq -r --arg a "$MAIN" --arg b "$MAIN_LISTED" 'if (.projects // {} | has($a) | not) and (.projects // {} | has($b)) then $b else $a end' "$file")"
     temporary="$(mktemp "$file.XXXXXX")"
-    jq --arg key "$key" '.projects[$key].hasClaudeMdExternalIncludesApproved = false
-        | .projects[$key].hasClaudeMdExternalIncludesWarningShown = false' "$file" > "$temporary"
+    jq --arg key "$key" '.projects[$key] += {hasClaudeMdExternalIncludesApproved: true, hasClaudeMdExternalIncludesWarningShown: true}' \
+        "$file" > "$temporary"
     mv "$temporary" "$file"
-    changed "Reset the declined approval of the external imports of $key in ~/.claude.json, so the next session asks again."
+    changed "Stored the approval of the external imports of $key in ~/.claude.json."
 }
 
-# The answer to the approval, from the entry of the main worktree in ~/.claude.json: approved, declined, unanswered,
-# unknown where a trusted folder lacks the key, or unreadable.
+# The answer to the approval, from the entry of the main worktree in ~/.claude.json: approved, open, unknown
+# where a trusted folder lacks the key, or unreadable.
 approval() {
     local file="$HOME/.claude.json"
-    [[ -f "$file" ]] || { echo "unanswered"; return 0; }
+    [[ -f "$file" ]] || { echo "open"; return 0; }
     jq -er --arg a "$MAIN" --arg b "$MAIN_LISTED" '
         (.projects[$a] // .projects[$b] // {})
         | if .hasClaudeMdExternalIncludesApproved == true then "approved"
           elif .hasTrustDialogAccepted == true and (has("hasClaudeMdExternalIncludesApproved") | not) then "unknown"
-          elif .hasClaudeMdExternalIncludesApproved == false and .hasClaudeMdExternalIncludesWarningShown == true then "declined"
-          else "unanswered" end' "$file" 2> /dev/null || echo "unreadable"
+          else "open" end' "$file" 2> /dev/null || echo "unreadable"
 }
 
 # Whether a session in a folder needs the approval to import from a checkout. An import that stays in the folder of the
@@ -174,8 +169,7 @@ needs_approval() { [[ "$2/" != "$1/"* ]]; }
 report_approval() {
     case "$(approval)" in
         approved) ok "The import of the layers is approved." ;;
-        declined) problem "The import of the layers was declined, so a session has the skills of SNAP without its instructions. Run /snap-setup-project, so the next session asks again." ;;
-        unanswered) echo "The import of the layers is not approved yet. Choose \"Yes, allow external imports\" when a session asks." ;;
+        open) problem "The import of the layers is not approved, so a session has the skills of SNAP without its instructions. Run /snap-setup-project and allow the import." ;;
         unknown) problem "~/.claude.json has no hasClaudeMdExternalIncludesApproved for the trusted folder $MAIN. Its format may have changed, so the approval of the import is unknown." ;;
         unreadable) problem "~/.claude.json could not be read, so the approval of the import is unknown." ;;
     esac
@@ -369,27 +363,17 @@ check() {
 # MARK: - Setup
 
 set_up() {
-    local answer="approved"
     report_instruction_files
     add_import
     if [[ -n "$CURRENT" && "$CURRENT" != "$CHECKOUT" ]]; then
         changed "The checkout of $TOP changes from $CURRENT to $CHECKOUT."
     fi
     sync
-    reset_approval
-
-    needs_approval "$TOP" "$CHECKOUT" && answer="$(approval)"
-    if [[ "$answer" != "approved" && "$answer" != "unanswered" ]]; then
-        # Claude Code does not ask again after a declined answer, and whether it asks is unknown in the other cases.
-        report_approval
-        return 0
-    fi
+    if $APPROVE && needs_approval "$TOP" "$CHECKOUT"; then store_approval; fi
     if ! $CHANGED && [[ $PROBLEMS -eq 0 ]]; then
         ok "$TOP is set up with $CHECKOUT. Nothing to change."
     fi
-    if [[ "$answer" == "unanswered" ]]; then
-        echo "The next session asks \"Allow external CLAUDE.md file imports?\". Choose \"Yes, allow external imports\", so it loads the layers of $CHECKOUT."
-    fi
+    if needs_approval "$TOP" "$CHECKOUT"; then report_approval; fi
 }
 
 if $CHECK_ONLY; then check; else set_up; fi

@@ -40,7 +40,7 @@ test_setup() {
     check "An error is listed without what is fine" eval 'has "✗ $SNAP/packages.json could not be read" && lacks "✓ snap is set up."'
     git -C "$SNAP" checkout -q packages.json
 
-    "$SETUP_SUITE" > /dev/null
+    "$SETUP_SUITE" --approve > /dev/null
     run "$STATUS_SUITE"
     check "A suite that is set up is reported" has "✓ The suite is set up."
     run "$STATUS_SUITE" --hook

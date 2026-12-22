@@ -132,7 +132,7 @@ $ snap/agents/setup/setup-machine.sh
 
 It sets up the status and the skill `snap-setup-project` from [agents/setup/](./agents/setup/) for every project of the machine. A project enables SNAP by running `/snap-setup-project` in a session there.
 
-To work on the suite, clone `snap/` into a workspace folder of its own and run `snap/agents/setup/setup-suite.sh` after the setup of the machine. It clones the packages next to `snap/` and sets up SNAP for `snap/` and every package. A session in `snap/` then shows the status of all packages and can work across them. [agent-setup.md](./docs/suite/agent-setup.md) describes the setup in detail.
+To work on the suite, clone `snap/` into a workspace folder of its own and run `snap/agents/setup/setup-suite.sh --approve` after the setup of the machine. It clones the packages next to `snap/` and sets up SNAP for `snap/` and every package, including the approval a session needs to load the instructions. A session in `snap/` then shows the status of all packages and can work across them. [agent-setup.md](./docs/suite/agent-setup.md) describes the setup in detail.
 
 
 ## History
