@@ -31,13 +31,15 @@ export HOME="$ROOT/home"
 unset XDG_CONFIG_HOME GIT_CONFIG_GLOBAL $(git rev-parse --local-env-vars)
 CLAUDE_JSON="$HOME/.claude.json"
 # An author for the commits, and no way to reach GitHub over HTTPS or SSH. The maintenance Git starts in the background
-# after a commit is off, since it removes objects while a clone copies them.
-export GIT_CONFIG_COUNT=5 \
+# after a commit is off, since it removes objects while a clone copies them. The advice of Git is off for a checkout with
+# a detached HEAD, such as a review worktree.
+export GIT_CONFIG_COUNT=6 \
     GIT_CONFIG_KEY_0=user.email GIT_CONFIG_VALUE_0=test@example.com \
     GIT_CONFIG_KEY_1=user.name GIT_CONFIG_VALUE_1=Test \
     GIT_CONFIG_KEY_2=http.proxy GIT_CONFIG_VALUE_2=http://127.0.0.1:1 \
     GIT_CONFIG_KEY_3=maintenance.auto GIT_CONFIG_VALUE_3=false \
     GIT_CONFIG_KEY_4=gc.auto GIT_CONFIG_VALUE_4=0 \
+    GIT_CONFIG_KEY_5=advice.detachedHead GIT_CONFIG_VALUE_5=false \
     GIT_SSH_COMMAND=false
 
 # MARK: - Checks
