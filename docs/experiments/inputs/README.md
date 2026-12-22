@@ -1,6 +1,6 @@
 # Experiment Inputs
 
-Inputs for the runs of `snap-pipeline-experiment`. The categories they cover are stable, while an input is replaced when it no longer fits. The inputs are not part of the TODO list, and their results are not merged.
+The inputs are the changes that the runs of `snap-pipeline-experiment` are asked to make. The categories they cover are stable, while an input is replaced when it no longer fits. The inputs are not part of the TODO list, and their results are not merged.
 
 Each file holds one change:
 
