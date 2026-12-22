@@ -13,6 +13,7 @@ argument-hint: [experiment] [inputs] [--runs n]
 - Call the script from the checkout whose commit the runs start from, for a prepared input a checkout of its `Package:`. Use the same one for every call of an experiment, as described in its docstring.
 - For an existing experiment, read its `options.json`, `runs.jsonl`, `notes.md` and `comparison.md`.
 - For a new experiment:
+  - Name its folder `<date>-<name>`, such as `2026-12-22-setup-test`, so repeating it later does not add to the old runs.
   - Draft `options.json` from the user's request, with a baseline option unless the user says otherwise.
   - Draft `notes.md` with the question the experiment answers and the result that would decide it, such as "no additional problems in the final change, at a lower cost".
 - For an input that is not a prepared one, write its checks into `notes.md` before its first run, as described in `## Judging a result` of `snap/docs/experiments/README.md`.
