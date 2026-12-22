@@ -19,6 +19,7 @@ Text shown in an app follows `## Writing` of `ux.md` where it differs.
 
 ## Structure
 
+- The introduction of a document either names what it covers or explains its subject, not both.
 - When presenting multiple points, use a list rather than prose.
 - In a list, prefer splitting into two bullets over joining two items with punctuation.
 - Keep bullet style consistent within a list or section: all full sentences or all fragments.
