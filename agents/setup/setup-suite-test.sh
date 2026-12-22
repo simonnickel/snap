@@ -20,7 +20,7 @@ test_suite() {
     check "--check after the setup reports no problem" succeeds
     run "$SETUP_SUITE"
     check "A second run changes nothing" changed_nothing
-    check "It says so" has "The suite is set up. Nothing to change."
+    check "It says so" has "Suite is set up. Nothing to change."
     run "$SETUP_SUITE" --check extra
     check "An unknown argument is rejected" has "Usage: setup-suite.sh"
 
@@ -71,7 +71,7 @@ test_packages() {
 test_approval() {
     write_approval '{hasTrustDialogAccepted: true, hasClaudeMdExternalIncludesApproved: false, hasClaudeMdExternalIncludesWarningShown: true}'
     run "$SETUP_SUITE" --check
-    check "A missing approval is a problem of the suite" has "✗ snap-core: The import of the layers is not approved"
+    check "A missing approval is a problem of the suite" has "✗ snap-core: Import of the layers is not approved"
     run "$SETUP_SUITE"
     check "The setup does not approve on its own" fails
     run "$SETUP_SUITE" --approve

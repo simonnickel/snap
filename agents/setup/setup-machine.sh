@@ -92,5 +92,5 @@ fi
 if $CHANGED; then
     echo "Done. Start a new session to load the setup."
 elif ! $CHECK_ONLY; then
-    echo "✓ The machine is set up. Nothing to change."
+    echo "✓ Machine is set up. Nothing to change."
 fi

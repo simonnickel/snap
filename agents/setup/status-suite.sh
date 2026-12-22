@@ -82,7 +82,7 @@ repositories_report() {
 suite_report() {
     local output
     if output="$("$SETUP_SUITE" --check 2>&1)"; then
-        echo "✓ The suite is set up."
+        echo "✓ Suite is set up."
     else
         echo "Setup of the suite, run $SETUP_SUITE:"
         # Everything but what is fine, so an error that ends the check early is shown next to the reported problems.

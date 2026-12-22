@@ -42,9 +42,9 @@ test_setup() {
 
     "$SETUP_SUITE" --approve > /dev/null
     run "$STATUS_SUITE"
-    check "A suite that is set up is reported" has "✓ The suite is set up."
+    check "A suite that is set up is reported" has "✓ Suite is set up."
     run "$STATUS_SUITE" --hook
-    check "--hook prints the report as JSON" eval 'jq -e ".systemMessage | contains(\"The suite is set up.\")" <<< "$OUTPUT"'
+    check "--hook prints the report as JSON" eval 'jq -e ".systemMessage | contains(\"Suite is set up.\")" <<< "$OUTPUT"'
 }
 
 create_fixture

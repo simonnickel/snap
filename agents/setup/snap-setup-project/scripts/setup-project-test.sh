@@ -15,15 +15,16 @@ test_approval() {
     write_approval '{hasTrustDialogAccepted: true, hasClaudeMdExternalIncludesApproved: false, hasClaudeMdExternalIncludesWarningShown: true}'
     cp "$CLAUDE_JSON" "$ROOT/open.json"
     run "$SETUP_PROJECT" "$CORE"
-    check "An import that is not approved is a problem" has "✗ The import of the layers is not approved"
+    check "An import that is not approved is a problem" has "✗ Import of the layers is not approved"
     check "Only --approve stores the approval" cmp "$CLAUDE_JSON" "$ROOT/open.json"
     run_in "$CORE" "$SNAP/agents/setup/status-project.sh"
-    check "The status shows the problem last" eval '[[ "$(tail -1 <<< "$OUTPUT")" == "✗ The import"* ]]'
+    check "The status names the checkout first" eval '[[ "$(head -1 <<< "$OUTPUT")" == "✓ Using SNAP from "* && "$(sed -n 2p <<< "$OUTPUT")" == *"Checkout "* ]]'
+    check "The status shows the problem last" eval '[[ "$(tail -1 <<< "$OUTPUT")" == "✗ Import"* ]]'
     run "$SETUP_PROJECT" --approve "$CORE"
     check "--approve stores the approval" json "$CLAUDE_JSON" '.projects[].hasClaudeMdExternalIncludesApproved'
     check "It keeps the rest of the file" json "$CLAUDE_JSON" '.other == 1 and .projects[].hasTrustDialogAccepted'
     run "$SETUP_PROJECT" --check "$CORE"
-    check "An approved import is reported" has "✓ The import of the layers is approved."
+    check "An approved import is reported" has "✓ Import of the layers is approved."
     run "$SETUP_PROJECT" --check --approve "$CORE"
     check "--check does not approve" has "Usage: setup-project.sh"
 
@@ -138,7 +139,7 @@ test_repair() {
 
     run "$SETUP_PROJECT" "$STYLE"
     run "$SETUP_PROJECT" --check "$STYLE"
-    check "Setting up again repairs the links" has "✓ The local files are set up."
+    check "Setting up again repairs the links" has "✓ Local files are set up."
 
     ln -sfn "$ROOT/gone/agents/AGENTS-global.md" "$STYLE/.snap/AGENTS-global.md"
     run "$SETUP_PROJECT" --check "$STYLE"
@@ -146,7 +147,7 @@ test_repair() {
     check "It is reported only once" test "$(grep -c '^✗' <<< "$OUTPUT")" = 1
     run "$SETUP_PROJECT" "$STYLE"
     run "$SETUP_PROJECT" --check "$STYLE"
-    check "Setting up again points to an existing checkout" has "✓ The local files are set up."
+    check "Setting up again points to an existing checkout" has "✓ Local files are set up."
 
     echo "Text" > "$WORKSPACE/CLAUDE.md"
     run "$SETUP_PROJECT" --check "$STYLE"

@@ -20,7 +20,7 @@ test_machine() {
     check "--check after the setup reports no problem" succeeds
     run "$SETUP_MACHINE"
     check "A second run changes nothing" changed_nothing
-    check "It says so" has "The machine is set up. Nothing to change."
+    check "It says so" has "Machine is set up. Nothing to change."
     run "$SETUP_MACHINE" --check extra
     check "An unknown argument is rejected" has "Usage: setup-machine.sh"
 

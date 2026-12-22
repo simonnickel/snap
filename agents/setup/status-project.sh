@@ -31,20 +31,20 @@ fi
 
 upstream_of() { git -C "$1" rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2> /dev/null; }
 
-# Whether the checkout is behind its remote.
+# Whether the checkout is behind its remote. Leaves out its path, which the report of setup-project.sh names.
 checkout_report() {
     local checkout="$1" upstream behind
     if upstream_of "$checkout" > /dev/null && ! "$SCRIPT_DIR/fetch.sh" "$checkout"; then
-        echo "✗ The fetch of $checkout failed, so whether it is behind its remote is unknown."
+        echo "✗ Fetch of the checkout failed, so whether it is behind its remote is unknown."
     # Read after the fetch, which removes the upstream of a branch that was deleted on the remote.
     elif ! upstream="$(upstream_of "$checkout")"; then
-        echo "The checkout $checkout has no upstream."
+        echo "Checkout has no upstream."
     else
         behind="$(git -C "$checkout" rev-list --count HEAD..@{u})"
         if [[ "$behind" -gt 0 ]]; then
-            echo "✗ The checkout $checkout is $behind commit(s) behind $upstream. Pull it to update SNAP."
+            echo "✗ Checkout is $behind commit(s) behind $upstream. Pull it to update SNAP."
         else
-            echo "✓ The checkout $checkout is up to date with $upstream."
+            echo "✓ Checkout is up to date with $upstream."
         fi
     fi
 }
@@ -53,13 +53,11 @@ checkout_report() {
 setup="$("$SETUP_PROJECT" --check "$FOLDER" 2>&1)"
 checkout="$(sed -n 's/^Checkout: //p' <<< "$setup")"
 report="$(
-    lines="$(
-        grep -v '^Checkout: ' <<< "$setup"
-        [[ -n "$checkout" ]] && checkout_report "$checkout"
-    )"
-    grep -v '^✗' <<< "$lines"
-    # Last, so what is left to do stands out.
-    grep '^✗' <<< "$lines"
+    lines="$(grep -v '^Checkout: ' <<< "$setup")"
+    head -1 <<< "$lines"
+    # Below the first line, which names the checkout.
+    [[ -n "$checkout" ]] && checkout_report "$checkout"
+    tail -n +2 <<< "$lines"
 )"
 
 if $AS_HOOK; then
