@@ -23,7 +23,7 @@ The skill and its script should make these types possible. They are soft require
 
 - An option differs from the baseline in one thing, so a difference can be explained.
 - The results come first, as described in [Judging a result](#judging-a-result). Cost and time come second.
-- A run can find the branches of earlier runs and with them their solution, see the idea "Experiments across packages" in [ideas.md](../todo/ideas.md). Check its transcripts for that before comparing it.
+- A run can find the branches of earlier runs and with them their solution, see the idea "Experiments across packages" in [ideas.md](../todo/ideas.md). Leave out a run that did, as described in [Checking a run](inputs/README.md#checking-a-run).
 
 ## Judging a result
 

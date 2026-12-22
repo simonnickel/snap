@@ -1,6 +1,6 @@
 # Experiment Inputs
 
-Inputs for the runs of `snap-pipeline-experiment`. The categories they cover are stable, while an input is replaced when it no longer fits. They are not part of the TODO list, and their results are not merged.
+Inputs for the runs of `snap-pipeline-experiment`. The categories they cover are stable, while an input is replaced when it no longer fits. The inputs are not part of the TODO list, and their results are not merged.
 
 Each file holds one change:
 
@@ -59,7 +59,7 @@ Results are compared only within an experiment, since the models, the tools, the
 1. Collect three to five candidates from the source of the packages, and include the current input.
 2. Drop a candidate when an item in a TODO list suggests its solution. An entry of `ideas.md` that only names an approach does not count, since it leaves the design open.
 3. Try out what the remaining candidates claim in a copy outside of the repositories, such as reproducing a bug. Look for related errors the idea does not mention, since they make good checks.
-4. Check that the package and its demo project build and the tests pass before the change, and note the command when it is not the usual one.
+4. Check that the package and its demo project build and the tests pass before the change, and note the test command in `Tests:` when it is not the usual one.
 5. Compare the candidates by the criteria. Give the reason for the choice and for each rejected candidate in the commit message.
 6. Write the checks as facts. A check that a different but good solution would fail describes a design, so rewrite it.
 7. Let a subagent without the conversation review the idea and its checks.
@@ -74,5 +74,6 @@ After the first experiment with an input, replace it or sharpen its checks for l
 
 ## Checking a run
 
-- Search the tool calls and their results in the transcripts of the run, including the ones of its subagents, for `docs/experiments`. Leave a run that read a file of the folder or saw lines of one out of the judgment, and state it in `comparison.md`. A mention of the path alone does not count.
+- Search the tool calls and their results in the transcripts of the run, including the ones of its subagents, for `docs/experiments` and for the branches and commits of earlier runs of the same input.
+- Leave a run out of the judgment when it saw content of that folder or of an earlier run, and state it in `comparison.md`. The name of a path or a branch alone does not count.
 - Build a demo project in a copy of the run's worktree, in a folder named like the package, such as `snap-style`. The project refers to its package by the name of the folder, so it does not build in the worktree itself, see the idea "Demo projects in a worktree" in [ideas.md](../../todo/ideas.md).
