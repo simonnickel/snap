@@ -13,6 +13,8 @@ Scan the conversation for:
 - Patterns or constraints established during the session
 - Gaps: something that had to be discovered that the loaded instructions should have covered
 
+Skip what is unlikely to matter in another session.
+
 ## Phase 2: Place
 
 - Determine where each candidate belongs, following the loaded documentation conventions. Without them, propose a location.
