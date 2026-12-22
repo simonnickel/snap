@@ -5,6 +5,8 @@ description: Review the current conversation for learnings worth persisting in t
 
 ## Phase 1: Identify candidates
 
+If an earlier part of the conversation was summarized, read the user's messages and answers to questions of that part in the transcript.
+
 Scan the conversation for:
 - Corrections to the approach
 - Non-obvious choices the user confirmed, explicitly or by accepting them without pushback
