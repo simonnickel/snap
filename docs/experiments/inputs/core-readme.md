@@ -11,7 +11,7 @@ Package: `snap-core`
 - The features are summarized by group, as `documentation.md` requires for a package of independent utilities.
 - Every public type and extension of the package is covered by a group.
 - Every symbol the README names exists, and every code sample compiles.
-- Limitations that would surprise a new user are stated, such as `keyboardPublisher` not being available on macOS and `onDismiss` of `modalPresentation` only being called for a sheet. A limitation that has an item in the TODO list links to it.
+- Limitations that would surprise a new user are stated, such as `keyboardPublisher` not being available on macOS and `uppercasedFirstLetter` crashing for an empty string. A limitation that has an item in the TODO list links to it.
 - It contains no API reference detail, such as lists of parameters.
 - The requirements match `Package.swift`.
 - The sections of the template in `docs/suite/package-template.md` of `snap/` keep their names and order.
