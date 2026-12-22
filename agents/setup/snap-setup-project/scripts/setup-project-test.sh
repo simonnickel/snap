@@ -100,6 +100,12 @@ test_own_files() {
     echo "@AGENTS.md" > "$project/CLAUDE.md"
     run "$SETUP_PROJECT" --check "$project"
     check "A CLAUDE.md with the import is fine" succeeds
+    echo "Follow @AGENTS.md for all rules." > "$project/CLAUDE.md"
+    run "$SETUP_PROJECT" --check "$project"
+    check "An import within a sentence is fine" succeeds
+    printf 'Mentions `@AGENTS.md` only.\n\n```\n@AGENTS.md\n```\n' > "$project/CLAUDE.md"
+    run "$SETUP_PROJECT" --check "$project"
+    check "A mention in code is no import" has "$project/CLAUDE.md keeps AGENTS.md from loading"
     ln -sf AGENTS.md "$project/CLAUDE.md"
     run "$SETUP_PROJECT" --check "$project"
     check "A CLAUDE.md that links to AGENTS.md is fine" succeeds

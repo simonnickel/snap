@@ -88,6 +88,13 @@ imports_suite() { imported_layers | grep -xF "AGENTS-suite.md" > /dev/null; }
 
 # MARK: - Instruction files
 
+# Whether a file imports a path, given as a regular expression, anywhere in its text. Claude Code ignores an import in a
+# code span or a code block.
+imports_path() {
+    awk '/^[[:space:]]*```/ { code = !code; next } !code { gsub(/`[^`]*`/, ""); print }' "$1" \
+        | grep -E "(^|[[:space:]])@(\./)?$2([[:space:]]|\$)" > /dev/null
+}
+
 # A CLAUDE.md, CLAUDE.local.md or .claude/CLAUDE.md keeps AGENTS.md from loading, unless the project's own file imports it.
 report_instruction_files() {
     local name own=() imported=false import dir path
@@ -99,7 +106,7 @@ report_instruction_files() {
         import="AGENTS\.md"
         [[ "$name" == .claude/* ]] && import="\.\./AGENTS\.md"
         # A link to AGENTS.md has the same content.
-        if [[ "$path" -ef "$TOP/AGENTS.md" ]] || grep -Eq "^@(\./)?$import[[:space:]]*\$" "$path"; then imported=true; fi
+        if [[ "$path" -ef "$TOP/AGENTS.md" ]] || imports_path "$path" "$import"; then imported=true; fi
     done
     if [[ ${#own[@]} -gt 0 ]] && ! $imported; then
         problem "${own[*]} keeps AGENTS.md from loading. Import it there with @AGENTS.md, or @../AGENTS.md in .claude/."
