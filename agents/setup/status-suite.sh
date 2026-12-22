@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-# Reports the status of the suite, as described in snap/docs/suite/agent-setup.md: the git status of every package next to
-# the main worktree of snap/ and what differs from the setup of the suite. It leaves out snap/, since status-project.sh
-# already fetches it at the same time, and a second fetch would block on the first.
+# Reports the status of the suite, as described in snap/docs/suite/agent-setup.md: the git status of the main
+# worktree of snap/ and of every package next to it, and what differs from the setup of the suite.
 # Run by the hook of snap/.claude/settings.json at the start of a session in snap/ or one of its worktrees. It fetches the
-# packages and changes no file.
+# packages and changes no file. It does not fetch snap/, since status-project.sh already does at the same time, and a
+# second fetch would block on the first.
 # Usage: status-suite.sh [--hook]
 #   --hook  Print the report as Claude Code SessionStart hook JSON.
 
@@ -27,12 +27,12 @@ SETUP_SUITE="$MAIN/agents/setup/setup-suite.sh"
 
 has_upstream() { git -C "$1" rev-parse '@{u}' > /dev/null 2>&1; }
 
-# The name, the branch and the git status of a package after a fetch, separated by tabs.
-package_report() {
+# The name, the branch and the git status of a repository, separated by tabs. Fetches it first, apart from snap/.
+repository_report() {
     local dir="$1" branch ahead behind line x y details=()
     local staged=0 modified=0 untracked=0 conflicted=0
 
-    if has_upstream "$dir" && ! "$SCRIPT_DIR/fetch.sh" "$dir"; then details+=("fetch failed"); fi
+    if [[ "$dir" != "$MAIN" ]] && has_upstream "$dir" && ! "$SCRIPT_DIR/fetch.sh" "$dir"; then details+=("fetch failed"); fi
     # Checked after the fetch, which removes the upstream of a branch that was deleted on the remote.
     if has_upstream "$dir"; then
         read -r ahead behind < <(git -C "$dir" rev-list --left-right --count HEAD...@{u})
@@ -64,14 +64,15 @@ package_report() {
     printf '%s\t%s\t%s\n' "$(basename "$dir")" "$branch" "$(IFS=,; echo "${details[*]}" | sed 's/,/, /g')"
 }
 
-# Each package in parallel, so the fetches take as long as the slowest one. The setup of the suite reports a missing
-# one.
-packages_report() {
+# Each repository in parallel, so the fetches take as long as the slowest one. The setup of the suite reports a missing
+# package.
+repositories_report() {
     local rows url dir
     rows="$(mktemp -d)"
+    repository_report "$MAIN" > "$rows/$(basename "$MAIN")" &
     while IFS= read -r url; do
         dir="$(dirname "$MAIN")/$(basename "$url" .git)"
-        [[ -e "$dir/.git" ]] && package_report "$dir" > "$rows/$(basename "$dir")" &
+        [[ -e "$dir/.git" ]] && repository_report "$dir" > "$rows/$(basename "$dir")" &
     done < <(jq -r '.packages[].url' "$MAIN/packages.json" 2> /dev/null)
     wait
     cat "$rows"/* 2> /dev/null | column -t -s $'\t'
@@ -90,7 +91,7 @@ suite_report() {
 }
 
 report="$(
-    packages_report
+    repositories_report
     echo
     suite_report
 )"
