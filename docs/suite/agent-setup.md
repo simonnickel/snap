@@ -115,7 +115,7 @@ A subagent does not run it, and it changes no file. Where the checkout moved, th
 
 A session in `snap/` or one of its worktrees also gets the report of `snap/agents/setup/status-suite.sh`, through a hook that `snap/` commits in `.claude/settings.json`:
 
-- The Git status of the main worktree of `snap/` and of every package next to it. It fetches the packages with a timeout, while the status above fetches `snap/`. It never pulls.
+- The Git status of the main worktree of `snap/` and of every package next to it. It fetches each of them with a timeout. It never pulls.
 - The problems `setup-suite.sh --check` reports, including each package that is missing or not set up.
 
 A session in a subfolder of `snap/` does not get it.
@@ -137,6 +137,6 @@ The test of a script lies next to it, named like the script with the suffix `-te
 - A change to `setup-project.sh` needs the tests of `setup-suite.sh` and of `experiment.py` in `snap-pipeline-experiment` as well, since both call it.
 - A change to `snap/agents/setup/test-fixture.sh`, which the tests share, needs every test.
 - A change to `setup-suite.sh` needs the test of `status-suite.sh` as well, which shows its report.
-- `status-project.sh` and `fetch.sh` have no test, since they change no file of a project and their output shows at the start of a session.
+- `status-project.sh` has no test, since it changes no file of a project and its output shows at the start of a session.
 
 A test works in a temporary folder of its own, so it leaves the setup of the machine unchanged and can run at the same time as the others.

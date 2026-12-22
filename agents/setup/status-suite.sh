@@ -3,9 +3,8 @@ set -uo pipefail
 
 # Reports the status of the suite, as described in snap/docs/suite/agent-setup.md: the git status of the main
 # worktree of snap/ and of every package next to it, and what differs from the setup of the suite.
-# Run by the hook of snap/.claude/settings.json at the start of a session in snap/ or one of its worktrees. It fetches the
-# packages and changes no file. It does not fetch snap/, since status-project.sh already does at the same time, and a
-# second fetch would block on the first.
+# Run by the hook of snap/.claude/settings.json at the start of a session in snap/ or one of its worktrees. It fetches
+# the repositories and changes no file in their worktrees.
 # Usage: status-suite.sh [--hook]
 #   --hook  Print the report as Claude Code SessionStart hook JSON.
 
@@ -27,12 +26,12 @@ SETUP_SUITE="$MAIN/agents/setup/setup-suite.sh"
 
 has_upstream() { git -C "$1" rev-parse '@{u}' > /dev/null 2>&1; }
 
-# The name, the branch and the git status of a repository, separated by tabs. Fetches it first, apart from snap/.
+# The name, the branch and the git status of a repository, separated by tabs. Fetches it first.
 repository_report() {
     local dir="$1" branch ahead behind line x y details=()
     local staged=0 modified=0 untracked=0 conflicted=0
 
-    if [[ "$dir" != "$MAIN" ]] && has_upstream "$dir" && ! "$SCRIPT_DIR/fetch.sh" "$dir"; then details+=("fetch failed"); fi
+    if has_upstream "$dir" && ! "$SCRIPT_DIR/fetch.sh" "$dir"; then details+=("fetch failed"); fi
     # Checked after the fetch, which removes the upstream of a branch that was deleted on the remote.
     if has_upstream "$dir"; then
         read -r ahead behind < <(git -C "$dir" rev-list --left-right --count HEAD...@{u})
