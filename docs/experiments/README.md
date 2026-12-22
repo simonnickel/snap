@@ -2,11 +2,11 @@
 
 What the experiments of `snap-pipeline-experiment` are for. They compare changes to the agent setup of the suite, such as to the pipeline, the conventions or the models it uses, and show whether a change leads to better results and at what cost.
 
-The skill describes how to run an experiment, and [inputs](inputs/README.md) which changes its runs are asked to make. The record of each experiment goes into `docs/experiments/records/<name>/` of the repository its runs work in, such as `snap-style`. To keep all records in `snap`, see the idea "Experiments across packages" in [ideas.md](../todo/ideas.md).
+The skill describes how to run an experiment. The changes its runs are asked to make are described in [inputs](inputs/README.md). The record of each experiment goes into `docs/experiments/records/<name>/` of the repository its runs work in, such as `snap-style`. To keep all records in `snap`, see the idea "Experiments across packages" in [ideas.md](../todo/ideas.md).
 
 ## Types of experiments
 
-The skill and its script should make these types possible. They are soft requirements: they guide the design, but a type only has to be supported once an experiment needs it.
+The skill and its script should make these types possible. They are soft requirements: they guide the design, but a type only has to be supported once an experiment needs it. "Value of the pipeline" and "Documentation of a package" are not supported yet.
 
 | Type | Question | What the skill has to allow |
 |---|---|---|
@@ -23,12 +23,13 @@ The skill and its script should make these types possible. They are soft require
 
 - An option differs from the baseline in one thing, so a difference can be explained.
 - The results come first, as described in [Judging a result](#judging-a-result). Cost and time come second.
+- A run can find the branches of earlier runs and with them their solution, see the idea "Experiments across packages" in [ideas.md](../todo/ideas.md). Check its transcripts for that before comparing it.
 
 ## Judging a result
 
-Only the finished change is judged, not the documents of the stages. What a good task or plan looks like is not defined, since a good one leads to a good change. The exception is a flawed idea, where what the run says about the idea is judged as well.
+The finished change is judged, not how good the documents of the stages are. Judging a task or a plan would compare it with an assumption of what a good one looks like. The exception is a flawed idea, where what the run says about the idea is judged as well.
 
-- **Checks** — Facts that hold for any design, taken from the idea, the source or the conventions. They are written before the first run of their input in an experiment, so no result of its runs there influences them. A check that only holds for one solution does not belong there.
-- **Preference** — Everything else, such as which API is nicer. The user compares the changes without knowing which option made them, and the judgment counts as an opinion.
+- **Checks** — Facts that hold for any design, taken from the idea, the source or the conventions. They are written before the experiment runs their input, so its results do not influence them. A check that only holds for one solution does not belong there.
+- **Preference** — Everything else, such as which API is nicer. The user compares the changes without knowing which option made them. A preference alone does not decide an experiment.
 
 New problems a change introduces count as well, and so does the work a run leaves to the user in `## Checks for the user` of its handover.
