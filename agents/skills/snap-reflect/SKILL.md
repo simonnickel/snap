@@ -12,6 +12,7 @@ Scan the conversation for:
 - Non-obvious choices the user confirmed, explicitly or by accepting them without pushback
 - Patterns or constraints established during the session
 - Gaps: something that had to be discovered that the loaded instructions should have covered
+- Failed instructions: a loaded instruction that was not followed, was misread or turned out to be wrong or unnecessary
 
 Skip what is unlikely to matter in another session.
 
