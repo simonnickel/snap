@@ -37,8 +37,20 @@ DOCUMENTS = {"Task": "1-task.md", "Plan": "2-plan.md", "Execution": "3-execution
 TAG = re.compile(r"Pipeline step: ([\w.-]+), (\w+), (\w+)")
 STEPS = ["make", "review", "resolve"]
 WARNINGS = []
-# Price of each token kind relative to an input token, so steps can be compared by cost.
-WEIGHTS = {"input": 1.0, "cache_write_5m": 1.25, "cache_write_1h": 2.0, "cache_read": 0.1, "output": 5.0}
+# Price of an input token and of a cache read in USD per million tokens, by the start of the model id, from
+# https://platform.claude.com/docs/en/about-claude/pricing. Haiku costs more for a prompt over 100k tokens, which is left out.
+PRICES = {
+    "claude-fable-5-2": (8.0, 0.2),
+    "claude-opus-5-6": (4.0, 0.2),
+    "claude-opus-5-5": (4.0, 0.2),
+    "claude-sonnet-5-6": (2.0, 0.1),
+    "claude-sonnet-5-5": (2.0, 0.1),
+    "claude-haiku-5-5": (0.1, 0.01),
+}
+# The model whose input token is the unit of the cost, so steps on different models can be compared.
+REFERENCE_MODEL = "claude-opus-5-6"
+# Price of the other token kinds relative to an input token, the same for every model of PRICES.
+WEIGHTS = {"input": 1.0, "cache_write_5m": 1.25, "cache_write_1h": 2.0, "output": 5.0}
 
 
 def stage_and_step(match):
@@ -101,7 +113,7 @@ class Transcript:
 
 
 def new_usage():
-    return {"turns": 0, "input": 0, "cache_write_5m": 0, "cache_write_1h": 0, "cache_read": 0, "output": 0,
+    return {"turns": 0, "input": 0, "cache_write_5m": 0, "cache_write_1h": 0, "cache_read": 0, "output": 0, "cost": 0,
             "tools": {}, "failed": {}, "start": None,
             "models": set(), "efforts": set(), "first_context": None, "tool_ids": set(), "helpers": 0, "intervals": []}
 
@@ -130,15 +142,30 @@ def add_turn(usage, entry, transcript, resumes=False):
     if usage["first_context"] is None:
         usage["first_context"] = tokens.get("input_tokens", 0) + write + tokens.get("cache_read_input_tokens", 0)
     usage["turns"] += 1
-    usage["input"] += tokens.get("input_tokens", 0)
-    usage["cache_write_1h"] += write_1h
-    usage["cache_write_5m"] += write - write_1h
-    usage["cache_read"] += tokens.get("cache_read_input_tokens", 0)
-    usage["output"] += tokens.get("output_tokens", 0)
+    turn = {"input": tokens.get("input_tokens", 0), "cache_write_1h": write_1h, "cache_write_5m": write - write_1h,
+            "cache_read": tokens.get("cache_read_input_tokens", 0), "output": tokens.get("output_tokens", 0)}
+    for kind, count in turn.items():
+        usage[kind] += count
+    usage["cost"] += turn_cost(turn, message.get("model") or "")
     if message.get("model"):
         usage["models"].add(message["model"])
     if entry.get("effort"):
         usage["efforts"].add(entry["effort"])
+
+
+def turn_cost(turn, model):
+    """The price of a turn in input tokens of the reference model."""
+    if not any(turn.values()):
+        return 0
+    prices = next((prices for name, prices in PRICES.items() if model.startswith(name)), None)
+    if prices is None:
+        warning = f"no price for the model `{model}`, counted as `{REFERENCE_MODEL}`"
+        if warning not in WARNINGS:
+            WARNINGS.append(warning)
+        prices = PRICES[REFERENCE_MODEL]
+    input_price, cache_read_price = prices
+    price = sum(turn[kind] * weight for kind, weight in WEIGHTS.items()) * input_price + turn["cache_read"] * cache_read_price
+    return price / PRICES[REFERENCE_MODEL][0]
 
 
 def add_results(usage, entry, transcript, resumes=False):
@@ -168,7 +195,7 @@ def add_time(usage, entry, resumes=False):
 
 
 def merge(target, source):
-    for key in ("turns", "input", "cache_write_5m", "cache_write_1h", "cache_read", "output", "helpers"):
+    for key in ("turns", "input", "cache_write_5m", "cache_write_1h", "cache_read", "output", "cost", "helpers"):
         target[key] += source[key]
     target["tool_ids"] |= source["tool_ids"]
     for key in ("tools", "failed"):
@@ -346,10 +373,6 @@ def found(kinds):
 
 # MARK: - Output
 
-def weighted(usage):
-    return sum(usage[key] * weight for key, weight in WEIGHTS.items())
-
-
 def duration(usage):
     """The time covered by the usage's intervals, without the gaps between them, such as between the sessions of a
     resumed run or while the run waits for the user."""
@@ -377,8 +400,8 @@ def tokens(value):
 
 
 def cost(usage, total):
-    share = weighted(usage) / weighted(total) * 100 if weighted(total) else 0
-    return f"{tokens(weighted(usage))} ({share:.0f}%)"
+    share = usage["cost"] / total["cost"] * 100 if total["cost"] else 0
+    return f"{tokens(usage['cost'])} ({share:.0f}%)"
 
 
 def counts(values):
@@ -484,7 +507,7 @@ def render(item, sessions, start, begin, end, steps, folder):
         f"- **Change**: {change_size(folder, start)}",
         f"- **Commits**: {commit_count(folder, start)} on the branch since the start commit, without the commit that adds this file.",
         "- **Time**: the time of a stage's steps, without the waits between them, such as for the user.",
-        "- **Cost**: tokens weighted by price relative to an input token: cache write ×1.25 (5 min) or ×2 (1 h), cache read ×0.1, output ×5.",
+        f"- **Cost**: the price of the tokens on the model that used them, given in input tokens of `{REFERENCE_MODEL}`.",
         f"- **Subagent start**: median context of {tokens(statistics.median(starts))} tokens in the first turn of {len(starts)} subagents." if starts else "- **Subagent start**: –",
         f"- **Main session context**: average {tokens(context(main) / main['turns'])} tokens per turn over {main['turns']} turns." if main["turns"] else "- **Main session context**: –",
         "- **Iterations**: the full reviews of a stage, each of which starts an iteration of its loop and counts toward its limit. `(limit)` marks a loop that stopped at its limit, `(limit, unreviewed)` one whose last review found something, so the resolution of those findings is not reviewed.",
