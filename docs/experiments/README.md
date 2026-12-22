@@ -2,11 +2,11 @@
 
 The experiments of `snap-pipeline-experiment` compare changes to the agent setup of the suite, such as to the pipeline, the conventions or the models it uses. They show whether a change leads to better results and at what cost.
 
-The skill describes how to run an experiment. The changes its runs are asked to make are described in [inputs](inputs/README.md). The record of each experiment goes into `docs/experiments/records/<date>-<name>/` of the repository its runs work in, such as `snap-style`. To keep all records in `snap`, see the idea "Experiments across packages" in [ideas.md](../todo/ideas.md).
+The skill describes how to run an experiment. Experiments worth running are collected in [ideas.md](ideas.md). The changes its runs are asked to make are described in [inputs](inputs/README.md). The record of each experiment goes into `docs/experiments/records/<date>-<name>/` of the repository its runs work in, such as `snap-style`. To keep all records in `snap`, see the idea "Experiments across packages" in the [TODO list](../todo/ideas.md).
 
 ## Types of experiments
 
-The skill and its script should make these types possible. They are soft requirements: they guide the design, but a type only has to be supported once an experiment needs it. "Value of the pipeline" and "Documentation of a package" are not supported yet, see the ideas "Runs without the pipeline" and "Runs without the source of a package" in [ideas.md](../todo/ideas.md).
+The skill and its script should make these types possible. They are soft requirements: they guide the design, but a type only has to be supported once an experiment needs it. "Value of the pipeline" and "Documentation of a package" are not supported yet, see the ideas "Runs without the pipeline" and "Runs without the source of a package" in the [TODO list](../todo/ideas.md).
 
 | Type | Question | What the skill has to allow |
 |---|---|---|
@@ -23,7 +23,7 @@ The skill and its script should make these types possible. They are soft require
 
 - An option differs from the baseline in one thing, so a difference can be explained.
 - The results come first, as described in [Judging a result](#judging-a-result). Cost and time come second.
-- A run can find the branches of earlier runs and with them their solution, see the idea "Experiments across packages" in [ideas.md](../todo/ideas.md). Leave out a run that did, as described in [Checking a run](inputs/README.md#checking-a-run).
+- A run can find the branches of earlier runs and with them their solution, see the idea "Experiments across packages" in the [TODO list](../todo/ideas.md). Leave out a run that did, as described in [Checking a run](inputs/README.md#checking-a-run).
 
 ## Judging a result
 
