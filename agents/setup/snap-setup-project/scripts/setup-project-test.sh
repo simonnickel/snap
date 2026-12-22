@@ -142,6 +142,10 @@ test_repair() {
     echo "Text" > "$WORKSPACE/CLAUDE.md"
     run "$SETUP_PROJECT" --check "$STYLE"
     check "A CLAUDE.md that keeps AGENTS.md from loading is reported" has "$WORKSPACE/CLAUDE.md in a parent folder"
+    echo "@AGENTS.md" > "$CORE/CLAUDE.md"
+    run "$SETUP_PROJECT" --check "$CORE"
+    check "It is fine where the project's own CLAUDE.md imports AGENTS.md" lacks "keeps AGENTS.md from loading"
+    rm "$CORE/CLAUDE.md"
     rm "$WORKSPACE/CLAUDE.md"
 
     echo "@.snap/AGENTS-gone.md" >> "$STYLE/AGENTS.md"

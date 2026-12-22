@@ -104,6 +104,8 @@ report_instruction_files() {
     if [[ ${#own[@]} -gt 0 ]] && ! $imported; then
         problem "${own[*]} keeps AGENTS.md from loading. Import it there with @AGENTS.md, or @../AGENTS.md in .claude/."
     fi
+    # The import loads AGENTS.md whatever a parent folder holds.
+    $imported && return 0
     dir="$(dirname "$TOP")"
     while true; do
         for name in CLAUDE.md CLAUDE.local.md .claude/CLAUDE.md; do
