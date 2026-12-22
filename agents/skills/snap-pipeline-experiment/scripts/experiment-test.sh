@@ -10,10 +10,11 @@ source "$(dirname "${BASH_SOURCE[0]}")/../../../setup/test-fixture.sh"
 test_experiment() {
     local folder="$SNAP/docs/experiments/records/test"
     mkdir -p "$ROOT/bin" "$folder"
-    # Prints where the session of a run reads the instructions and the skills from.
+    # Prints `REPORT` if it is set, and otherwise where the session of a run reads the instructions and the skills from.
     cat > "$ROOT/bin/claude" <<'CLAUDE'
 #!/bin/sh
 [ "$1" = --version ] && { echo stand-in; exit; }
+[ -n "$REPORT" ] && { echo "$REPORT"; exit; }
 readlink .snap/AGENTS-global.md .claude/skills/snap-pipeline
 printf '%s\n' "$@" > "$(dirname "$0")/arguments"
 CLAUDE
@@ -44,6 +45,14 @@ CLAUDE
     check "A run is told not to read the inputs and results of experiments in any repository" \
         grep -qF "Do not read or search \`docs/experiments/\` of any repository" "$ROOT/bin/arguments"
     check "A run starts without hooks" grep -qxF '{"disableAllHooks": true}' "$ROOT/bin/arguments"
+
+    rm "$folder"/results/*.json
+    run_in "$SNAP" env PATH="$ROOT/bin:$PATH" \
+        REPORT='{"result": "Done", "total_cost_usd": 1.5, "credential_expires_at": "2027-01-01"}' \
+        python3 -B "$EXPERIMENT" test some-idea
+    check "The result keeps the final message and the cost" \
+        test "$(python3 -c 'import json, sys; print(json.load(sys.stdin))' < "$(ls "$folder"/results/*.json)")" = \
+        "{'result': 'Done', 'total_cost_usd': 1.5}"
 
     git -C "$SNAP" worktree add -q -b without-import "$SNAP/.worktrees/without-import"
     echo "# No import" > "$SNAP/.worktrees/without-import/AGENTS.md"

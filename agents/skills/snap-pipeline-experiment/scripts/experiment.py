@@ -20,8 +20,10 @@ An experiment is the folder `docs/experiments/records/<experiment>/` of the chec
 - `runs.jsonl`, the record of what each run ran with, one JSON object per run, appended by the script.
 - `results/<session>.json`, what Claude Code reports at the end of a run, written by the script. It holds the cost of
   the run in USD at list price (`total_cost_usd`), also per model (`modelUsage`), both including the subagents.
-  The file is empty for an interrupted run and does not cover a part resumed by hand. The time of a run is taken from
-  its `metrics.md`, since `duration_ms` appears to leave out the time a session waits for a subagent.
+  The file is empty for an interrupted run and does not cover a part resumed by hand. The script keeps only the fields
+  in `RESULT_FIELDS`, since the report also holds details of the account, such as when its login expires. A report that
+  is not JSON stays as it is. The time of a run is taken from its `metrics.md`, since the `duration_ms` of the report
+  appears to leave out the time a session waits for a subagent.
 - Other files, such as notes and the comparison, which the script does not touch.
 
 The script starts `--runs` runs of the input, such as an idea, an item id or a task description, for each option, one
@@ -72,6 +74,9 @@ REQUIRED_FIELDS = ["label", "model", "effort"]
 OPTION_FIELDS = [*REQUIRED_FIELDS, "instructions", "commit"]
 # The values of `claude --effort`, which only warns about another value and runs with the default effort.
 EFFORTS = ["low", "medium", "high", "xhigh", "max"]
+# The fields of the report of Claude Code that are kept: how the run ended, its final message, its cost and its tokens.
+RESULT_FIELDS = ["subtype", "is_error", "errors", "api_error_status", "terminal_reason", "result",
+                 "permission_denials", "total_cost_usd", "modelUsage"]
 # The folder of the worktrees the runs start in, below `.worktrees/` of the main worktree of `snap/`.
 RUN_WORKTREES = os.path.join(".worktrees", "experiments")
 # The checkout of `snap/` the script lies in: `agents/skills/snap-pipeline-experiment/scripts/experiment.py`.
@@ -180,6 +185,21 @@ def run_instructions(checkout, commit, instructions):
     return text + (f"\n\n{instructions}" if instructions else "")
 
 
+def reduce_result(path):
+    """Reduces the report of a run to `RESULT_FIELDS`. A file without a report, such as an empty one, stays as it is."""
+    with open(path) as file:
+        try:
+            report = json.load(file)
+        except ValueError:
+            return
+    if not isinstance(report, dict):
+        return
+    kept = {field: report[field] for field in RESULT_FIELDS if field in report}
+    with open(path, "w") as file:
+        json.dump(kept, file, ensure_ascii=False, indent=2)
+        file.write("\n")
+
+
 def run(arguments):
     root = checkout_root()
     folder = experiment_folder(root, arguments.experiment)
@@ -235,8 +255,10 @@ def run(arguments):
                        "--model", option["model"], "--effort", option["effort"], "--output-format", "json"]
             print(f"experiment.py: run {number} of {arguments.runs} of option `{option['label']}`, session {session}, "
                   f"pipeline {pipeline[:7]}", flush=True)
-            with open(os.path.join(folder, "results", f"{session}.json"), "w") as result:
+            result_path = os.path.join(folder, "results", f"{session}.json")
+            with open(result_path, "w") as result:
                 status = subprocess.run(command, cwd=worktree, stdin=subprocess.DEVNULL, stdout=result).returncode
+            reduce_result(result_path)
             if status != 0:
                 print(f"experiment.py: session {session} ended with status {status}", flush=True)
                 failed.append(session)
