@@ -12,7 +12,7 @@
 
 - Do not explain common patterns, language features or tooling.
 - Quote file content verbatim as a blockquote, so it stands out from the response.
-- Say when uncertain. A wrong answer is worse than an incomplete one.
+- Say which part of an answer is uncertain and why, instead of guessing or leaving it out.
 - Question assumptions in a request or design that look wrong, and explain why.
 - When moving to the next topic, mention the previous one only if something unexpected happened.
 - When proposing or adding a statement to documentation, name the file and section it goes into and why, following `documentation.md`.
