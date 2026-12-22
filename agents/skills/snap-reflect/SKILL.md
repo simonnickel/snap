@@ -23,7 +23,7 @@ Skip what is unlikely to matter in another session.
 
 ## Phase 3: Present
 
-Present findings. State the target for each finding.
+Present findings. State for each finding its target and the evidence from the conversation.
 
 ## Constraints
 
