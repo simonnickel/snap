@@ -83,7 +83,7 @@ imported_layers() {
     sed -n 's/^@\.snap\/\([^[:space:]]*\).*/\1/p' "$TOP/AGENTS.md"
 }
 imports_snap() { [[ -n "$(imported_layers)" ]]; }
-# The import of the suite layer tells that a repository belongs to the suite.
+# Whether the project imports the suite layer, which also brings the skills of the suite.
 imports_suite() { imported_layers | grep -xF "AGENTS-suite.md" > /dev/null; }
 
 # MARK: - Instruction files
@@ -190,7 +190,8 @@ fi
 
 # MARK: - Rules of a set-up project
 
-# The skills of the checkout that apply to the project, with those of the suite only in a repository of the suite.
+# The skills of the checkout that apply to the project, with those of the suite only where the project imports the suite
+# layer.
 applying_skills() {
     local folder name suite=false
     imports_suite && suite=true
