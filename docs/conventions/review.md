@@ -30,6 +30,7 @@ Written content covers documentation, comments, AGENTS.md, README, skills and si
 - **Redundant**: content already covered elsewhere, including in the same file.
 - **Missing context**: content that cannot be understood without context it does not contain or reference.
 - **Self-contradiction**: parts of the file that contradict each other.
+- **Wrong effect**: a rule or step that gives the wrong result when tried on a real example.
 
 ### Against the source
 
