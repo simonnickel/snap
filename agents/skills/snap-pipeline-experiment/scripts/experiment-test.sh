@@ -8,7 +8,7 @@ set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../../../setup/test-fixture.sh"
 
 test_experiment() {
-    local folder="$SNAP/docs/pipeline/experiments/test"
+    local folder="$SNAP/docs/experiments/records/test"
     mkdir -p "$ROOT/bin" "$folder"
     # Prints where the session of a run reads the instructions and the skills from.
     cat > "$ROOT/bin/claude" <<'CLAUDE'

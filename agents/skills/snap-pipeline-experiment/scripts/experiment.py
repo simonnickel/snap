@@ -3,7 +3,7 @@
 
 Usage: experiment.py <experiment> <input> [--runs <n>]
 
-An experiment is the folder `docs/pipeline/experiments/<experiment>/` of the checkout the script is started from:
+An experiment is the folder `docs/experiments/records/<experiment>/` of the checkout the script is started from:
 
 - `options.json`, the options to test, written before the runs. A list of objects, each with a unique `label`, the
   `model` and the `effort` of the session, and optionally `instructions` appended to the system prompt of the run and a
@@ -66,7 +66,7 @@ import sys
 import uuid
 from datetime import datetime, timezone
 
-EXPERIMENTS = os.path.join("docs", "pipeline", "experiments")
+EXPERIMENTS = os.path.join("docs", "experiments", "records")
 REQUIRED_FIELDS = ["label", "model", "effort"]
 OPTION_FIELDS = [*REQUIRED_FIELDS, "instructions", "commit"]
 # The values of `claude --effort`, which only warns about another value and runs with the default effort.

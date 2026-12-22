@@ -1,0 +1,25 @@
+# Experiments
+
+What the experiments of `snap-pipeline-experiment` are for. They compare changes to the agent setup of the suite, such as to the pipeline, the conventions or the models it uses, and show whether a change leads to better results and at what cost.
+
+The skill describes how to run an experiment, and [inputs](inputs/README.md) which changes its runs are asked to make. The record of each experiment goes into `records/<name>/`.
+
+## Types of experiments
+
+The setup should make these types possible. They are soft requirements: they guide its design, but a type only has to be supported once an experiment needs it.
+
+| Type | Question | What the setup has to allow |
+|---|---|---|
+| Value of the pipeline | Is the result better than that of a plain session, and from which size of change? | Runs without the pipeline that are compared by the same measures |
+| Models and effort | Which model and effort give the best result for their cost? | A model and an effort per run |
+| Models per step | Is a smaller model enough for some steps, such as reviews? | A model and an effort per step of a run |
+| Structure of the pipeline | Is each stage and each round of reviews worth its cost? | Runs that skip or limit a part of the pipeline |
+| Instructions | Does a rule, a convention or a skill improve the result? | Runs with another version of the instructions, or without a part of them |
+| Detail of the input | How much does a detailed task improve the result over an idea? | The same change as an idea, a draft and a task |
+| Repeatability | How much do the results of the same option differ? | Several runs of the same option |
+| Documentation of a package | Can an agent use a package correctly from its documentation alone? | Runs that see the documentation of a package, but not its source |
+
+## Comparing options
+
+- An option differs from the baseline in one thing, so a difference can be explained.
+- The results come first: the known problems solved, the new problems introduced and the checks left to the user. Cost and time come second.
