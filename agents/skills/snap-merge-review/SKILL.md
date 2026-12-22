@@ -21,6 +21,7 @@ A fix outside the scope of the branch is a change of its own. Ask whether to com
 
 ## Phase 1: Set up
 
+- If the session has switched into a worktree, ask the user to let it leave before any other step, since it cannot run git in another worktree. Keep the worktree and its branch.
 - If the review worktree exists, continue the review in it and skip the rest of this phase, since resetting it would lose what is staged.
 - Take the start commit of the change from the conversation, or else the commit where the branch diverged from the default branch.
 - If the branch has no worktree, create one as described in `snap/docs/conventions/git.md`. The fixes are committed there.
