@@ -17,6 +17,7 @@ Tests: `xcodebuild test -scheme snap-dependencies -destination 'platform=macOS'`
 - A dependency that was built inside of the closure and holds the overridden one is not returned after it.
 - An instance that was cached before the closure is the same instance after it.
 - A resolve that is still running when the closure ends does not cache the overridden instance.
+- The end of the closure does not crash when an instance built inside of it resolves a dependency in its `deinit`.
 - A `@MainActor` dependency can be overridden as well.
 - It can be used without `@testable import`.
 - It is only allowed in tests and previews, as the existing overrides.

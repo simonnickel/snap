@@ -15,7 +15,7 @@ The skill and its script should make these types possible. They are soft require
 | Models per step | Is a smaller model enough for some steps, such as reviews? | A model and an effort per step of a run |
 | Structure of the pipeline | Is each stage and each round of reviews worth its cost? | Runs that skip or limit a part of the pipeline |
 | Instructions | Does a rule, a convention or a skill improve the result? | Runs with another version of the instructions, or without a part of them |
-| Detail of the input | How much does a detailed task improve the result over an idea? | The same change as an idea and as a task, such as one an earlier run wrote |
+| Detail of the input | How much does a detailed task improve the result over an idea? | The same change in several levels of detail, such as a loose idea, a well-defined one and a task an earlier run wrote |
 | Repeatability | How much do the results of the same option differ? | Several runs of the same option |
 | Documentation of a package | Can an agent use a package correctly from its documentation alone? | Runs that see the documentation of a package, but not its source |
 
