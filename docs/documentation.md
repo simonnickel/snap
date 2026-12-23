@@ -73,6 +73,7 @@ Add one when there is content for it, not upfront.
 - **`<topic>.md`** — A guide for a single topic, e.g. usage, setup or migration.
 - **`todo/`** — Outstanding work, the TODO list.
   - **`ideas.md`** — Rough ideas, one bullet each, starting with a bold name.
+    - `## Unreviewed`, the last section, holds ideas the user has not decided on yet.
   - **`<id>/`** — One item, with a short slug as its id, such as `error-handling`.
   - **`done/`** — Finished items, kept for reference.
   - Documentation that an idea or an item affects links to it:

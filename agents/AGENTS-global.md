@@ -44,6 +44,7 @@ A typical shape is shown below. Adjust it to fit the task:
 
 - **One by one**: review and decide on each finding individually, as described below
 - **Apply all**: apply all suggested fixes at once
+- **Add as ideas**: add each finding to `ideas.md` of the repository it belongs to, under `## Unreviewed`, and change nothing else
 - **Skip all**: leave the content unchanged
 
 ### One by one
