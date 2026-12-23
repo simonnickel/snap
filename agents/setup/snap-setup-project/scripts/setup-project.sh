@@ -2,12 +2,12 @@
 set -euo pipefail
 
 # Sets up SNAP in one repository or worktree, as described in snap/docs/suite/agent-setup.md.
-# Run by the skills snap-setup-project and snap-pipeline-branch, by setup-suite.sh and by experiment.py. With --check,
-# also run by status-project.sh at the start of a session:
+# Run by the skills snap-setup-project and snap-pipeline-branch, by setup-suite.sh and by experiment.py of
+# snap-experiments/. With --check, also run by status-project.sh at the start of a session:
 # - Adds the import of the global layer to AGENTS.md where it imports nothing from .snap/, for the user to commit.
 # - Links the instructions in .snap/ and the skills in .claude/skills/ to a checkout of snap/.
 # - With --approve, stores the approval of the external imports, which a session needs to load the instructions.
-# After changing it, run the tests of setup-suite.sh and experiment.py as well, since these call it.
+# After changing it, run the tests of setup-suite.sh and of experiment.py in snap-experiments/ as well, since these call it.
 # Usage: setup-project.sh [--check] [--checkout <path>] [--approve] [<folder>]
 #   --check         Report the state of the folder and what differs from the set-up state, without changing anything.
 #   --checkout path The checkout of snap/ to point to, given as any folder inside it. With --check, the expected one.

@@ -134,8 +134,8 @@ The scripts of the setup lie in `snap/agents/setup/`. The header of each states 
 
 The test of a script lies next to it, named like the script with the suffix `-test`, such as `snap/agents/setup/setup-machine-test.sh`. Run it after changing the script:
 
-- A change to `setup-project.sh` needs the tests of `setup-suite.sh` and of `experiment.py` in `snap-pipeline-experiment` as well, since both call it.
-- A change to `snap/agents/setup/test-fixture.sh`, which the tests share, needs every test.
+- A change to `setup-project.sh` needs the tests of `setup-suite.sh` and of `experiment.py` in `snap-experiments`, described in [experiments.md](../experiments.md), as well, since both call it.
+- A change to `snap/agents/setup/test-fixture.sh`, which the tests share, needs every test, including the one in `snap-experiments`.
 - A change to `setup-suite.sh` needs the test of `status-suite.sh` as well, which shows its report.
 - `status-project.sh` has no test, since it changes no file of a project and its output shows at the start of a session.
 
