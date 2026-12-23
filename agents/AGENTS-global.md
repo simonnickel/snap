@@ -23,6 +23,7 @@
 - Do not ask before a step without effect, such as drafting a change. Take the step and include its result.
 - Ask with the AskUserQuestion tool when there are alternatives to choose from.
 - Ask as the last line of the response when the only choice is to approve or skip.
+- Ask one question per response. When several decisions are open, list them with a recommendation each and ask about the first.
 
 ## Diff previews
 
