@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-# Reports the status of the suite, as described in snap/docs/suite/agent-setup.md: the git status of the main
-# worktree of snap/ and of every package next to it, and what differs from the setup of the suite.
+# Reports the status of the suite, as described in snap/docs/suite/agent-setup.md: the git status of every
+# repository of the suite, for snap/ that of its main worktree, and what differs from the setup of the suite.
 # Run by the hook of snap/.claude/settings.json at the start of a session in snap/ or one of its worktrees. It fetches
 # the repositories and changes no file in their worktrees.
 # Usage: status-suite.sh [--hook]
@@ -64,7 +64,7 @@ repository_report() {
 }
 
 # Each repository in parallel, so the fetches take as long as the slowest one. The setup of the suite reports a missing
-# package.
+# package. snap-experiments/ is no package, so it is not in packages.json and can be missing.
 repositories_report() {
     local rows url dir
     rows="$(mktemp -d)"
@@ -72,7 +72,7 @@ repositories_report() {
     while IFS= read -r url; do
         dir="$(dirname "$MAIN")/$(basename "$url" .git)"
         [[ -e "$dir/.git" ]] && repository_report "$dir" > "$rows/$(basename "$dir")" &
-    done < <(jq -r '.packages[].url' "$MAIN/packages.json" 2> /dev/null)
+    done < <(jq -r '.packages[].url' "$MAIN/packages.json" 2> /dev/null; echo "snap-experiments")
     wait
     cat "$rows"/* 2> /dev/null | column -t -s $'\t'
     rm -rf "$rows"
