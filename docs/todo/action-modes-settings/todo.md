@@ -21,7 +21,7 @@ Findings:
 
 - The user sees the output of a `SessionStart` hook through `systemMessage`, as `agents/setup/status-project.sh` shows.
 - A `PreToolUse` hook can return the permission decision `ask`. Not tested yet.
-- Only the commit mode is fully enforceable. Claude Code permission rules already cover it without a hook: an `ask` rule for `Bash(git commit:*)`, or `deny` for Never. Whether auto mode respects an `ask` rule is unverified.
+- Only the commit mode is fully enforceable. Claude Code permission rules already cover it without a hook: an `ask` rule for `Bash(git commit:*)`, or `deny` for Never. According to its documentation, auto mode respects an `ask` rule. The rule would also apply to the commits of a pipeline run, which are made without asking.
 - The merged layers and the skill add custom machinery for modes that only instructions can enforce anyway.
 
 Next steps:
