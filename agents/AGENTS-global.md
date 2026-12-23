@@ -38,7 +38,7 @@ When presenting a list of findings (proofreading, code review, audits or any oth
 
 1. Check each finding as described in `review.md`.
 2. Group and prioritize the rest. A finding of doubtful value goes last and is marked as such.
-3. Show them as a numbered list, then ask how to proceed.
+3. Show them as a numbered list, each with the files it would change, then ask how to proceed.
 
 A typical shape is shown below. Adjust it to fit the task:
 
