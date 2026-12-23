@@ -14,14 +14,12 @@ Which findings of a review are recorded, and how they and their resolutions are 
 
 The record is the place that holds the findings. It has one section per review, numbered in the order of the reviews.
 
-The headings assume a record in a `##` section of a document, and shift with it.
-
-- **`### Review <n>`** — The findings of one review and their resolutions.
+- **`## Review <n>`** — The findings of one review and their resolutions.
   - **Source** (only for findings from another source than a review): the source, such as `user`.
   - **Scope** (only for a review limited to a part): the part it covers, such as the changes of the latest resolve.
   - **Found**: the number of findings, or "nothing", added by the review.
   - **Resolved**: a summary of what resolving the findings changed, added once they are resolved, so it shows whether the reviews lead to progress.
-  - **`#### <review>.<n> <Finding>`** — The id of the finding and a headline that names the problem, such as `2.1 Empty input is not handled`.
+  - **`### <review>.<n> <Finding>`** — The id of the finding and a headline that names the problem, such as `2.1 Empty input is not handled`.
     - **Kind**: the name of the review criterion it falls under, such as `correctness`.
     - **Location**: where it applies, such as a section of a document or a file and line of code.
     - **Repeats** (only for a finding recorded again): the id of the latest finding it repeats.

@@ -332,7 +332,8 @@ def document_findings(folder, stage):
     findings_path = path[:-len(".md")] + "-findings.md"
     if os.path.exists(findings_path):
         with open(findings_path) as file:
-            record, level = file.read(), "##"
+            # A run can record its reviews one level lower, as in a section of a document.
+            record, level = file.read(), "#{2,3}"
     else:
         with open(path) as file:
             section = re.search(r"^## Findings\n(.*?)(?=^## |\Z)", file.read(), re.M | re.S)
@@ -340,6 +341,8 @@ def document_findings(folder, stage):
             return findings
         record, level = section.group(1), "###"
     parts = re.split(rf"^{level} (?:Review|Iteration) (\d+).*$", record, flags=re.M)
+    if len(parts) == 1:
+        print(f"metrics.py: no review found in the findings of {path}, so they are missing in the metrics", file=sys.stderr)
     for number, review in zip(parts[1::2], parts[2::2]):
         kinds = [kind.strip().lower() for kind in re.findall(r"^\s*- \*\*Kind\*\*: ([^\n(,]+)", review, re.M)]
         for kind in kinds:
