@@ -41,7 +41,8 @@ Take the item through the stages in the order of `pipeline-overview.md`, startin
 Report:
 
 - The item's branch and worktree.
-- `4-handover.md`, and the open findings of the Handover stage, which it cannot list itself.
+- The text of `## Summary` in `4-handover.md`, and a link to the document.
+- The open findings of the Handover stage, which `4-handover.md` cannot list itself.
 - The learnings of `4-handover.md`, if any, for the user to decide.
 - The `## Summary` table of `metrics.md`.
 
