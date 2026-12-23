@@ -15,7 +15,7 @@ Decides how to reach the goal of the task.
 - **`## Approach`** (required)
   - The chosen way to reach the goal.
 - **`## Steps`** (required)
-  - The changes to make, in order: the files and the behavior each one adds or changes. The wording of code, comments and text is left to the Execution stage.
+  - The changes to make, in an order that lets the checks of `## Verification` run without undoing a step: the files and the behavior each one adds or changes. The wording of code, comments and text is left to the Execution stage.
 - **`## Verification`** (required)
   - How to confirm that the goal is reached and the requirements are met.
 - **`## Out of scope`** (optional)
