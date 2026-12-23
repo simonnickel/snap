@@ -13,6 +13,7 @@ Where each kind of knowledge, decision or convention lives in a project. Use it 
 ## Adding and changing entries
 
 - Before adding to a documentation file, check the related ones, following the "Across files" content checks in `review.md`.
+- Before documenting how something behaves, confirm it by trying it out, unless its code clearly shows it. An existing description can be wrong.
 - Refer to a statement instead of repeating it or its examples in another place.
 - Prefer updating an existing entry over adding a new one.
 - Delete an entry that is redundant or no longer holds.
