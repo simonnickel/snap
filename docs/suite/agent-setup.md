@@ -7,7 +7,7 @@ Every project of the machine gets a [status](#status) at the start of each sessi
 ## Layers
 
 - **Global** — `snap/agents/AGENTS-global.md` and the files it imports.
-- **Suite** — `snap/agents/AGENTS-suite.md` and the files it imports. Only in `snap/` and the packages of the suite.
+- **Suite** — `snap/agents/AGENTS-suite.md` and the files it imports. Only in the repositories of the suite.
 - **Project** — the project's own `AGENTS.md`.
 - **Skills** — `snap/agents/skills/`, linked into each enabled project.
 

@@ -59,7 +59,7 @@ flowchart TD
 Mermaid: [Docs](http://mermaid.js.org/intro/), [Editor](https://mermaid.live/)
 
 
-## Packages
+## Repositories
 
 ### snap-foundation
 
@@ -99,6 +99,11 @@ Mermaid: [Docs](http://mermaid.js.org/intro/), [Editor](https://mermaid.live/)
 ### snap-template
 
 [snap-template](https://github.com/simonnickel/snap-template) contains shared code and a demo Xcode project for using SNAP in an iOS app. The demo includes prepared app structure, navigation and infrastructure.
+
+
+### snap-experiments
+
+[snap-experiments](https://github.com/simonnickel/snap-experiments) is not a package. It contains the experiments that test changes to the instructions and skills described in [Agents](#agents).
 
 
 ## Agents

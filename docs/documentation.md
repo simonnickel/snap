@@ -34,7 +34,7 @@ Loaded in every project that enables SNAP, as described in `snap/docs/suite/agen
 
 ## SNAP suite
 
-Loaded in `snap/` and every SNAP package, as described in `snap/docs/suite/agent-setup.md`.
+Loaded in every repository of the suite, as described in `snap/docs/suite/agent-setup.md`.
 
 - **`snap/agents/AGENTS-suite.md`** — What is specific to the SNAP suite.
 - **`snap/docs/suite/`** — Documentation about the suite as a whole.
