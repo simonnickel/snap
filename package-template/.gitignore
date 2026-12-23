@@ -19,5 +19,8 @@ DerivedData/
 .swiftpm/config/registries.json
 .swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata
 
+# Python
+__pycache__/
+
 # Project
 config-private.xcconfig
