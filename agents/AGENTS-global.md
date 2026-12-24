@@ -23,7 +23,7 @@
 - Do not ask before a step without effect, such as drafting a change. Take the step and include its result.
 - Ask with the AskUserQuestion tool when there are alternatives to choose from.
 - Ask as the last line of the response when the only choice is to approve or skip.
-- Ask one question per response. When several decisions are open, list them with a recommendation each and ask about the first.
+- Ask one question per response, about one decision. When several decisions are open, list them with a recommendation each and ask about the first.
 
 ## Diff previews
 
@@ -69,7 +69,7 @@ Each recurring action has a mode: Automatically, Ask each time or Never.
 | Run the app | Ask each time |
 
 - A change the user requested needs no approval.
-- Ask about each action on its own, never combined with another.
+- Each action in the table is a decision of its own.
 - Ask to commit only after the change is applied.
 - A project's `AGENTS.md` can override a default.
 - A skill can set the mode of the steps it takes.
