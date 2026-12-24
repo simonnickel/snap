@@ -44,5 +44,4 @@
 
 ## Unreviewed
 
-- **Releasing values under a lock**: Add to `## Concurrency` of `docs/conventions/swift.md` that a value removed under a lock is released after it, since its `deinit` can take the lock again. Seen with one package only.
 - **Repeated findings in one part**: Let the resolve step question the approach when several reviews in a row find another gap in the same part of a change, instead of fixing each gap on its own. In a run on a script, each of the six reviews and checks of the Execution stage found another gap in the same search, mostly rare cases. All reviews and fixes after the first version made up 35% of the run's cost. **Open requirements** would prevent this in the plan, while this idea stops it once it happens.
