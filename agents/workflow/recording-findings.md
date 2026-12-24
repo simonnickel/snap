@@ -25,7 +25,7 @@ The record is the place that holds the findings. It has one section per review, 
     - **Repeats** (only for a finding recorded again): the id of the latest finding it repeats.
     - **Problem**: what is wrong or could be better and why, so that it can be resolved without the context it was found in.
     - **Suggestion**: how to resolve it.
-    - **Doubt** (only for a finding of doubtful value): why the finding may not hold or not be worth the change.
+    - **Doubt** (only for a finding of doubtful value): why the problem may not exist, or why its fix would bring little. A problem is not doubtful just because it is rare. State how rare it is in **Problem** instead.
     - **Resolution**: open, until the finding is resolved. Then:
       - Fixed, with the option chosen and how the fix differs from the suggestion, where either applies.
       - Rejected, with the reason, the TODO it was added to and where the problem is recorded as a limit, such as in `## Out of scope`, if any.
