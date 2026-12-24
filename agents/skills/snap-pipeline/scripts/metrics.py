@@ -352,8 +352,8 @@ def document_findings(folder, stage):
             findings["resolutions"][resolution] = findings["resolutions"].get(resolution, 0) + 1
         repeats = len(re.findall(r"^\s*- \*\*Repeats\*\*:", review, re.M))
         findings["repeats"] += repeats
-        is_source = bool(re.search(r"^- \*\*Source\*\*:", review, re.M))
-        is_scoped = bool(re.search(r"^- \*\*Scope\*\*:", review, re.M))
+        is_source = bool(re.search(r"^(?:- )?\*\*Source\*\*:", review, re.M))
+        is_scoped = bool(re.search(r"^(?:- )?\*\*Scope\*\*:", review, re.M))
         findings["sections"].append({"number": number, "kinds": kinds, "source": is_source, "scoped": is_scoped})
         if is_source:
             findings["other"] += len(kinds)

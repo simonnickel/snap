@@ -68,6 +68,18 @@ class FindingsTest(unittest.TestCase):
         self.assert_record({"1-task.md": "# Task",
                             "1-task-findings.md": "# Task Findings\n\n## Findings\n\n" + RECORD.format(h="###")})
 
+    def test_fields_of_a_review_without_bullets(self):
+        record = RECORD.replace("- **Scope**", "**Scope**").replace("- **Found**", "**Found**")
+        self.assert_record({"1-task.md": "# Task", "1-task-findings.md": "# Task Findings\n\n" + record.format(h="##")})
+
+    def test_findings_from_another_source(self):
+        for bullet in ("- ", ""):
+            with self.subTest(bullet=bullet):
+                record = f"# Task Findings\n\n## Review 1\n\n{bullet}**Source**: user\n\n### 1.1 A finding\n\n- **Kind**: correctness\n"
+                findings, _ = self.count({"1-task.md": "# Task", "1-task-findings.md": record})
+                self.assertEqual(findings["other"], 1)
+                self.assertEqual(findings["iterations"], 0)
+
     def test_section_of_the_document(self):
         self.assert_record({"1-task.md": "# Task\n\n## Findings\n\n" + RECORD.format(h="###") + "\n## Decisions\n"})
 
