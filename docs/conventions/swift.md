@@ -30,7 +30,7 @@
 - Tests use Swift Testing (`@Test`, `@Suite`), not XCTest.
 - Unwrap with `try #require` instead of a force unwrap, so a failure stops only that test.
 - Public behavior is covered by tests.
-- A bug fix comes with a test that fails without the fix.
+- New or fixed behavior comes with tests that fail when any part of it is removed.
 - Prefer a parameterized `@Test(arguments:)` over near-duplicate tests.
 - Test own logic, not framework behavior.
 - A test states the intended behavior, not whatever the code currently does.
