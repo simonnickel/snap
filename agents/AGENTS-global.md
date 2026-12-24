@@ -63,7 +63,7 @@ Each recurring action has a mode: Automatically, Ask each time or Never.
 |---|---|
 | Apply a change you propose | Ask each time |
 | Commit | Ask each time |
-| Push | Ask each time |
+| Push | Never |
 | Build | Automatically |
 | Test | Automatically |
 | Run the app | Ask each time |
