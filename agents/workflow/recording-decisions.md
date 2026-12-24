@@ -25,6 +25,6 @@ The heading assumes a record in a `##` section of a document, and shifts with it
 - **`### <Question>`** — The question the decision answers.
   - **Source** (only for a decision the agent did not make): who made it, such as `user`.
   - **Overrides** (only for a question already decided in an earlier record, such as the document of an earlier stage): the earlier decision and its record.
-  - **Options**: the options considered.
+  - **Options**: the options considered, including the simplest one that works.
   - **Choice**: the option chosen.
   - **Reason**: why the choice beats the other options.

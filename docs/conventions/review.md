@@ -12,7 +12,7 @@ What a review looks for, in a code change or in written content.
 - **Build**: the change does not build, builds with warnings or a test fails.
 - **Conventions**: a violation of a convention.
 - **Correctness**: wrong or incomplete behavior, a missed edge case, error handling or concurrency. The finding names the input or situation in which it goes wrong.
-- **Maintainability**: code that is hard to follow, logic that is repeated or more complexity than the problem needs.
+- **Maintainability**: code that is hard to follow, logic that is repeated or a solution where a simpler one would work.
 - **Tests**: behavior the change adds or fixes without a test, or a test that states the current behavior instead of the intended one.
 - **Documentation**: documentation or a comment the change makes outdated.
 
