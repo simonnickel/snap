@@ -40,3 +40,8 @@
 - **Task drafts**: Let the user prepare the task of an item as a draft in the format of `stages/1-task.md`, written in a conversation without the Task skill, while a run still starts with the Task stage to complete and review it. Right now a run skips the Task stage once `1-task.md` is committed, so a draft needs something that tells it apart from a finished task, such as a marker or a file name of its own. Related to `task-migration`, which renames each `todo.md` to `1-task.md`, so a run would skip the Task stage for those items as well.
 - **Demo projects in a worktree**: Let the demo project of a package build in the worktree of an item. Right now it refers to its package by the name of the folder, such as `../../snap-style`, while the worktree has the name of the item, so resolving the packages fails. A pipeline run cannot build a demo it changes without a copy of the worktree in a folder named like the package.
 - **Metrics across runs**: Let `metrics.py` of `snap-pipeline` also write its values as data, such as `metrics.json`, so a script can show how cost, time and findings develop over many runs, such as after a new model. `metrics.md` holds only rounded values, and a run can be regenerated only while its transcripts exist.
+
+## Unreviewed
+
+- **Tests that cannot fail**: Extend `## Testing` of `docs/conventions/swift.md`, which asks for a test that fails without the change only for a bug fix, to new behavior. In five experiment runs, a review found that all tests passed with a part of the new behavior removed.
+- **Releasing values under a lock**: Add to `## Concurrency` of `docs/conventions/swift.md` that a value removed under a lock is released after it, since its `deinit` can take the lock again. Seen with one package only.
