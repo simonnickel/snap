@@ -27,7 +27,7 @@
 
 ## Layout
 
-- Read geometry with `onGeometryChange`, not `GeometryReader` with a `PreferenceKey`.
+- Measure a view with `onGeometryChange`, not with a `GeometryReader` in its background or overlay, which needs extra code to pass the value on.
 - A reusable view adds no spacing around itself. The view that places it decides the spacing.
   - Padding inside the view's own background is part of its content.
 
