@@ -83,3 +83,4 @@ Commit to the current branch, unless asked to use a different one.
 ## Tools
 
 - When a tool fails because of a one-time environment fix (e.g. `xcode-select` points to CLT, missing simulator platform), surface it instead of silently working around it.
+- Quote a pattern that is meant for the command, such as `--include='*.swift'`, since zsh stops when no file matches it.
