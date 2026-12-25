@@ -56,7 +56,7 @@ Each stage writes a document in the folder of the item, as its definition descri
 
 ### Findings
 
-- The findings of each review of a stage go into a file next to its document, as described in [recording-findings.md](../recording-findings.md), so that recurring problems point to what the documentation lacks.
+- The findings of each review of a stage, except the one by its author, go into a file next to its document, as described in [recording-findings.md](../recording-findings.md), so that recurring problems point to what the documentation lacks.
 - The file is named and titled after the document, such as `2-plan-findings.md` with the title `Plan Findings: Error Handling`.
 
 ### Research

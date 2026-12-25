@@ -28,6 +28,7 @@ The stages are described in `snap/agents/workflow/pipeline/pipeline-overview.md`
 ## Phase 1: Make
 
 - Produce the stage's output in a subagent, as described in the stage's definition, given the id of the item, and for a new item the idea or the description it starts from.
+- Then continue the same subagent in a message of its own, with the step `make`. It reads its output again, reviews it by each criterion `snap-pipeline-review` uses and fixes what it finds, without recording findings.
 
 ## Phase 2: Refine
 
