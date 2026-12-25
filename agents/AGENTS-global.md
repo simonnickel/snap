@@ -17,6 +17,7 @@
 - When moving to the next topic, mention the previous one only if something unexpected happened.
 - When proposing or adding a statement to documentation, name the file and section it goes into and why, following `documentation.md`.
 - Review a change as described in `review.md` before presenting it. Then state in one line what the review checked and what it changed.
+- Check the reasons and examples you give for a proposal against their source, not from memory.
 
 ## Asking questions
 
