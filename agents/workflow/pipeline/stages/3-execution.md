@@ -30,3 +30,5 @@ Accompanies the change, with how it was verified, the decisions made while makin
 - **Failed verification**: a check of the plan's `## Verification` fails or was not done.
 - **Unmet requirement**: the change does not meet a requirement of the task.
 - **Beyond the plan**: a part of the change that the task, the plan and the conventions do not call for.
+- **Untested part**: a part of the new or fixed behavior can be removed without a test failing.
+- **Undocumented limit**: the change has a limit that its users can run into and the documentation does not state.

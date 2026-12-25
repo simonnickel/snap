@@ -34,4 +34,5 @@ Finalizes the item and hands the finished change over to the user.
 ## Review criteria
 
 - **Broken link**: a relative link in the item's folder is broken.
-- **Unsupported learning**: the run does not show the problem, or the file it would change already covers it.
+- **Unsupported learning**: the run does not show the problem, or a rule or an idea already covers it.
+- **Inaccurate summary**: a statement of `## Summary` does not match the change or the documents of the earlier stages.

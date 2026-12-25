@@ -33,3 +33,4 @@ Defines what to do and the context needed for it.
 - **Vague goal**: the goal is too vague to tell when it is reached.
 - **Unrelated outcomes**: the goal combines unrelated outcomes.
 - **Waits for item**: the task waits for another item that is not done yet.
+- **Uncovered situation**: the goal applies to a situation that no requirement covers, and no decision leaves it out.

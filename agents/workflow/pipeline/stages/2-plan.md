@@ -28,7 +28,9 @@ Decides how to reach the goal of the task.
 ## Review criteria
 
 - **Undecided step**: a step depends on a decision that is not recorded.
-- **Uncovered requirement**: a requirement of the task is covered by no step, or has no verification.
+- **Uncovered requirement**: a requirement of the task is covered by no step, or no check of `## Verification` fails when it is not met.
+- **Unverified part**: a part of the approach could be left out without a check of `## Verification` failing.
+- **Failing situation**: the approach does not meet a requirement in an unusual situation.
 - **Unrelated changes**: the plan combines unrelated changes.
 - **Prescribed detail**: a step prescribes a detail the Execution stage can decide on its own, such as the wording of a comment.
 - **Beyond the goal**: a part of the approach or a step that the goal and the requirements of the task do not call for.
