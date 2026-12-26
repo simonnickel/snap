@@ -7,7 +7,7 @@ argument-hint: [criteria]
 ## Phase 1: Gather context
 
 - Take the criteria from the arguments, such as a scope or a size.
-- Read `ideas.md` and every item in `docs/todo/`, as described in `snap/docs/documentation.md`. Skip the items in `done/`.
+- Read `priorities.md`, if present, `ideas.md` and every item in `docs/todo/`, as described in `snap/docs/documentation.md`. Skip the items in `done/`.
 - An item with a local or remote branch, named as described in `snap-pipeline-branch`, is in progress.
 - An idea is in progress when such a branch removes its bullet from `ideas.md`.
 
@@ -18,7 +18,8 @@ argument-hint: [criteria]
 - For each item, find the open items that wait for it.
 - Recommend one, preferring:
   1. An item or idea that is not in progress.
-  2. An item that others wait for.
+  2. An item or idea that serves a priority in `priorities.md`, an earlier priority first.
+  3. An item that others wait for.
 
 ## Phase 3: Present
 
