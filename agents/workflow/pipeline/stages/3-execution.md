@@ -24,6 +24,7 @@ Accompanies the change, with how it was verified, the decisions made while makin
 ## Approach
 
 - Build and test after each step that affects the build, since the metrics count the failures.
+- State the limits that users of the change can run into in the documentation, also those that the task and the plan mention only in passing, such as in a decision or as out of scope.
 
 ## Review criteria
 
