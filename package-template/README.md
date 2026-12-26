@@ -24,7 +24,9 @@ Short description ...
 
 ## Setup
 
-Steps to set up the package ...
+Add `https://github.com/simonnickel/snap-package.git` as a package dependency with the branch `main`, since there is no current release.
+
+Further steps to set up the package ...
 
 
 ## Demo project

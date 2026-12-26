@@ -66,8 +66,8 @@ The imports that load the global and the suite instructions of SNAP, as describe
 
 The structure of a package README: badges from the Swift Package Index, a link to the suite, requirements, setup, demo project and usage (see [README.md](../../package-template/README.md)).
 
-- Requirements is always present.
-- Setup, Demo project and Usage are present when there is content for them.
+- Requirements and Setup are always present. Setup starts with how to add the package.
+- Demo project and Usage are present when there is content for them.
 - The template sections keep their names and order.
 - Sections specific to the package can be added between or after them.
 
