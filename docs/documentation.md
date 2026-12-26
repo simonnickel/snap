@@ -56,7 +56,7 @@ Paths are relative to the repository root.
   - Excludes details that only matter to consumers. These belong in doc comments.
 - **`README.md`** — Consumer overview: features, requirements and install.
   - Covers each feature with the smallest example needed to use it. A package of independent utilities summarizes its features by group.
-  - Covers limitations that would surprise a new user.
+  - Covers limitations that matter for the decision to use the package.
   - Covers the design choices that explain why a feature behaves as it does.
   - States platforms, language version and dependencies in the text, not only in badges.
   - Links to each guide in `docs/` intended for consumers.
