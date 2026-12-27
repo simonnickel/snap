@@ -38,4 +38,4 @@ A script starts with a comment that explains it to someone who has not read its 
 
 ## Workarounds
 
-A workaround for something that does not work as expected starts with `// Workaround`. It states the affected OS versions and, if filed, the Apple Feedback number, such as `// Workaround for FB12345678 (iOS 18): …`.
+A workaround for something that does not work as expected starts with `// Workaround`. It states the problem, the affected OS versions and, if filed, the Apple Feedback number, such as `// Workaround for FB12345678 (iOS 18): …`.
