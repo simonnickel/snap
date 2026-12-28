@@ -30,6 +30,7 @@
 - Tests use Swift Testing (`@Test`, `@Suite`), not XCTest.
 - Unwrap with `try #require` instead of a force unwrap, so a failure stops only that test.
 - Public behavior is covered by tests.
+- Use `@testable import` only when a test needs an internal declaration, since it hides a missing `public`.
 - New or fixed behavior comes with tests that fail when any part of it is removed.
 - A change does not have to add tests for existing behavior, unless it changes the code behind it.
 - Prefer a parameterized `@Test(arguments:)` over near-duplicate tests.
