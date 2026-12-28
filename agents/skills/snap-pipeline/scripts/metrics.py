@@ -4,9 +4,9 @@
 Usage: metrics.py <item-folder> [--start <commit>] [--begin <time>] [--session <id> ...] [--end <time>]
 
 The start commit of the item's branch is needed for the size of the change. The sessions, the start commit, the
-begin and the end of the run are kept in metrics.md, so a later call or a resumed run can leave them out. Without
-`--session`, the sessions are the recorded ones and $CLAUDE_CODE_SESSION_ID. The file is regenerated as a whole on
-every call.
+begin and the end of the run, and the commit of the pipeline, are kept in metrics.md, so a later call or a resumed run
+can leave them out. Without `--session`, the sessions are the recorded ones and $CLAUDE_CODE_SESSION_ID. The file is
+regenerated as a whole on every call.
 
 A step is assigned through the line `Pipeline step: <item-id>, <stage>, <step>` that starts the prompt or message
 of each subagent. A subagent without the line counts toward the step that started it. The main session counts as a
@@ -37,6 +37,8 @@ DOCUMENTS = {"Task": "1-task.md", "Plan": "2-plan.md", "Execution": "3-execution
 TAG = re.compile(r"Pipeline step: ([\w.-]+), (\w+), (\w+)")
 STEPS = ["make", "review", "resolve"]
 WARNINGS = []
+# What an agent of a run is told, as paths in the repository of this script: the pipeline, the skills and the conventions.
+INSTRUCTIONS = [":(top)agents", ":(top,exclude)agents/setup", ":(top)docs/conventions", ":(top)docs/documentation.md"]
 # Price of an input token and of a cache read in USD per million tokens, by the start of the model id, from
 # https://platform.claude.com/docs/en/about-claude/pricing. Haiku costs more for a prompt over 100k tokens, which is left out.
 PRICES = {
@@ -110,12 +112,15 @@ class Transcript:
         self.seen = set()
         self.tool_names = {}
         self.questions = set()
+        # The context of the first turn that counts and of the latest one.
+        self.start_context = 0
+        self.context = 0
 
 
 def new_usage():
     return {"turns": 0, "input": 0, "cache_write_5m": 0, "cache_write_1h": 0, "cache_read": 0, "output": 0, "cost": 0,
-            "tools": {}, "failed": {}, "start": None,
-            "models": set(), "efforts": set(), "first_context": None, "tool_ids": set(), "helpers": 0, "intervals": []}
+            "start_cost": 0, "reload_cost": 0, "tools": {}, "failed": {}, "start": None,
+            "models": set(), "efforts": set(), "versions": set(), "first_context": None, "tool_ids": set(), "helpers": 0, "intervals": []}
 
 
 def add_turn(usage, entry, transcript, resumes=False):
@@ -147,10 +152,34 @@ def add_turn(usage, entry, transcript, resumes=False):
     for kind, count in turn.items():
         usage[kind] += count
     usage["cost"] += turn_cost(turn, message.get("model") or "")
+    add_context_cost(usage, turn, message.get("model") or "", transcript)
     if message.get("model"):
         usage["models"].add(message["model"])
     if entry.get("effort"):
         usage["efforts"].add(entry["effort"])
+    if entry.get("version"):
+        usage["versions"].add(entry["version"])
+
+
+def add_context_cost(usage, turn, model, transcript):
+    """Adds the part of a turn's cost that goes to the start context, which is what a session or subagent has loaded
+    before its first turn that counts, and to reloading, which is writing context into the cache that an earlier turn
+    already had, such as after a wait."""
+    size = context(turn)
+    if not size:
+        return
+    prompt = dict(turn, output=0)
+    if not transcript.context:
+        transcript.start_context = size
+        usage["start_cost"] += turn_cost(prompt, model)
+    else:
+        written = size - turn["cache_read"]
+        repeated = max(written - max(size - transcript.context, 0), 0) / written if written else 0
+        reload = {kind: 0 if kind == "cache_read" else count * repeated for kind, count in prompt.items()}
+        earlier = turn_cost(dict(reload, cache_read=turn["cache_read"]), model)
+        usage["start_cost"] += earlier * min(transcript.start_context / transcript.context, 1)
+        usage["reload_cost"] += turn_cost(reload, model)
+    transcript.context = size
 
 
 def turn_cost(turn, model):
@@ -195,7 +224,7 @@ def add_time(usage, entry, resumes=False):
 
 
 def merge(target, source):
-    for key in ("turns", "input", "cache_write_5m", "cache_write_1h", "cache_read", "output", "cost", "helpers"):
+    for key in ("turns", "input", "cache_write_5m", "cache_write_1h", "cache_read", "output", "cost", "start_cost", "reload_cost", "helpers"):
         target[key] += source[key]
     target["tool_ids"] |= source["tool_ids"]
     for key in ("tools", "failed"):
@@ -206,6 +235,7 @@ def merge(target, source):
     target["intervals"] += source["intervals"]
     target["models"] |= source["models"]
     target["efforts"] |= source["efforts"]
+    target["versions"] |= source["versions"]
 
 
 def context(usage):
@@ -328,7 +358,7 @@ def document_findings(folder, stage):
     path = os.path.join(folder, DOCUMENTS[stage])
     if not os.path.exists(path):
         return None
-    findings = {"sections": [], "reviews": [], "kinds": {}, "resolutions": {}, "repeats": 0, "other": 0, "iterations": 0, "limit": False}
+    findings = {"sections": [], "reviews": [], "kinds": {}, "resolutions": {}, "repeats": 0, "other": 0, "user": 0, "iterations": 0, "limit": False}
     findings_path = path[:-len(".md")] + "-findings.md"
     if os.path.exists(findings_path):
         with open(findings_path) as file:
@@ -357,6 +387,8 @@ def document_findings(folder, stage):
         findings["sections"].append({"number": number, "kinds": kinds, "source": is_source, "scoped": is_scoped})
         if is_source:
             findings["other"] += len(kinds)
+            if re.search(r"^(?:- )?\*\*Source\*\*: `?user\b", review, re.M | re.I):
+                findings["user"] += len(kinds)
         else:
             findings["reviews"].append(kinds)
     # The loop ends on its own only after a full review that finds nothing. A scoped check, marked by `Scope`, does not end it.
@@ -403,8 +435,22 @@ def tokens(value):
 
 
 def cost(usage, total):
-    share = usage["cost"] / total["cost"] * 100 if total["cost"] else 0
-    return f"{tokens(usage['cost'])} ({share:.0f}%)"
+    return f"{tokens(usage['cost'])} ({share(usage['cost'], total)})"
+
+
+def share(value, total):
+    return f"{value / total['cost'] * 100 if total['cost'] else 0:.0f}%"
+
+
+def dollars(value):
+    """The price in USD of a cost given in input tokens of the reference model."""
+    return value * PRICES[REFERENCE_MODEL][0] / 1_000_000
+
+
+def pipeline_commit(folder=os.path.dirname(os.path.realpath(__file__))):
+    """The latest commit that changed the instructions of a run, so runs with the same one had the same instructions.
+    The folder is one in the repository of the pipeline."""
+    return subprocess.run(["git", "-C", folder, "log", "-1", "--format=%h", "--", *INSTRUCTIONS], capture_output=True, text=True).stdout.strip() or None
 
 
 def counts(values):
@@ -480,7 +526,7 @@ def is_new_document(folder, start, document):
         for path in paths)
 
 
-def render(item, sessions, start, begin, end, steps, folder):
+def render(item, sessions, start, begin, end, steps, folder, pipeline=None):
     stages = sorted({step["stage"] for step in steps} | {stage for stage in DOCUMENTS if is_new_document(folder, start, DOCUMENTS[stage])}, key=stage_index)
     findings = {stage: document_findings(folder, stage) for stage in DOCUMENTS if stage in stages}
     usages, total = {}, new_usage()
@@ -497,6 +543,9 @@ def render(item, sessions, start, begin, end, steps, folder):
         if step["stage"] == MAIN:
             merge(main, step["usage"])
 
+    names = {"make": "work", "review": "reviews", "resolve": "resolving", "run": "main session"}
+    step_costs = {name: sum(step["usage"]["cost"] for step in steps if step["step"] == kind) for kind, name in names.items()}
+
     lines = [
         f"# Metrics: {item}",
         "",
@@ -509,8 +558,14 @@ def render(item, sessions, start, begin, end, steps, folder):
         f"- **End**: `{end.astimezone().isoformat()}`, the latest entry of the main session that counts toward the run." if end else "- **End**: –",
         f"- **Change**: {change_size(folder, start)}",
         f"- **Commits**: {commit_count(folder, start)} on the branch since the start commit, without the commit that adds this file.",
+        f"- **Pipeline**: `{pipeline}`, the latest commit of `snap/` at the start of the run that changed the pipeline, its skills or the conventions." if pipeline else "- **Pipeline**: –",
+        f"- **Claude Code**: {', '.join(sorted(total['versions'])) or '–'}",
         "- **Time**: the time of a stage's steps, without the waits between them, such as for the user.",
         f"- **Cost**: the price of the tokens on the model that used them, given in input tokens of `{REFERENCE_MODEL}`.",
+        f"- **Price**: {dollars(total['cost']):.2f} USD at list price.",
+        f"- **Cost by step**: {', '.join(f'{name} {share(value, total)}' for name, value in step_costs.items())}. The work includes the self-review, the reviews the checks of a resolve.",
+        f"- **Start context**: {share(total['start_cost'], total)} of the cost, for what the main session and the subagents have loaded before their first turn of the run, such as instructions and tools. It holds loading it and reading or writing it again in later turns, so it overlaps with the reloading.",
+        f"- **Reloading**: {share(total['reload_cost'], total)} of the cost, for context that had to be written into the prompt cache again, such as after a wait.",
         f"- **Subagent start**: median context of {tokens(statistics.median(starts))} tokens in the first turn of {len(starts)} subagents." if starts else "- **Subagent start**: –",
         f"- **Main session context**: average {tokens(context(main) / main['turns'])} tokens per turn over {main['turns']} turns." if main["turns"] else "- **Main session context**: –",
         "- **Iterations**: the full reviews of a stage, each of which starts an iteration of its loop and counts toward its limit. `(limit)` marks a loop that stopped at its limit, `(limit, unreviewed)` one whose last review found something, so the resolution of those findings is not reviewed.",
@@ -539,11 +594,11 @@ def render(item, sessions, start, begin, end, steps, folder):
     lines.append(f"| **Total** | {sum(1 for step in steps if step['step'] in STEPS)} | {all_iterations} | {all_found} | {duration(total)} | {cost(total, total)} | "
                  f"{failures(total)} |")
 
-    lines += ["", "## Findings", "", "| Stage | Iterations | Findings | Repeats | Kinds | Resolutions |", "|---|---|---|---|---|---|"]
+    lines += ["", "## Findings", "", "| Stage | Iterations | Findings | From the user | Repeats | Kinds | Resolutions |", "|---|---|---|---|---|---|---|"]
     for stage, value in findings.items():
         if value is not None:
             found_count = sum(len(kinds) for kinds in value["reviews"]) + value["other"]
-            lines.append(f"| {stage} | {value['iterations']} | {found_count} | {value['repeats']} | "
+            lines.append(f"| {stage} | {value['iterations']} | {found_count} | {value['user']} | {value['repeats']} | "
                          f"{counts(value['kinds'])} | {counts(value['resolutions'])} |")
 
     lines += ["", "## Steps", "",
@@ -638,6 +693,10 @@ def main():
         else:
             sys.exit(f"metrics.py: no folder {folder}, neither in nor outside `done/`")
     output = os.path.join(folder, "metrics.md")
+    # Kept from the start of the run, since a later call can run with a newer commit.
+    pipeline = next(iter(recorded(output, "Pipeline")), None)
+    if arguments.begin == "now" or not os.path.exists(output):
+        pipeline = pipeline_commit()
     calling = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
     start = arguments.start or next(iter(recorded(output, "Start commit")), None)
     # `--session` names the sessions of the run, such as to regenerate the file from another session. Without it, the
@@ -664,7 +723,7 @@ def main():
     if end is None:
         end = max((interval[1] for step in steps if step["stage"] == MAIN for interval in step["usage"]["intervals"]), default=None)
     # Rendered before the file is opened, since opening it clears the recorded sessions and start commit.
-    content = render(item, sessions, start, begin, end, steps, folder)
+    content = render(item, sessions, start, begin, end, steps, folder, pipeline)
     with open(output, "w") as file:
         file.write(content)
     print(f"Wrote {output}: {len(steps)} steps from {len(sessions)} session(s).")
