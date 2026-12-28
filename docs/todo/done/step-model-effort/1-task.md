@@ -10,7 +10,7 @@
 
 - Right now all steps of a run share the model and the effort of the session it was started in, although they differ in how much they need and cost. In 22 experiment runs, all on Opus 5.6 with medium effort, the reviews made up 42% of the cost, resolving their findings 10% and the first version of the change in Execution, including its self-review, 11%.
 - A cheaper model for some steps may lower the cost at the same quality. With Sonnet 5.6 in the reviews, an experiment cost 3% more for a small fix and 19% less for a change with design decisions, and passed the same checks. With 3 runs each, where the runs without Sonnet already differed by 22% for the second change, it did not settle the question.
-- Other ideas in [ideas.md](../ideas.md) need it: "Pipeline levels" sets the model and the effort of each step by level, and "Cheaper Handover" uses a cheaper model for one stage.
+- Other ideas in [ideas.md](../../ideas.md) need it: "Pipeline levels" sets the model and the effort of each step by level, and "Cheaper Handover" uses a cheaper model for one stage.
 
 ## Requirements
 
@@ -44,7 +44,7 @@
 
 ## References
 
-- [snap-pipeline](../../../agents/skills/snap-pipeline/SKILL.md) starts a run, and [snap-pipeline-stage](../../../agents/skills/snap-pipeline-stage/SKILL.md) and [snap-refinement-loop](../../../agents/skills/snap-refinement-loop/SKILL.md) define which subagent does which step.
+- [snap-pipeline](../../../../agents/skills/snap-pipeline/SKILL.md) starts a run, and [snap-pipeline-stage](../../../../agents/skills/snap-pipeline-stage/SKILL.md) and [snap-refinement-loop](../../../../agents/skills/snap-refinement-loop/SKILL.md) define which subagent does which step.
 - `agents/skills/snap-pipeline/scripts/metrics.py` records the model and the effort of each step. Its `PRICES` lists the models it has a price for, and it counts another one at the price of `claude-opus-5-6` with a warning.
 - [Subagents in Claude Code](https://code.claude.com/docs/en/sub-agents), read on 2026-12-28 and not tried out:
   - The model and the effort of a subagent can be set in its agent definition or as a parameter when it is started. The parameter wins over the definition.
@@ -54,9 +54,9 @@
   - `CLAUDE_CODE_SUBAGENT_MODEL` and `CLAUDE_CODE_SUBAGENT_EFFORT` apply to a subagent without a value of its own.
   - Claude Code replaces a model that the setting `availableModels` blocks by another one, so the run has to notice it itself.
 - In Claude Code 2.1.358, the parameter `model` of the Agent tool takes only a family name, such as `sonnet`, not a full model id. An agent definition takes both, according to the documentation.
-- [agent-setup.md](../../suite/agent-setup.md) describes how the skills reach a project. The setup links no agent definitions.
-- [experiments.md](../../experiments.md) describes where the experiments live. The one with Sonnet in the reviews is `records/2026-12-24-without-plan-and-sonnet-reviews/` in `snap-experiments`. It set the model through instructions in the prompt of the run.
-- The idea "Tools per step" in [ideas.md](../ideas.md) could use the same agent definitions, but is not part of this item.
+- [agent-setup.md](../../../suite/agent-setup.md) describes how the skills reach a project. The setup links no agent definitions.
+- [experiments.md](../../../experiments.md) describes where the experiments live. The one with Sonnet in the reviews is `records/2026-12-24-without-plan-and-sonnet-reviews/` in `snap-experiments`. It set the model through instructions in the prompt of the run.
+- The idea "Tools per step" in [ideas.md](../../ideas.md) could use the same agent definitions, but is not part of this item.
 
 ## Decisions
 
