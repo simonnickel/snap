@@ -33,6 +33,7 @@
 - New or fixed behavior comes with tests that fail when any part of it is removed.
 - A change does not have to add tests for existing behavior, unless it changes the code behind it.
 - Prefer a parameterized `@Test(arguments:)` over near-duplicate tests.
+- Tests run in parallel, so those that share global state belong in one `.serialized` suite.
 - Test own logic, not framework behavior.
 - A test states the intended behavior, not whatever the code currently does.
   - Behavior that looks wrong is fixed or recorded as a TODO, not expected by a test.
