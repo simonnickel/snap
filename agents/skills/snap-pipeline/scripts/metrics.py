@@ -562,17 +562,17 @@ def render(item, sessions, start, begin, end, steps, folder, pipeline=None):
         "",
         "## Summary",
         "",
-        "- **Iterations**: the full reviews of a stage, each of which starts an iteration of its loop and counts toward its limit. `(limit)` marks a loop that stopped at its limit, `(limit, unreviewed)` one whose last review found something, so the resolution of those findings is not reviewed.",
-        "- **Time**: the time of a stage's steps, without the waits between them, such as for the user. The total also covers the main session, so it is not the sum of the stages.",
         f"- **Cost**: the price of the tokens on the model that used them, given in input tokens of `{REFERENCE_MODEL}`.",
+        "- **Time**: the time of a stage's steps, without the waits between them, such as for the user. The total also covers the main session, so it is not the sum of the stages.",
+        "- **Iterations**: the full reviews of a stage, each of which starts an iteration of its loop and counts toward its limit. `(limit)` marks a loop that stopped at its limit, `(limit, unreviewed)` one whose last review found something, so the resolution of those findings is not reviewed.",
         "",
-        "| Stage | Steps | Iterations | Findings | Time | Cost | Failed tool calls |",
+        "| Stage | Cost | Time | Steps | Iterations | Findings | Failed tool calls |",
         "|---|---|---|---|---|---|---|",
     ]
     for stage in stages:
         if stage == MAIN:
             # Its time spans the run, as the total shows.
-            lines.append(f"| {MAIN} | – | – | – | – | {cost(usages[stage], total)} | {failures(usages[stage])} |")
+            lines.append(f"| {MAIN} | {cost(usages[stage], total)} | – | – | – | – | {failures(usages[stage])} |")
             continue
         stage_findings = findings.get(stage)
         iterations = stage_findings["iterations"] if stage_findings else 0
@@ -581,11 +581,11 @@ def render(item, sessions, start, begin, end, steps, folder, pipeline=None):
             iterations_cell = f"{iterations} (limit, unreviewed)" if stage_findings["unreviewed"] else f"{iterations} (limit)"
         found_count = sum(len(kinds) for kinds in stage_findings["reviews"]) + stage_findings["other"] if stage_findings else 0
         step_count = sum(1 for step in steps if step["stage"] == stage and step["step"] in STEPS)
-        lines.append(f"| {stage} | {step_count} | {iterations_cell} | {found_count} | {duration(usages[stage])} | {cost(usages[stage], total)} | "
+        lines.append(f"| {stage} | {cost(usages[stage], total)} | {duration(usages[stage])} | {step_count} | {iterations_cell} | {found_count} | "
                      f"{failures(usages[stage])} |")
     all_iterations = sum(value["iterations"] for value in findings.values() if value)
     all_found = sum(sum(len(kinds) for kinds in value["reviews"]) + value["other"] for value in findings.values() if value)
-    lines.append(f"| **Total** | {sum(1 for step in steps if step['step'] in STEPS)} | {all_iterations} | {all_found} | {duration(total)} | {cost(total, total)} | "
+    lines.append(f"| **Total** | {cost(total, total)} | {duration(total)} | {sum(1 for step in steps if step['step'] in STEPS)} | {all_iterations} | {all_found} | "
                  f"{failures(total)} |")
 
     lines += ["", "## Cost", "", "| Step | Cost | Explanation |", "|---|---|---|",
@@ -611,7 +611,7 @@ def render(item, sessions, start, begin, end, steps, folder, pipeline=None):
               "The time of the main session spans the run, including the wait for subagents, so it is left out. "
               "A review step that checks the changes of a resolve, recorded with a `Scope`, is listed as `check`. "
               "`#` is the number of the review or check in the findings file of the stage that the step records or answers.", "",
-              "| Stage | Step | # | Agent | Model | Effort | Turns | Time | Cost | Found | Tool calls | Failed |",
+              "| Stage | Step | # | Agent | Model | Effort | Turns | Cost | Time | Found | Tool calls | Failed |",
               "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     # Reviews are matched from the end, since the transcripts of an earlier run on the item can be missing. A resolve
     # step answers the review before it and all earlier sections that no resolve step answered yet, such as feedback
@@ -653,7 +653,7 @@ def render(item, sessions, start, begin, end, steps, folder, pipeline=None):
         lines.append(" | ".join([
             f"| {stage}", label, number, agent, ", ".join(sorted(usage["models"])) or "–",
             ", ".join(sorted(usage["efforts"])) or "–", str(usage["turns"]),
-            "–" if step["agent"] == "main session" else duration(usage), cost(usage, total), result,
+            cost(usage, total), "–" if step["agent"] == "main session" else duration(usage), result,
             counts({name: count for name, count in usage["tools"].items() if not implied_tool(name)}),
             f"{failures(usage)} |",
         ]))
