@@ -1,7 +1,7 @@
 ---
 name: snap-refinement-loop
 description: Refine a subject in the current project, such as a document, a code change or existing code, by repeating a review and resolving its findings until no finding is open. Use for requests to refine a subject in a loop, or to review and fix it until nothing is left.
-argument-hint: <subject> [review] [resolve] [record] [limit]
+argument-hint: <subject> [review] [resolve] [record] [limit] [model and effort]
 ---
 
 ## Phase 1: Set up
@@ -15,6 +15,7 @@ Take the settings from the arguments, or from the skill that runs the loop:
 | **Resolve** | The instructions for resolving the open findings | [Default rules](#resolve) |
 | **Record** | Where the findings are recorded, as described in `snap/agents/workflow/recording-findings.md` | A temporary file outside the project |
 | **Limit** | The most iterations the loop runs | 3 |
+| **Model and effort** | The parameters `model` and `effort` to start the subagents with, separately for the review and the resolve step | None passed |
 
 ## Phase 2: Iterate
 

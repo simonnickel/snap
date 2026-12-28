@@ -1,7 +1,7 @@
 ---
 name: snap-pipeline-stage
 description: Take an item of the TODO list of the current project through one stage of the pipeline. Produces the stage's output in a subagent, refines it with reviews and lets the user approve it. Use for requests to run one stage of the pipeline on an item. Not for discussing or drafting the document of a stage in the conversation.
-argument-hint: <stage> [item-id] [idea | task description] [start-commit] [--autonomous]
+argument-hint: <stage> [item-id] [idea | task description] [start-commit] [--autonomous] [--set <work|reviews>.<model|effort>=<value> ...]
 ---
 
 The stages are described in `snap/agents/workflow/pipeline/pipeline-overview.md` and the definition of each stage in `snap/agents/workflow/pipeline/stages/`. This skill defines how one stage is run on an item.
@@ -25,6 +25,16 @@ The stages are described in `snap/agents/workflow/pipeline/pipeline-overview.md`
 - The documents of the item are the handover between the steps, including the findings to resolve. A report of a subagent is not passed on.
 - The main session reads only what decides the next step, such as which findings are open after the latest review, and leaves the documents and the stage definitions to the subagents.
 
+## Model and effort
+
+How the model and the effort of the subagents are set is described in `snap/agents/workflow/pipeline/step-values.md`.
+
+- Before the first step, get the parameters of the stage with `scripts/step-values.py` of this skill, given the item's folder, `--stage` with the stage and each `--set` of the arguments.
+- Start each subagent with exactly the parameters listed for its kind of step:
+  - **Work**: the subagent that makes the stage and a fresh one that replaces it.
+  - **Reviews**: the subagent of each review.
+- If the script fails or a subagent cannot be started with its parameters, start it without them.
+
 ## Phase 1: Make
 
 - Produce the stage's output in a subagent, as described in the stage's definition, given the id of the item, and for a new item the idea or the description it starts from.
@@ -42,6 +52,7 @@ The stages are described in `snap/agents/workflow/pipeline/pipeline-overview.md`
     - Plan: 2
     - Execution: 3
     - Handover: 1
+  - **Model and effort**: as described in [Model and effort](#model-and-effort).
 
 ## Phase 3: Approve
 
@@ -52,7 +63,7 @@ The stages are described in `snap/agents/workflow/pipeline/pipeline-overview.md`
 
 ## Phase 4: Report
 
-- Report the open findings and whether the loop reached its limit.
+- Report the open findings, whether the loop reached its limit and the model and the effort the subagents were started with.
 
 ## Constraints
 
