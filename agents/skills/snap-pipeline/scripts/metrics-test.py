@@ -243,6 +243,24 @@ class FileTest(unittest.TestCase):
         self.assertEqual(rows("Steps", "Step", "Turns", "Cost", "Time"), [["make", "1", "1.50 USD (75%)", "2m 00s"], ["run", "1", "0.50 USD (25%)", "–"]])
         self.assertEqual(rows("Findings", "Stage", "From the user", "Repeats", "Kinds", "Resolutions"), [["Task", "0", "0", "wording 3", "fixed 3"]])
 
+    def test_size_of_the_change(self):
+        def git(*arguments):
+            identity = ["-c", "user.name=Test", "-c", "user.email=test@example.com"]
+            return subprocess.run(["git", "-C", package, *identity, *arguments], check=True, capture_output=True, text=True).stdout.strip()
+
+        package = os.path.join(self.root, "package")
+        git("init", "-q")
+        git("commit", "-q", "--allow-empty", "-m", "Start")
+        for path, lines in ((os.path.join(package, "code.txt"), 2), (os.path.join(self.folder, "1-task.md"), 3), (os.path.join(self.folder, "metrics.md"), 4)):
+            with open(path, "w") as file:
+                file.write("line\n" * lines)
+        self.assertEqual(metrics.change_size(self.folder, git("rev-parse", "HEAD")), [
+            "- **Change**:",
+            "  - **Solution**: 1 files, +2 −0",
+            "  - **Item documents**: 1 files, +3 −0, without `metrics.md`",
+        ])
+        self.assertEqual(metrics.change_size(self.folder, None), ["- **Change**: unknown, no start commit given"])
+
     def test_commit_of_the_pipeline_is_kept_from_the_start_of_the_run(self):
         self.run_metrics("abc1234")
         self.assertIn("`abc1234`", self.run_metrics("def5678")["Pipeline"])

@@ -477,12 +477,12 @@ def item_paths(folder):
 
 
 def change_size(folder, start):
-    """The diff since the start commit, split into the item's documents and the rest of the repository."""
+    """The lines for the diff since the start commit, split into the item's documents and the rest of the repository."""
     if not start:
-        return "unknown, no start commit given"
+        return ["- **Change**: unknown, no start commit given"]
     root, documents = item_paths(folder)
     if not root:
-        return "unknown, not in a git repository"
+        return ["- **Change**: unknown, not in a git repository"]
     outputs = [":(exclude)" + os.path.join(path, "metrics.md") for path in documents]
 
     def stat(pathspecs):
@@ -506,7 +506,10 @@ def change_size(folder, start):
                     added += sum(1 for _ in file)
         return f"{files} files, +{added} −{deleted}" if files else "no changes"
 
-    return f"{stat(['.', *[':(exclude)' + path for path in documents]])}. Item documents without `metrics.md`: {stat(documents + outputs)}."
+    # `evaluate.py` of `snap-experiments` reads these lines by their format.
+    return ["- **Change**:",
+            f"  - **Solution**: {stat(['.', *[':(exclude)' + path for path in documents]])}",
+            f"  - **Item documents**: {stat(documents + outputs)}, without `metrics.md`"]
 
 
 def is_new_document(folder, start, document):
@@ -550,7 +553,7 @@ def render(item, sessions, start, begin, end, steps, folder, pipeline=None):
         f"- **Start commit**: `{start}`" if start else "- **Start commit**: –",
         f"- **Begin**: `{begin.astimezone().isoformat()}`" if begin else "- **Begin**: –",
         f"- **End**: `{end.astimezone().isoformat()}`" if end else "- **End**: –",
-        f"- **Change**: {change_size(folder, start)}",
+        *change_size(folder, start),
         f"- **Commits**: {commit_count(folder, start)}",
         f"- **Pipeline**: `{pipeline}`, the latest change of the pipeline, its skills or the conventions in `snap/` at the start" if pipeline else "- **Pipeline**: –",
         f"- **Claude Code**: {', '.join(sorted(total['versions'])) or '–'}",
