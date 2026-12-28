@@ -2,7 +2,7 @@
 
 What to weigh when a design decision is not obvious.
 
-- Keep it simple: Least complex solution is preferred.
+- Keep it simple: Prefer the least complex result, even if it takes more work to get there.
 - Stay close to the system: Avoid custom patterns or frameworks.
 - Locality, Separation, Independence, Black Box: Prevent dependencies between modules / features / sections.
 - Maintainability: Avoid solutions that create future work.
