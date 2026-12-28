@@ -187,15 +187,42 @@ class FileTest(unittest.TestCase):
               contextlib.redirect_stdout(io.StringIO())):
             metrics.main()
         with open(os.path.join(self.folder, "metrics.md")) as file:
-            return dict(re.findall(r"^- \*\*(.+?)\*\*: (.*)$", file.read(), re.M))
+            content = file.read()
+        # The rows of the tables of the cost, and the values above the summary.
+        return dict(re.findall(r"^\| ([^|]+?) \| ([^|]+?) \|", content.split("## Cost")[1].split("##")[0], re.M)
+                    + re.findall(r"^- \*\*(.+?)\*\*: (.*)$", content.split("## Summary")[0], re.M))
 
     def test_split_of_the_cost(self):
         fields = self.run_metrics("abc1234")
-        self.assertTrue(fields["Cost by step"].startswith("work 75%, reviews 0%, resolving 0%, main session 25%."))
-        self.assertTrue(fields["Price"].startswith(f"{metrics.dollars(price(write=400_000)):.2f} USD"))
-        self.assertTrue(fields["Start context"].startswith("100% "))
-        self.assertTrue(fields["Reloading"].startswith("0% "))
+        self.assertEqual([fields[name] for name in ("Work", "Reviews", "Resolving", "Main session", "Start context", "Reloading")],
+                         [f"{metrics.tokens(price(write=300_000))} (75%)", "0 (0%)", "0 (0%)", f"{metrics.tokens(price(write=100_000))} (25%)",
+                          "100% of the cost", "0% of the cost"])
+        self.assertEqual(fields["**Total**"], f"{metrics.tokens(price(write=400_000))} ({metrics.dollars(price(write=400_000)):.2f} USD)")
+        self.assertEqual(fields["Subagent start"], "300k tokens")
+        self.assertEqual(fields["Main session context"], "100k tokens")
         self.assertEqual(fields["Claude Code"], "2.0.0")
+
+    def test_values_are_below_their_column(self):
+        findings = "".join(f"\n### 1.{number} A finding\n\n- **Kind**: wording\n- **Problem**: It is wrong.\n- **Resolution**: Fixed.\n" for number in range(1, 4))
+        for name, content in (("1-task.md", "# Task\n"), ("1-task-findings.md", f"# Task Findings\n\n## Review 1\n\n- **Found**: 3\n{findings}\n## Review 2\n\n- **Found**: nothing\n")):
+            with open(os.path.join(self.folder, name), "w") as file:
+                file.write(content)
+        self.run_metrics("abc1234")
+        with open(os.path.join(self.folder, "metrics.md")) as file:
+            content = file.read()
+
+        def rows(heading, *columns):
+            section = content.split(f"\n## {heading}\n")[1].split("\n## ")[0]
+            lines = [[cell.strip() for cell in line[1:-1].split("|")] for line in section.splitlines() if line.startswith("|")]
+            return [[row[lines[0].index(column)] for column in columns] for row in lines[2:]]
+
+        work, main, total = (metrics.tokens(price(write=write)) for write in (300_000, 100_000, 400_000))
+        self.assertEqual(rows("Summary", "Stage", "Cost", "Time", "Steps", "Iterations", "Findings", "Failed tool calls"), [
+            ["Task", f"{work} (75%)", "2m 00s", "1", "2", "3", "0"],
+            ["Main session", f"{main} (25%)", "–", "–", "–", "–", "0"],
+            ["**Total**", f"{total} (100%)", "2m 00s", "1", "2", "3", "0"],
+        ])
+        self.assertEqual(rows("Steps", "Step", "Turns", "Cost", "Time"), [["make", "1", f"{work} (75%)", "2m 00s"], ["run", "1", f"{main} (25%)", "–"]])
 
     def test_commit_of_the_pipeline_is_kept_from_the_start_of_the_run(self):
         self.run_metrics("abc1234")

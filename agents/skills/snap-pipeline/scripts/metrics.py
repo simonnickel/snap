@@ -463,11 +463,11 @@ def failures(usage):
 
 
 def commit_count(folder, start):
-    """The commits on the branch since the start commit, without the commit that adds this file."""
+    """The commits on the branch since the start commit."""
     if not start:
         return "unknown, no start commit given"
     count = subprocess.run(["git", "-C", folder, "rev-list", "--count", f"{start}..HEAD"], capture_output=True, text=True)
-    return count.stdout.strip() if count.returncode == 0 else "unknown, " + (count.stderr.strip().splitlines() or ["git rev-list failed"])[0]
+    return f"{count.stdout.strip()} (+1 once this file is committed)" if count.returncode == 0 else "unknown, " + (count.stderr.strip().splitlines() or ["git rev-list failed"])[0]
 
 
 def item_paths(folder):
@@ -543,8 +543,7 @@ def render(item, sessions, start, begin, end, steps, folder, pipeline=None):
         if step["stage"] == MAIN:
             merge(main, step["usage"])
 
-    names = {"make": "work", "review": "reviews", "resolve": "resolving", "run": "main session"}
-    step_costs = {name: sum(step["usage"]["cost"] for step in steps if step["step"] == kind) for kind, name in names.items()}
+    step_costs = {kind: sum(step["usage"]["cost"] for step in steps if step["step"] == kind) for kind in [*STEPS, "run"]}
 
     lines = [
         f"# Metrics: {item}",
@@ -554,23 +553,18 @@ def render(item, sessions, start, begin, end, steps, folder, pipeline=None):
         "- **Sessions**: " + ", ".join(f"`{session}`" for session in sessions),
         *[f"- **Warning**: {warning}." for warning in WARNINGS],
         f"- **Start commit**: `{start}`" if start else "- **Start commit**: –",
-        f"- **Begin**: `{begin.astimezone().isoformat()}`, the start of the run, before which no entry counts toward it." if begin else "- **Begin**: –",
-        f"- **End**: `{end.astimezone().isoformat()}`, the latest entry of the main session that counts toward the run." if end else "- **End**: –",
+        f"- **Begin**: `{begin.astimezone().isoformat()}`" if begin else "- **Begin**: –",
+        f"- **End**: `{end.astimezone().isoformat()}`" if end else "- **End**: –",
         f"- **Change**: {change_size(folder, start)}",
-        f"- **Commits**: {commit_count(folder, start)} on the branch since the start commit, without the commit that adds this file.",
-        f"- **Pipeline**: `{pipeline}`, the latest commit of `snap/` at the start of the run that changed the pipeline, its skills or the conventions." if pipeline else "- **Pipeline**: –",
+        f"- **Commits**: {commit_count(folder, start)}",
+        f"- **Pipeline**: `{pipeline}`, the latest change of the pipeline, its skills or the conventions in `snap/` at the start" if pipeline else "- **Pipeline**: –",
         f"- **Claude Code**: {', '.join(sorted(total['versions'])) or '–'}",
-        "- **Time**: the time of a stage's steps, without the waits between them, such as for the user.",
-        f"- **Cost**: the price of the tokens on the model that used them, given in input tokens of `{REFERENCE_MODEL}`.",
-        f"- **Price**: {dollars(total['cost']):.2f} USD at list price.",
-        f"- **Cost by step**: {', '.join(f'{name} {share(value, total)}' for name, value in step_costs.items())}. The work includes the self-review, the reviews the checks of a resolve.",
-        f"- **Start context**: {share(total['start_cost'], total)} of the cost, for what the main session and the subagents have loaded before their first turn of the run, such as instructions and tools. It holds loading it and reading or writing it again in later turns, so it overlaps with the reloading.",
-        f"- **Reloading**: {share(total['reload_cost'], total)} of the cost, for context that had to be written into the prompt cache again, such as after a wait.",
-        f"- **Subagent start**: median context of {tokens(statistics.median(starts))} tokens in the first turn of {len(starts)} subagents." if starts else "- **Subagent start**: –",
-        f"- **Main session context**: average {tokens(context(main) / main['turns'])} tokens per turn over {main['turns']} turns." if main["turns"] else "- **Main session context**: –",
-        "- **Iterations**: the full reviews of a stage, each of which starts an iteration of its loop and counts toward its limit. `(limit)` marks a loop that stopped at its limit, `(limit, unreviewed)` one whose last review found something, so the resolution of those findings is not reviewed.",
         "",
         "## Summary",
+        "",
+        "- **Iterations**: the full reviews of a stage, each of which starts an iteration of its loop and counts toward its limit. `(limit)` marks a loop that stopped at its limit, `(limit, unreviewed)` one whose last review found something, so the resolution of those findings is not reviewed.",
+        "- **Time**: the time of a stage's steps, without the waits between them, such as for the user. The total also covers the main session, so it is not the sum of the stages.",
+        f"- **Cost**: the price of the tokens on the model that used them, given in input tokens of `{REFERENCE_MODEL}`.",
         "",
         "| Stage | Steps | Iterations | Findings | Time | Cost | Failed tool calls |",
         "|---|---|---|---|---|---|---|",
@@ -593,6 +587,18 @@ def render(item, sessions, start, begin, end, steps, folder, pipeline=None):
     all_found = sum(sum(len(kinds) for kinds in value["reviews"]) + value["other"] for value in findings.values() if value)
     lines.append(f"| **Total** | {sum(1 for step in steps if step['step'] in STEPS)} | {all_iterations} | {all_found} | {duration(total)} | {cost(total, total)} | "
                  f"{failures(total)} |")
+
+    lines += ["", "## Cost", "", "| Step | Cost | Explanation |", "|---|---|---|",
+              f"| Work | {cost({'cost': step_costs['make']}, total)} | Making the stages, with the self-review |",
+              f"| Reviews | {cost({'cost': step_costs['review']}, total)} | With the checks of a resolve |",
+              f"| Resolving | {cost({'cost': step_costs['resolve']}, total)} | |",
+              f"| Main session | {cost({'cost': step_costs['run']}, total)} | |",
+              f"| **Total** | {tokens(total['cost'])} ({dollars(total['cost']):.2f} USD) | At list price |",
+              "", "Measures across the steps:", "", "| Measure | Value | Explanation |", "|---|---|---|",
+              f"| Start context | {share(total['start_cost'], total)} of the cost | What the main session and each subagent load before their first turn of the run, such as instructions and tools. Counts again in every later turn that reads it, so it overlaps with the reloading |",
+              f"| Reloading | {share(total['reload_cost'], total)} of the cost | Writing context into the prompt cache again, such as after a wait |",
+              f"| Subagent start | {tokens(statistics.median(starts))} tokens | Median context in the first turn of {len(starts)} subagents |" if starts else "| Subagent start | – | |",
+              f"| Main session context | {tokens(context(main) / main['turns'])} tokens | Average per turn over {main['turns']} turns |" if main["turns"] else "| Main session context | – | |"]
 
     lines += ["", "## Findings", "", "| Stage | Iterations | Findings | From the user | Repeats | Kinds | Resolutions |", "|---|---|---|---|---|---|---|"]
     for stage, value in findings.items():
