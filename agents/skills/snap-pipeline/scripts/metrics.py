@@ -49,8 +49,8 @@ PRICES = {
     "claude-sonnet-5-5": (2.0, 0.1),
     "claude-haiku-5-5": (0.1, 0.01),
 }
-# The model whose input token is the unit of the cost, so steps on different models can be compared.
-REFERENCE_MODEL = "claude-opus-5-6"
+# The model whose prices count for a model that PRICES lacks.
+FALLBACK_MODEL = "claude-opus-5-6"
 # Price of the other token kinds relative to an input token, the same for every model of PRICES.
 WEIGHTS = {"input": 1.0, "cache_write_5m": 1.25, "cache_write_1h": 2.0, "output": 5.0}
 
@@ -183,18 +183,18 @@ def add_context_cost(usage, turn, model, transcript):
 
 
 def turn_cost(turn, model):
-    """The price of a turn in input tokens of the reference model."""
+    """The price of a turn in USD."""
     if not any(turn.values()):
         return 0
     prices = next((prices for name, prices in PRICES.items() if model.startswith(name)), None)
     if prices is None:
-        warning = f"no price for the model `{model}`, counted as `{REFERENCE_MODEL}`"
+        warning = f"no price for the model `{model}`, counted as `{FALLBACK_MODEL}`"
         if warning not in WARNINGS:
             WARNINGS.append(warning)
-        prices = PRICES[REFERENCE_MODEL]
+        prices = PRICES[FALLBACK_MODEL]
     input_price, cache_read_price = prices
     price = sum(turn[kind] * weight for kind, weight in WEIGHTS.items()) * input_price + turn["cache_read"] * cache_read_price
-    return price / PRICES[REFERENCE_MODEL][0]
+    return price / 1_000_000
 
 
 def add_results(usage, entry, transcript, resumes=False):
@@ -435,16 +435,11 @@ def tokens(value):
 
 
 def cost(usage, total):
-    return f"{tokens(usage['cost'])} ({share(usage['cost'], total)})"
+    return f"{usage['cost']:.2f} USD ({share(usage['cost'], total)})"
 
 
 def share(value, total):
     return f"{value / total['cost'] * 100 if total['cost'] else 0:.0f}%"
-
-
-def dollars(value):
-    """The price in USD of a cost given in input tokens of the reference model."""
-    return value * PRICES[REFERENCE_MODEL][0] / 1_000_000
 
 
 def pipeline_commit(folder=os.path.dirname(os.path.realpath(__file__))):
@@ -562,7 +557,7 @@ def render(item, sessions, start, begin, end, steps, folder, pipeline=None):
         "",
         "## Summary",
         "",
-        f"- **Cost**: the price of the tokens on the model that used them, given in input tokens of `{REFERENCE_MODEL}`.",
+        "- **Cost**: the list price of the tokens, by their kind and the model that used them.",
         "- **Time**: the time of a stage's steps, without the waits between them, such as for the user. The total also covers the main session, so it is not the sum of the stages.",
         "- **Iterations**: the full reviews of a stage, each of which starts an iteration of its loop and counts toward its limit. `(limit)` marks a loop that stopped at its limit, `(limit, unreviewed)` one whose last review found something, so the resolution of those findings is not reviewed.",
         "",
@@ -593,7 +588,7 @@ def render(item, sessions, start, begin, end, steps, folder, pipeline=None):
               f"| Reviews | {cost({'cost': step_costs['review']}, total)} | With the checks of a resolve |",
               f"| Resolving | {cost({'cost': step_costs['resolve']}, total)} | |",
               f"| Main session | {cost({'cost': step_costs['run']}, total)} | |",
-              f"| **Total** | {tokens(total['cost'])} ({dollars(total['cost']):.2f} USD) | At list price |",
+              f"| **Total** | {total['cost']:.2f} USD | |",
               "", "Measures across the steps:", "", "| Measure | Value | Explanation |", "|---|---|---|",
               f"| Start context | {share(total['start_cost'], total)} of the cost | What the main session and each subagent load before their first turn of the run, such as instructions and tools. Counts again in every later turn that reads it, so it overlaps with the reloading |",
               f"| Reloading | {share(total['reload_cost'], total)} of the cost | Writing context into the prompt cache again, such as after a wait |",

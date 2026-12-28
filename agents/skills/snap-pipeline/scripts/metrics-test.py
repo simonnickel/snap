@@ -109,6 +109,25 @@ def price(write=0, read=0):
     return metrics.turn_cost({"input": 0, "cache_write_5m": write, "cache_write_1h": 0, "cache_read": read, "output": 0}, MODEL)
 
 
+class PriceTest(unittest.TestCase):
+
+    def test_price_by_model_and_kind(self):
+        prices = {"model-a": (4.0, 0.2), "model-b": (1.0, 0.1)}
+        expected = {"input": (4.0, 1.0), "cache_write_5m": (5.0, 1.25), "cache_write_1h": (8.0, 2.0), "cache_read": (0.2, 0.1), "output": (20.0, 5.0)}
+        with mock.patch.object(metrics, "PRICES", prices):
+            for kind, amounts in expected.items():
+                turn = {**dict.fromkeys(expected, 0), kind: 1_000_000}
+                for model, amount in zip(prices, amounts):
+                    with self.subTest(kind=kind, model=model):
+                        self.assertAlmostEqual(metrics.turn_cost(turn, model), amount)
+
+    def test_unknown_model_counts_as_the_fallback_with_a_warning(self):
+        turn = {"input": 1_000_000, "cache_write_5m": 0, "cache_write_1h": 0, "cache_read": 0, "output": 0}
+        with mock.patch.object(metrics, "WARNINGS", []):
+            self.assertEqual(metrics.turn_cost(turn, "unknown"), metrics.turn_cost(turn, metrics.FALLBACK_MODEL))
+            self.assertIn("`unknown`", metrics.WARNINGS[0])
+
+
 class ContextCostTest(unittest.TestCase):
 
     def usage(self, *turns):
@@ -195,9 +214,9 @@ class FileTest(unittest.TestCase):
     def test_split_of_the_cost(self):
         fields = self.run_metrics("abc1234")
         self.assertEqual([fields[name] for name in ("Work", "Reviews", "Resolving", "Main session", "Start context", "Reloading")],
-                         [f"{metrics.tokens(price(write=300_000))} (75%)", "0 (0%)", "0 (0%)", f"{metrics.tokens(price(write=100_000))} (25%)",
+                         ["1.50 USD (75%)", "0.00 USD (0%)", "0.00 USD (0%)", "0.50 USD (25%)",
                           "100% of the cost", "0% of the cost"])
-        self.assertEqual(fields["**Total**"], f"{metrics.tokens(price(write=400_000))} ({metrics.dollars(price(write=400_000)):.2f} USD)")
+        self.assertEqual(fields["**Total**"], "2.00 USD")
         self.assertEqual(fields["Subagent start"], "300k tokens")
         self.assertEqual(fields["Main session context"], "100k tokens")
         self.assertEqual(fields["Claude Code"], "2.0.0")
@@ -216,13 +235,13 @@ class FileTest(unittest.TestCase):
             lines = [[cell.strip() for cell in line[1:-1].split("|")] for line in section.splitlines() if line.startswith("|")]
             return [[row[lines[0].index(column)] for column in columns] for row in lines[2:]]
 
-        work, main, total = (metrics.tokens(price(write=write)) for write in (300_000, 100_000, 400_000))
         self.assertEqual(rows("Summary", "Stage", "Cost", "Time", "Steps", "Iterations", "Findings", "Failed tool calls"), [
-            ["Task", f"{work} (75%)", "2m 00s", "1", "2", "3", "0"],
-            ["Main session", f"{main} (25%)", "–", "–", "–", "–", "0"],
-            ["**Total**", f"{total} (100%)", "2m 00s", "1", "2", "3", "0"],
+            ["Task", "1.50 USD (75%)", "2m 00s", "1", "2", "3", "0"],
+            ["Main session", "0.50 USD (25%)", "–", "–", "–", "–", "0"],
+            ["**Total**", "2.00 USD (100%)", "2m 00s", "1", "2", "3", "0"],
         ])
-        self.assertEqual(rows("Steps", "Step", "Turns", "Cost", "Time"), [["make", "1", f"{work} (75%)", "2m 00s"], ["run", "1", f"{main} (25%)", "–"]])
+        self.assertEqual(rows("Steps", "Step", "Turns", "Cost", "Time"), [["make", "1", "1.50 USD (75%)", "2m 00s"], ["run", "1", "0.50 USD (25%)", "–"]])
+        self.assertEqual(rows("Findings", "Stage", "From the user", "Repeats", "Kinds", "Resolutions"), [["Task", "0", "0", "wording 3", "fixed 3"]])
 
     def test_commit_of_the_pipeline_is_kept_from_the_start_of_the_run(self):
         self.run_metrics("abc1234")
