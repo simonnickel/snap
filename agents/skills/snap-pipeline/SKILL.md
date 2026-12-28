@@ -11,7 +11,7 @@ The stages of the pipeline are described in `snap/agents/workflow/pipeline/pipel
 The mode sets where the user approves:
 
 - **Step by step**: the user approves the result of each stage before the next stage starts, or sends it back with feedback.
-- **Autonomous**: the user approves no stage.
+- **Autonomous**: the user approves no stage. Recommended for an approved and committed task.
 
 ## Phase 1: Start
 
