@@ -55,10 +55,6 @@ Each stage writes a document in the folder of the item, as its definition descri
 - It can contain sections beyond those its definition requires, where needed, such as:
   - **`## Decisions`** (optional) — Each decision made in the stage, as described in [recording-decisions.md](../recording-decisions.md).
 
-### Model and effort
-
-The model and the effort that a run overrides are kept in `step-values.json` in the folder of the item, as described in [step-values.md](step-values.md).
-
 ### Findings
 
 - The findings of each review of a stage, except the one by its author, go into a file next to its document, as described in [recording-findings.md](../recording-findings.md), so that recurring problems point to what the documentation lacks.
