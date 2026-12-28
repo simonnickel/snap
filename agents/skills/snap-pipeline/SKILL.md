@@ -13,8 +13,6 @@ The mode sets where the user approves:
 - **Step by step**: the user approves the result of each stage before the next stage starts, or sends it back with feedback.
 - **Autonomous**: the user approves no stage.
 
-The user chooses the mode at the start of the run.
-
 ## Phase 1: Start
 
 - Take the item from the arguments:
