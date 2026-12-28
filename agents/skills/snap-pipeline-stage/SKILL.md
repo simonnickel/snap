@@ -27,21 +27,13 @@ The stages are described in `snap/agents/workflow/pipeline/pipeline-overview.md`
 
 ## Model and effort
 
-The model and the effort of the subagents are described in `snap/agents/workflow/pipeline/step-values.md`. `scripts/step-values.py` of this skill reads them, given the item's folder, `--stage` with the stage and each `--set` of the arguments, which applies only to this stage and is not kept.
+How the model and the effort of the subagents are set is described in `snap/agents/workflow/pipeline/step-values.md`.
 
-- Before the first step, get the parameters of the stage from the script.
-- Unless a run of `snap-pipeline` called this skill, which has done it already, [try them out](#trying-out-the-values) first.
-- Pass exactly the listed parameters when starting a subagent, and none where it lists none:
+- Before the first step, get the parameters of the stage with `scripts/step-values.py` of this skill, given the item's folder, `--stage` with the stage and each `--set` of the arguments.
+- Start each subagent with exactly the parameters listed for its kind of step:
   - **Work**: the subagent that makes the stage and a fresh one that replaces it.
   - **Reviews**: the subagent of each review.
-- For a step with parameters, check each subagent it started with `--check <agent-id> <work|reviews>` of the script once the subagent returns, before the next step.
-- When the script ends with an error, or a subagent cannot be started because of its model or effort, stop the stage without a further step, in every mode. Do not continue with another value. Report the message, which names the value, to the user or to the run.
-
-### Trying out the values
-
-- Add `--trials` to the call of the script. It lists each distinct pair of parameters.
-- For each pair, start a subagent of the listed type with the parameters, the prompt `Reply only with ok` and a description that names the id of the item, so `metrics.py` of `snap-pipeline` counts it.
-- Once it returns, run the script with the listed check.
+- If the script fails or a subagent cannot be started with its parameters, start it without them.
 
 ## Phase 1: Make
 
@@ -60,7 +52,7 @@ The model and the effort of the subagents are described in `snap/agents/workflow
     - Plan: 2
     - Execution: 3
     - Handover: 1
-  - **Model and effort**: the parameters of the reviews for the review step and those of the work for the resolve step, as described in [Model and effort](#model-and-effort), including the check of each subagent.
+  - **Model and effort**: as described in [Model and effort](#model-and-effort).
 
 ## Phase 3: Approve
 
@@ -71,7 +63,7 @@ The model and the effort of the subagents are described in `snap/agents/workflow
 
 ## Phase 4: Report
 
-- Report the open findings and whether the loop reached its limit.
+- Report the open findings, whether the loop reached its limit and the model and the effort the subagents were started with.
 
 ## Constraints
 

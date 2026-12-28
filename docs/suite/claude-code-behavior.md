@@ -28,10 +28,9 @@ What the pipeline relies on to set the [model and effort of its steps](../../age
 - A family name selects the version of the session when the session runs on a model of the same family.
 - A subagent that another subagent starts without parameters runs with the model and the effort of that one.
 - A subagent continued with a message keeps its model and effort.
-- A model that `availableModels` blocks and an effort above `maxEffortLevel` are replaced without a message. `.meta.json` of the subagent keeps the requested values. The assistant entries of its transcript, `~/.claude/projects/<project>/<session>/subagents/agent-<agent-id>.jsonl`, hold what it ran with as `message.model` and `effort`.
+- A model that `availableModels` blocks and an effort above `maxEffortLevel` are replaced without a message. The assistant entries of the subagent's transcript, `~/.claude/projects/<project>/<session>/subagents/agent-<agent-id>.jsonl`, hold what it ran with as `message.model` and `effort`.
 - With `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, the Agent tool has no parameter `model`. With `CLAUDE_CODE_EFFORT_LEVEL`, it has no parameter `effort`.
 - A variable has no effect with a value that Claude Code does not accept. Regardless of case and surrounding spaces, it accepts `1`, `true`, `yes` and `on` for `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, the efforts, `auto` and `unset` for `CLAUDE_CODE_EFFORT_LEVEL` and the efforts for `CLAUDE_CODE_SUBAGENT_EFFORT`.
 - `CLAUDE_CODE_SUBAGENT_MODEL` applies to a subagent without the parameter `model`.
 - `CLAUDE_CODE_SUBAGENT_EFFORT` applies to a subagent without the parameter `effort`, also to one with a `model`.
 - `CLAUDE_EFFORT` holds the effort of the session in a Bash command. According to the documentation, it is not set when the model of the session has no effort.
-- A subagent of the type `Explore` follows the parameters like one of the type `general-purpose`. According to the documentation, it loads no project instructions and can run on another model than the session when it is started without a `model`.
