@@ -122,7 +122,7 @@ Coding agent sessions in the suite, and in every project that enables SNAP, shar
 
 - **Harness**: The instructions, conventions and checks make up the user side of the agent's harness. The instructions and conventions steer the agent before it acts. Builds, tests and reviews check its output afterward.
 - **Spec-driven workflow**: The pipeline runs on top of the harness. Each stage writes a document that the next stage builds on, so a run can be resumed from the documents.
-- **Evaluator-optimizer loop**: In each stage, a review in a fresh context checks the result, and the agent that made it resolves the findings. This repeats until no finding is open or an iteration limit is reached.
+- **Evaluator-optimizer loop**: In each stage of a run, a review in a fresh context checks the result, and the agent that made it resolves the findings. This repeats until no finding is open or an iteration limit is reached.
 - **Traceability**: Decisions and findings are recorded with their reasons in the documents of the stages.
 - **Not a software factory**: A run takes one item, starts on request and ends with a handover to the user, without merging or releasing anything.
 

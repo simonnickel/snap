@@ -17,6 +17,7 @@ An item moves through the stages in order.
 2. **Plan** — Decide how to reach the goal of the task.
 3. **Execution** — Make and document the change that the plan describes.
 4. **Handover** — Finalize the item and present the finished change to the user.
+5. **User Review** (optional, manual) — The user checks the finished change before it is merged, and the problems found are recorded. A run ends before it.
 
 The definition of each stage in [stages/](stages/) is the main source for the stage. Each of its sections has a role:
 

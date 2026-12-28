@@ -30,7 +30,7 @@ The user chooses the mode at the start of the run.
 
 ## Phase 2: Stages
 
-Take the item through the stages in the order of `pipeline-overview.md`, starting with the first stage whose document is not committed on the item's branch. For each stage:
+Take the item through the stages in the order of `pipeline-overview.md`, up to the Handover, starting with the first stage whose document is not committed on the item's branch. For each stage:
 
 1. Run `snap-pipeline-stage` in the main session, given the stage, the id of the item and, for a new item, the idea or the description it starts from, the start commit of the item's branch and, in the autonomous mode, `--autonomous`.
 2. Write `metrics.md` in the item's folder with `scripts/metrics.py` of this skill, given the item's folder and the start commit of the item's branch.
@@ -47,3 +47,5 @@ Report:
 - The `## Summary` table of `metrics.md`.
 
 Leave the branch and the worktree in place. The run does not merge, push or clean up.
+
+End the report by naming the optional next step: the User Review with `snap-pipeline-5-user-review`.
