@@ -1,0 +1,18 @@
+{
+    "task": {
+        "work": { "model": null, "effort": null },
+        "reviews": { "model": null, "effort": null }
+    },
+    "plan": {
+        "work": { "model": null, "effort": null },
+        "reviews": { "model": null, "effort": null }
+    },
+    "execution": {
+        "work": { "model": null, "effort": null },
+        "reviews": { "model": null, "effort": null }
+    },
+    "handover": {
+        "work": { "model": null, "effort": null },
+        "reviews": { "model": null, "effort": null }
+    }
+}
