@@ -20,7 +20,7 @@ Finalizes the item and hands the finished change over to the user.
 - **`## Decisions to check`** (optional)
   - Each recorded decision with its question and choice, without its reason, grouped by the document it is recorded in.
 - **`## Checks for the user`** (optional)
-  - The checks the earlier stages left to the user.
+  - The checks the earlier stages left to the user, each with what to do and what to expect.
 - **`## Open findings`** (optional)
   - The findings the documents of earlier stages record as open, each with its id and stage.
 - **`## Learnings`** (optional)
