@@ -29,6 +29,7 @@ The definition of each stage in [stages/](stages/) is the main source for the st
 
 - A stage changes only what its definition describes and the TODO list.
 - Work that is out of scope of the item goes to the TODO list.
+- The model and the effort of the subagents that work on a stage can be set, as described in [step-values.md](step-values.md).
 - No stage pushes, merges or cleans up the item's branch.
 - A stage resolves only the findings of its own review, as described in [resolving-findings.md](../resolving-findings.md).
 - A check the agent cannot do, such as whether an animation runs smoothly, is left to the user at the handover.
@@ -53,6 +54,10 @@ Each stage writes a document in the folder of the item, as its definition descri
 - It does not name the hash of a commit on the item's branch, since such a commit changes when it is amended.
 - It can contain sections beyond those its definition requires, where needed, such as:
   - **`## Decisions`** (optional) — Each decision made in the stage, as described in [recording-decisions.md](../recording-decisions.md).
+
+### Model and effort
+
+The model and the effort that a run overrides are kept in `step-values.json` in the folder of the item, as described in [step-values.md](step-values.md).
 
 ### Findings
 
