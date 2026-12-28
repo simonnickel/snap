@@ -600,11 +600,10 @@ def render(item, sessions, start, begin, end, steps, folder, pipeline=None):
               f"| Subagent start | {tokens(statistics.median(starts))} tokens | Median context in the first turn of {len(starts)} subagents |" if starts else "| Subagent start | – | |",
               f"| Main session context | {tokens(context(main) / main['turns'])} tokens | Average per turn over {main['turns']} turns |" if main["turns"] else "| Main session context | – | |"]
 
-    lines += ["", "## Findings", "", "| Stage | Iterations | Findings | From the user | Repeats | Kinds | Resolutions |", "|---|---|---|---|---|---|---|"]
+    lines += ["", "## Findings", "", "| Stage | From the user | Repeats | Kinds | Resolutions |", "|---|---|---|---|---|"]
     for stage, value in findings.items():
         if value is not None:
-            found_count = sum(len(kinds) for kinds in value["reviews"]) + value["other"]
-            lines.append(f"| {stage} | {value['iterations']} | {found_count} | {value['user']} | {value['repeats']} | "
+            lines.append(f"| {stage} | {value['user']} | {value['repeats']} | "
                          f"{counts(value['kinds'])} | {counts(value['resolutions'])} |")
 
     lines += ["", "## Steps", "",
