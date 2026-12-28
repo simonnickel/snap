@@ -39,7 +39,11 @@ Give `snap-pipeline` a `--set` for each value to override:
 
 ### For one stage
 
-Give the same `--set` to `snap-pipeline-stage` or the skill of the stage, such as `snap-pipeline-2-plan`. It applies only to that call and is not kept.
+Give `snap-pipeline-stage` or the skill of the stage a `--set` without the stage. It applies only to that call and is not kept.
+
+```
+/snap-pipeline-2-plan error-handling --set reviews.model=sonnet
+```
 
 A review or a refinement loop that the user starts directly, such as with `snap-pipeline-review`, uses none of these values.
 

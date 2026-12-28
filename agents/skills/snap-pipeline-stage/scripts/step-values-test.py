@@ -90,7 +90,7 @@ class StepValuesTest(unittest.TestCase):
     def test_each_layer_wins_over_the_next(self):
         self.configure({"plan": {"work": {"model": "haiku", "effort": "high"}, "reviews": {"model": "haiku", "effort": "high"}}})
         self.override({"plan": {"work": {"model": "sonnet"}, "reviews": {"effort": "max"}}})
-        self.assertEqual(self.output("--stage", "plan", "--set", "plan.work.model=opus"), [
+        self.assertEqual(self.output("--stage", "plan", "--set", "work.model=opus"), [
             "Parameters of the Agent tool:",
             "- plan work: model `opus`, effort `high`",
             "- plan reviews: model `haiku`, effort `max`",
@@ -99,7 +99,7 @@ class StepValuesTest(unittest.TestCase):
     def test_session_takes_back_a_value(self):
         self.configure({"plan": {"work": {"model": "haiku"}, "reviews": {"model": "haiku"}}})
         self.override({"plan": {"work": {"model": "session"}}})
-        output = self.output("--stage", "plan", "--set", "plan.reviews.model=session")
+        output = self.output("--stage", "plan", "--set", "reviews.model=session")
         self.assertEqual(output[1:], ["- plan work: none", "- plan reviews: none"])
 
     def test_null_of_the_override_is_not_set(self):
@@ -160,14 +160,14 @@ class StepValuesTest(unittest.TestCase):
         self.assertEqual(output[1:], ["- plan work: none", "- plan reviews: none"])
 
     def test_nothing_is_kept_without_keep_or_values(self):
-        self.output("--set", "plan.work.model=haiku")
+        self.output("--stage", "plan", "--set", "work.model=haiku")
         self.output("--keep")
         self.assertIsNone(self.kept())
 
     # MARK: - Effort of the session
 
     def test_model_without_an_effort_gets_the_one_of_the_session(self):
-        arguments = ("--stage", "plan", "--set", "plan.work.model=haiku")
+        arguments = ("--stage", "plan", "--set", "work.model=haiku")
         self.assertIn("- plan work: model `haiku`, effort `low`", self.output(*arguments))
         for name, value in (("CLAUDE_CODE_SUBAGENT_EFFORT", "high"), ("CLAUDE_EFFORT", "")):
             with self.subTest(name=name), mock.patch.dict(os.environ, {name: value}):
@@ -175,12 +175,12 @@ class StepValuesTest(unittest.TestCase):
 
     def test_configured_effort_wins_over_the_variable_for_subagents(self):
         with mock.patch.dict(os.environ, {"CLAUDE_CODE_SUBAGENT_EFFORT": "high"}):
-            self.assertIn("- plan work: effort `max`", self.output("--set", "plan.work.effort=max"))
+            self.assertIn("- plan work: effort `max`", self.output("--stage", "plan", "--set", "work.effort=max"))
 
     # MARK: - Variables that win
 
     def test_variable_wins_over_the_model(self):
-        arguments = ("--stage", "plan", "--trials", "--set", "plan.work.model=haiku")
+        arguments = ("--stage", "plan", "--trials", "--set", "work.model=haiku")
         with mock.patch.dict(os.environ, {"CLAUDE_CODE_SUBAGENT_MODEL_FORCE": "1"}):
             self.assertEqual(self.output(*arguments)[1:], [
                 "- plan work: none",
@@ -190,7 +190,7 @@ class StepValuesTest(unittest.TestCase):
             ])
 
     def test_variables_only_count_with_a_value_claude_code_accepts(self):
-        arguments = ("--stage", "plan", "--set", "plan.work.model=haiku", "--set", "plan.reviews.effort=high")
+        arguments = ("--stage", "plan", "--set", "work.model=haiku", "--set", "reviews.effort=high")
         model, effort, both = "- plan work: model `haiku`", "- plan reviews: effort `high`", "- plan work: model `haiku`, effort `low`"
         efforts = ["low", "medium", "high", "xhigh", "max", "HIGH", " high "]
         cases = {
@@ -207,7 +207,7 @@ class StepValuesTest(unittest.TestCase):
 
     def test_variable_wins_over_the_effort(self):
         with mock.patch.dict(os.environ, {"CLAUDE_CODE_EFFORT_LEVEL": "medium"}):
-            output = self.output("--stage", "plan", "--set", "plan.work.model=haiku", "--set", "plan.reviews.effort=high")
+            output = self.output("--stage", "plan", "--set", "work.model=haiku", "--set", "reviews.effort=high")
         self.assertEqual(output[1:], [
             "- plan work: model `haiku`",
             "- plan reviews: none",
@@ -264,8 +264,18 @@ class StepValuesTest(unittest.TestCase):
         self.configure({"plan": {"work": {"model": "session"}}})
         self.assert_problem([], "`plan.work.model=session`", "the configuration")
 
-    def test_set_of_another_stage(self):
-        self.assert_problem(["--stage", "task", "--set", "plan.work.model=haiku"], "plan.work.model=haiku", "another stage")
+    def test_set_names_the_stage_only_with_keep(self):
+        self.assert_problem(["--stage", "plan", "--set", "plan.work.model=haiku"], "plan.work.model=haiku", "expected <work|reviews>")
+        self.assert_problem(["--stage", "plan", "--keep", "--set", "work.model=haiku"], "work.model=haiku", "expected <task|plan|execution|handover>.<work|reviews>")
+        for value in ("foo.model=haiku", "work.foo=haiku", "plan.model=haiku"):
+            with self.subTest(value=value):
+                self.assert_problem(["--stage", "plan", "--set", value], f"`--set {value}`", "expected <work|reviews>.<model|effort>=<value>")
+        self.assert_problem(["--stage", "plan", "--set", "work.model=foo"], "plan.work.model=foo", "--set")
+
+    def test_set_without_keep_needs_one_stage(self):
+        for stages in ([], ["--stage", "plan", "--stage", "task"]):
+            with self.subTest(stages=stages), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                self.output(*stages, "--set", "work.model=haiku")
 
     # MARK: - Check of a subagent
 
@@ -284,7 +294,7 @@ class StepValuesTest(unittest.TestCase):
         self.assert_problem(["--stage", "plan", "--check", "a1", "reviews"], "plan.reviews.model=haiku", "the configuration", "claude-sonnet-5-6")
         self.configure({"plan": {"reviews": {"effort": "max"}}})
         self.assert_problem(["--stage", "plan", "--check", "a1", "reviews"], "plan.reviews.effort=max", "`medium`")
-        self.assert_problem(["--stage", "plan", "--set", "plan.reviews.effort=high", "--check", "a1", "reviews"], "plan.reviews.effort=high", "--set")
+        self.assert_problem(["--stage", "plan", "--set", "reviews.effort=high", "--check", "a1", "reviews"], "plan.reviews.effort=high", "--set")
 
     def test_only_the_first_turn_counts(self):
         self.configure({"plan": {"reviews": {"model": "haiku"}}})
@@ -295,10 +305,10 @@ class StepValuesTest(unittest.TestCase):
         self.transcript("claude-sonnet-5-6", "medium")
         self.assertIn("Nothing to check", self.check()[0])
         # The effort `low` of the session is passed with the model, but not set.
-        self.assertIn("Ran as set", self.check("--set", "plan.reviews.model=sonnet")[0])
-        self.assertIn("Nothing to check", self.check("--set", "plan.reviews.model=haiku", kind="work")[0])
+        self.assertIn("Ran as set", self.check("--set", "reviews.model=sonnet")[0])
+        self.assertIn("Nothing to check", self.check("--set", "reviews.model=haiku", kind="work")[0])
         with mock.patch.dict(os.environ, {"CLAUDE_CODE_EFFORT_LEVEL": "medium", "CLAUDE_CODE_SUBAGENT_MODEL_FORCE": "1"}):
-            self.assertIn("Nothing to check", self.check("--set", "plan.reviews.model=haiku", "--set", "plan.reviews.effort=max")[0])
+            self.assertIn("Nothing to check", self.check("--set", "reviews.model=haiku", "--set", "reviews.effort=max")[0])
 
     def test_every_value_that_differs_is_named(self):
         self.transcript("claude-sonnet-5-6", "medium")

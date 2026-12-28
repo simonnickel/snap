@@ -8,10 +8,11 @@ Run by the skills snap-pipeline and snap-pipeline-stage. The configuration, the 
 are described in snap/agents/workflow/pipeline/step-values.md. The configuration is read from the checkout of this script.
 
   <item-folder>    The folder of the item, which can be missing for a new item. One that moved to done/ is found there.
-  --stage <stage>  Limits the output to a stage. Without --keep, a --set of another stage is an error.
-  --set <value>    A value that wins over the override of the item and the configuration, as
-                   <stage>.<work|reviews>.<model|effort>=<value>, such as plan.reviews.model=haiku.
+  --stage <stage>  Limits the output to a stage.
+  --set <value>    A value for the given --stage that wins over the override of the item and the configuration, as
+                   <work|reviews>.<model|effort>=<value>, such as reviews.model=haiku.
   --keep           Merges the values of --set into the override of the item, which is the only file the script writes.
+                   They can be for any stage and start with it, such as plan.reviews.model=haiku.
   --trials         Also lists each distinct pair of parameters, with the type of subagent to try it out with.
   --check          Compares the first turn of a subagent with the values set for a step, from the subagent's transcript.
 
@@ -32,6 +33,7 @@ VALUES = {
     "model": ["sonnet", "opus", "haiku", "fable"],
     "effort": ["low", "medium", "high", "xhigh", "max"],
 }
+KEY_PARTS = (STAGES, KINDS, VALUES)
 # The values of the environment variables that Claude Code accepts, ignoring case, as tried out with version 2.1.358.
 ACCEPTED = {
     "CLAUDE_CODE_SUBAGENT_MODEL_FORCE": ["1", "true", "yes", "on"],
@@ -50,11 +52,18 @@ class ValueProblem(Exception):
 
 # MARK: - Layers
 
+def is_known(key):
+    """Whether a step has the key. A key has the form (stage, kind, name), or is the start of one."""
+    return all(part in known for part, known in zip(key, KEY_PARTS))
+
+
+def format_key(parts):
+    return ".".join(f"<{'|'.join(known)}>" for known in parts)
+
+
 def check_key(key, source):
-    """Raises for a key that no step has. A key has the form (stage, kind, name), or is the start of one."""
-    if any(part not in known for part, known in zip(key, (STAGES, KINDS, VALUES))):
-        expected = ".".join(f"<{'|'.join(known)}>" for known in (STAGES, KINDS, VALUES))
-        raise ValueProblem(f"unknown key `{'.'.join(key)}` in {source}, expected {expected}")
+    if not is_known(key):
+        raise ValueProblem(f"unknown key `{'.'.join(key)}` in {source}, expected {format_key(KEY_PARTS)}")
 
 
 def check_value(key, value, source, allows_session):
@@ -90,14 +99,16 @@ def entries(content, source):
     return content.items()
 
 
-def parse_set(arguments):
+def parse_set(arguments, stage):
+    """The values of --set, by key. Each names its stage, unless one is given."""
+    prefix = (stage,) if stage else ()
+    expected = format_key(KEY_PARTS[len(prefix):]) + "=<value>"
     values = {}
     for argument in arguments:
         path, separator, value = argument.partition("=")
-        key = tuple(path.split("."))
-        if not separator or len(key) != 3:
-            raise ValueProblem(f"cannot read `--set {argument}`, expected <stage>.<work|reviews>.<model|effort>=<value>")
-        check_key(key, "--set")
+        key = (*prefix, *path.split("."))
+        if not separator or len(key) != len(KEY_PARTS) or not is_known(key):
+            raise ValueProblem(f"cannot read `--set {argument}`, expected {expected}")
         check_value(key, value, "--set", allows_session=True)
         values[key] = value
     return values
@@ -258,13 +269,11 @@ def run(arguments):
         parser.error("--check needs one --stage and `work` or `reviews`")
     if options.check and (options.keep or options.trials):
         parser.error("--check cannot be combined with --keep or --trials")
+    if options.values and not options.keep and len(options.stage or []) != 1:
+        parser.error("--set needs one --stage or --keep")
 
     stages = [stage for stage in STAGES if stage in (options.stage or STAGES)]
-    given = parse_set(options.values)
-    if not options.keep:
-        for key in given:
-            if key[0] not in stages:
-                raise ValueProblem(f"`--set {'.'.join(key)}={given[key]}` is for another stage than {', '.join(stages)}")
+    given = parse_set(options.values, None if options.keep else stages[0])
     configuration = read_layer(CONFIGURATION, f"the configuration {os.path.normpath(CONFIGURATION)}", allows_session=False)
     path = override_path(options.item_folder)
     override_source = f"the override {path}"
