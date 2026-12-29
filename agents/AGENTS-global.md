@@ -22,9 +22,8 @@
 ## Asking questions
 
 - Do not ask before a step without effect, such as drafting a change. Take the step and include its result.
-- Ask with the AskUserQuestion tool when there are alternatives to choose from.
-- Ask about a proposed change with the same tool, with the options to apply and commit it, only apply it, review it again or skip it.
-- Ask as the last line of the response when the only choice is to approve or skip.
+- Ask with the AskUserQuestion tool when going through a list of findings, or when a skill lets the user choose between known options.
+- Ask in the text otherwise, as the last line of the response, so the user can answer freely.
 - Ask one question per response, about one decision. When several decisions are open, list them with a recommendation each and ask about the first.
 
 ## Diff previews
@@ -54,6 +53,7 @@ A typical shape is shown below. Adjust it to fit the task:
 
 - Present one finding per response, starting with its position, e.g. "Finding 3 of 7".
 - Restate the finding and propose a fix. Mention when an earlier fix already changed it.
+- Ask about the fix with the options to apply and commit it, only apply it, review it again or skip it.
 - Resolve it completely: apply the fix, answer follow-up questions and verify the change.
 - Commit only its changes before moving on, following the commit mode. Skip the commit when nothing changed.
 - Once the finding is resolved, present the next one in the same response.
