@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests how `metrics.py` counts the findings of a stage and splits the cost. Works in a temporary folder and changes nothing else.
+"""Tests how `metrics.py` counts the findings of a stage, splits the cost and lists the configurations. Works in a temporary folder and changes nothing else.
 
 Usage: metrics-test.py
 """
@@ -270,6 +270,50 @@ class FileTest(unittest.TestCase):
         with open(os.path.join(self.folder, "metrics.md"), "w") as file:
             file.write("# Metrics: idea\n")
         self.assertEqual(self.run_metrics("def5678")["Pipeline"], "–")
+
+    def configure(self, content):
+        with open(os.path.join(self.folder, "step-values.json"), "w") as file:
+            file.write(content if isinstance(content, str) else json.dumps(content))
+
+    def configurations(self, *arguments):
+        with mock.patch.object(metrics, "WARNINGS", []):
+            return self.run_metrics("abc1234", *arguments)["Configuration"]
+
+    def test_configuration_without_a_level(self):
+        self.assertEqual(self.configurations(), "`no level`")
+        self.configure({"task": {"work": {"effort": "high"}}})
+        self.assertEqual(self.configurations("--begin", "now"), "`no level --set task.work.effort=high`")
+
+    def test_overrides_have_a_fixed_order(self):
+        self.configure({"handover": {"work": {"model": "session"}}, "plan": {"reviews": {"effort": "low", "model": "haiku"}, "work": {"model": None}}, "level": "basic"})
+        self.assertEqual(self.configurations(), "`basic --set plan.reviews.model=haiku --set plan.reviews.effort=low --set handover.work.model=session`")
+
+    def test_each_change_of_the_configuration_is_listed(self):
+        basic, override = {"level": "basic"}, {"level": "basic", "plan": {"reviews": {"model": "haiku"}}}
+        expected = []
+        for content, value in ((basic, "basic"), (basic, None), (override, "basic --set plan.reviews.model=haiku"), (override, None),
+                               (basic, "basic"), ({"level": "extended"}, "extended"), (basic, "basic")):
+            self.configure(content)
+            expected += [f"`{value}`"] if value else []
+            self.assertEqual(self.configurations(), ", ".join(expected))
+        self.assertEqual(self.configurations("--begin", "now"), "`basic`")
+
+    def test_configuration_that_cannot_be_read(self):
+        self.configure({"level": "basic"})
+        self.configurations()
+        for content in ("{", "[]", '{"plan": "haiku"}', '{"level": 1}'):
+            with self.subTest(content=content):
+                self.configure(content)
+                with mock.patch.object(metrics, "WARNINGS", []):
+                    fields = self.run_metrics("abc1234")
+                self.assertEqual(fields["Configuration"], "`basic`")
+                self.assertIn("step-values.json` cannot be read", fields["Warning"])
+                self.assertEqual(fields["Main session"], "0.50 USD (100%)")
+        self.assertEqual(self.configurations("--begin", "now"), "–")
+
+    def test_configuration_that_cannot_be_opened(self):
+        os.makedirs(os.path.join(self.folder, "step-values.json"))
+        self.assertEqual(self.configurations(), "–")
 
 
 if __name__ == "__main__":
