@@ -25,15 +25,17 @@ The stages are described in `snap/agents/workflow/pipeline/pipeline-overview.md`
 - The documents of the item are the handover between the steps, including the findings to resolve. A report of a subagent is not passed on.
 - The main session reads only what decides the next step, such as which findings are open after the latest review, and leaves the documents and the stage definitions to the subagents.
 
-## Model and effort
+## Limit, model and effort
 
-How the model and the effort of the subagents are set is described in `snap/agents/workflow/pipeline/step-values.md`.
+How the limit of review iterations and the model and the effort of the subagents are set is described in `snap/agents/workflow/pipeline/step-values.md`.
 
-- Before the first step, get the parameters of the stage with `scripts/step-values.py` of this skill, given the item's folder, `--stage` with the stage and each `--set` of the arguments.
+- Before the first step, get the limit and the parameters of the stage with `scripts/step-values.py` of this skill, given the item's folder, `--stage` with the stage and each `--set` of the arguments.
+- Report each note the script prints right away, before the first step, such as a `--set` that was left out.
 - Start each subagent with exactly the parameters listed for its kind of step:
   - **Work**: the subagent that makes the stage and a fresh one that replaces it.
   - **Reviews**: the subagent of each review.
-- If the script fails or a subagent cannot be started with its parameters, start it without them.
+- If a subagent cannot be started with its parameters, start it without them.
+- If the script fails, start the subagents without parameters and use the default limit of `snap-refinement-loop`.
 
 ## Phase 1: Make
 
@@ -47,12 +49,7 @@ How the model and the effort of the subagents are set is described in `snap/agen
   - **Review**: `snap-pipeline-review`.
   - **Resolve**: as described in `### Working on a stage` of `snap/agents/workflow/pipeline/pipeline-overview.md` and the stage's definition, in the subagent that produced the output.
   - **Record**: the findings file of the stage, as described in `## Documents` of `snap/agents/workflow/pipeline/pipeline-overview.md`.
-  - **Limit**: by stage:
-    - Task: 1
-    - Plan: 2
-    - Execution: 3
-    - Handover: 1
-  - **Model and effort**: as described in [Model and effort](#model-and-effort).
+  - **Limit** and **Model and effort**: as described in [Limit, model and effort](#limit-model-and-effort).
 
 ## Phase 3: Approve
 
@@ -63,7 +60,7 @@ How the model and the effort of the subagents are set is described in `snap/agen
 
 ## Phase 4: Report
 
-- Report the open findings, whether the loop reached its limit and the model and the effort the subagents were started with.
+- Report the notes of the script, the open findings, whether the loop reached its limit and the model and the effort the subagents were started with.
 
 ## Constraints
 

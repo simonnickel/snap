@@ -1,18 +1,23 @@
 {
+    "when": "For an item whose approach is clear, such as a small fix. Like `standard`, with fewer review iterations.",
     "task": {
+        "iterations": 1,
         "work": { "model": null, "effort": null },
         "reviews": { "model": null, "effort": null }
     },
     "plan": {
+        "iterations": 1,
         "work": { "model": null, "effort": null },
         "reviews": { "model": null, "effort": null }
     },
     "execution": {
+        "iterations": 1,
         "work": { "model": null, "effort": null },
         "reviews": { "model": null, "effort": null }
     },
     "handover": {
-        "work": { "model": null, "effort": null },
-        "reviews": { "model": null, "effort": null }
+        "iterations": 1,
+        "work": { "model": "sonnet", "effort": null },
+        "reviews": { "model": "sonnet", "effort": null }
     }
 }

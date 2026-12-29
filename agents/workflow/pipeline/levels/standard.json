@@ -1,0 +1,23 @@
+{
+    "when": "For most items.",
+    "task": {
+        "iterations": 1,
+        "work": { "model": null, "effort": null },
+        "reviews": { "model": null, "effort": null }
+    },
+    "plan": {
+        "iterations": 2,
+        "work": { "model": null, "effort": null },
+        "reviews": { "model": null, "effort": null }
+    },
+    "execution": {
+        "iterations": 3,
+        "work": { "model": null, "effort": null },
+        "reviews": { "model": null, "effort": null }
+    },
+    "handover": {
+        "iterations": 1,
+        "work": { "model": "sonnet", "effort": null },
+        "reviews": { "model": "sonnet", "effort": null }
+    }
+}
