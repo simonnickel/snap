@@ -1,7 +1,7 @@
 ---
 name: snap-pipeline
 description: Take an item of the TODO list of the current project through the stages of the pipeline to the handover, with a subagent for each step of a stage. Starts from the item's task, or makes the task from an idea or a rough description. Use for requests to start a pipeline run on an item or idea of the TODO list. Not for discussing or drafting an item in the conversation.
-argument-hint: [item-id | idea | task description | criteria] [--set <stage>.<work|reviews>.<model|effort>=<value> ...]
+argument-hint: [item-id | idea | task description | criteria] [--autonomous] [--set <stage>.<work|reviews>.<model|effort>=<value> ...]
 ---
 
 The stages of the pipeline are described in `snap/agents/workflow/pipeline/pipeline-overview.md` and the definition of each stage in `snap/agents/workflow/pipeline/stages/`, the TODO list in `snap/docs/documentation.md`. This skill defines how a run takes an item through them.
@@ -21,7 +21,7 @@ The mode sets where the user approves:
   - **Criteria or no input**: run `snap-pipeline-pick` with the criteria.
 - If a worktree already works on the item or idea, ask the user whether to continue there or to start a new branch.
 - For an idea or a rough task description, choose the id of the new item, as described in `snap/docs/documentation.md`.
-- Ask the user to choose the mode.
+- With `--autonomous`, or when the run cannot ask, such as a headless one, use the autonomous mode. Otherwise, ask the user to choose the mode.
 - For a new branch, set it up with `snap-pipeline-branch` in the main session, given the id of the item.
 - Work in the worktree for the rest of the run.
 - For a new branch, write `metrics.md` in the item's folder with `scripts/metrics.py` of this skill, given the item's folder, the start commit of the item's branch and `--begin now`, so the work on the item before the run is left out.
