@@ -24,14 +24,14 @@
 - The level is a parameter of `snap-pipeline`, such as `--level basic`. Without it, the run asks for the level at the start, as it does for the mode. A run that cannot ask, such as a headless one, uses `standard`.
 - The level is kept with the item, so a resumed run and a stage run on its own use it. A stage of an item without a level uses `standard`.
 - A `--set` for a run or a stage wins over the level.
-- Every level has all stages. Leaving out the Plan stage is the idea "Run without a plan" in [ideas.md](../ideas.md).
+- Every level has all stages. Leaving out the Plan stage is the idea "Run without a plan" in [ideas.md](../../ideas.md).
 - `metrics.md` records the name of the level and the overrides of the run, so runs with the same configuration can be compared. The configuration of the level itself can be looked up with the pipeline commit that `metrics.md` already records.
 
 ## References
 
-- [pipeline-overview.md](../../../agents/workflow/pipeline/pipeline-overview.md) describes the stages.
-- [step-values.md](../../../agents/workflow/pipeline/step-values.md) describes how the model and the effort are configured now.
-- [snap-pipeline-stage](../../../agents/skills/snap-pipeline-stage/SKILL.md) sets the limit of review iterations of each stage now.
+- [pipeline-overview.md](../../../../agents/workflow/pipeline/pipeline-overview.md) describes the stages.
+- [step-values.md](../../../../agents/workflow/pipeline/step-values.md) describes how the model and the effort are configured now.
+- [snap-pipeline-stage](../../../../agents/skills/snap-pipeline-stage/SKILL.md) sets the limit of review iterations of each stage now.
 - `docs/questions.md` in `snap-experiments` holds what the experiments show about the stages, reviews, models and efforts.
 
 ## Decisions

@@ -9,7 +9,7 @@
 
 ### Values of the levels
 
-A value that is not listed is `null`, so the step follows the main session. What the experiments show about the values, here and in [Decisions](#decisions), is from `docs/questions.md` of `snap-experiments` and the idea "Cheaper Handover" in [ideas.md](../ideas.md).
+A value that is not listed is `null`, so the step follows the main session. What the experiments show about the values, here and in [Decisions](#decisions), is from `docs/questions.md` of `snap-experiments` and the idea "Cheaper Handover" in [ideas.md](../../ideas.md).
 
 | | `basic` | `standard` | `extended` |
 |---|---|---|---|
