@@ -1,6 +1,6 @@
 ---
-name: snap-merge-review
-description: Support the user in reviewing a branch of the current project before merging it. Sets the branch up so the user can stage the parts of its change they have reviewed in a Git client, and commits the fixes agreed in the conversation on the branch. Use for requests to set up a merge review or to prepare a branch for the user to review. Not for a review by the agent.
+name: snap-merge-review-local
+description: Support the user in reviewing a branch of the current project on this machine before merging it. Sets the branch up so the user can stage the parts of its change they have reviewed in a Git client, and commits the fixes agreed in the conversation on the branch. Use for requests to set up a merge review or to prepare a branch for the user to review, unless they ask for a pull request or a review from another device. Not for a review by the agent.
 argument-hint: <branch>
 ---
 
