@@ -93,4 +93,5 @@ Doc comments and TODOs in source, as described in `code-comments.md`.
 
 ## Ephemeral
 
-- **Commit messages and PR descriptions** — Why this change.
+- **Commit messages** — Why this change.
+- **Pull request descriptions** — What a reader needs to review the change, as described in `git.md`.

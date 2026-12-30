@@ -29,6 +29,16 @@
 - Named `<type>/<short-kebab-description>`, such as `refactor/docs-update`.
 - `<type>` is `feature`, `fix` or `refactor`, unless a skill names its branches otherwise.
 
+## Pull requests
+
+- The title follows the rules for the headline of a commit.
+- The description lets a reader follow the change without having seen the work on it:
+  - What changed and why.
+  - What the reader should check, such as a decision to confirm or a check the author could not do.
+  - What is still open.
+- The description matches the current state of the diff, also after later commits.
+- A link to a file of the repository is a full URL at a pushed commit, so it still works once the branch is deleted.
+
 ## Worktrees
 
 - A worktree lives in `.worktrees/<branch>` in the root of the main worktree, such as `.worktrees/refactor/docs-update`.

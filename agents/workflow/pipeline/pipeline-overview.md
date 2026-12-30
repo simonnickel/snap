@@ -31,7 +31,7 @@ The definition of each stage in [stages/](stages/) is the main source for the st
 - A stage changes only what its definition describes and the TODO list.
 - Work that is out of scope of the item goes to the TODO list.
 - The model and the effort of the subagents that work on a stage can be set, as described in [step-values.md](step-values.md).
-- No stage pushes, merges or cleans up the item's branch.
+- No stage pushes, merges or cleans up the item's branch, except for a user review with `snap-merge-review-remote`, which pushes it and cleans it up after the user has merged it.
 - A stage resolves only the findings of its own review, as described in [resolving-findings.md](../resolving-findings.md).
 - A check the agent cannot do, such as whether an animation runs smoothly, is left to the user at the handover.
 - The change is everything on the branch since the start commit, committed or not. Without a start commit, it starts where the branch diverged from the default branch.
@@ -66,3 +66,8 @@ Each stage writes a document in the folder of the item, as its definition descri
 - Research a stage builds on goes into a file of its own in the folder of the item, named by its topic.
 - It states how the results were found, so they can be checked and repeated.
 - The document of the stage references the file instead of repeating its results.
+
+### Pull request
+
+- When a pull request for an item is opened, its description is the content of `4-handover.md` without its title.
+- It adds the findings of `4-handover-findings.md` that are still open to `## Open findings`, since the handover cannot list those of its own review.
