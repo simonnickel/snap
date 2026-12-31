@@ -64,15 +64,13 @@ repository_report() {
 }
 
 # Each repository in parallel, so the fetches take as long as the slowest one. The setup of the suite reports a missing
-# package. snap-experiments/ is no package, so it is not in packages.json and can be missing.
+# package.
 repositories_report() {
-    local rows url dir
+    local rows dir
     rows="$(mktemp -d)"
-    repository_report "$MAIN" > "$rows/$(basename "$MAIN")" &
-    while IFS= read -r url; do
-        dir="$(dirname "$MAIN")/$(basename "$url" .git)"
-        [[ -e "$dir/.git" ]] && repository_report "$dir" > "$rows/$(basename "$dir")" &
-    done < <(jq -r '.packages[].url' "$MAIN/packages.json" 2> /dev/null; echo "snap-experiments")
+    while IFS= read -r dir; do
+        repository_report "$dir" > "$rows/$(basename "$dir")" &
+    done < <("$SCRIPT_DIR/suite-repositories.sh" "$(dirname "$MAIN")")
     wait
     cat "$rows"/* 2> /dev/null | column -t -s $'\t'
     rm -rf "$rows"

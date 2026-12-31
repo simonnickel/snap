@@ -29,7 +29,7 @@ test_suite() {
     check "A package has no change to commit" is_clean "$CORE"
     check "snap/ gets the suite skills" test -L "$SNAP/.claude/skills/snap-suite-audit"
     check "A package gets the suite skills" test -L "$CORE/.claude/skills/snap-suite-audit"
-    check "A repository that is no package stays as it is" not test -e "$WORKSPACE/project/.snap"
+    check "A repository without the import of the suite layer stays as it is" not test -e "$WORKSPACE/project/.snap"
 }
 
 test_worktree() {
@@ -66,6 +66,17 @@ test_packages() {
     check "An unreadable packages.json fails instead of counting as no packages" fails
     check "It is reported as a problem" has "✗ $SNAP/packages.json could not be read"
     git -C "$SNAP" checkout -q packages.json
+}
+
+test_other_repository() {
+    local experiments="$WORKSPACE/snap-experiments"
+    create_repository "$experiments" "$SNAP/package-template/AGENTS.md"
+    run "$SETUP_SUITE" --check
+    check "A repository of the suite that is no package is checked" has "✗ snap-experiments: " "gives no access to: $experiments"
+    run "$SETUP_SUITE" --approve
+    check "It is set up" test -L "$experiments/.claude/skills/snap-suite-audit"
+    run "$SETUP_SUITE" --check
+    check "It has no problem afterwards" succeeds
 }
 
 test_approval() {
@@ -111,4 +122,5 @@ test_worktree
 test_packages
 test_approval
 test_own_files
+test_other_repository
 finish
