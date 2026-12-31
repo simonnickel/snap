@@ -15,7 +15,7 @@
 - Changed behavior of `step-values.py`, which a test described as intended before:
   - A `--set` without a value made it fail and keep nothing. Now any `--set` that cannot be read is left out with a note, and the other values apply or are kept.
   - It worked without its configuration file. Now it fails when the file of `standard` cannot be read where that level applies, so the stage runs without parameters and with the default limit of `snap-refinement-loop`.
-- The ideas "Run without a plan" and "Cheaper Handover" in [ideas.md](../../ideas.md) refer to the documented levels, and the second one no longer proposes the cheaper model.
+- The ideas "Run without a plan" and "Simpler Handover" in [ideas.md](../../ideas.md) refer to the documented levels, and the second one no longer proposes the cheaper model.
 - The tests of both scripts pass, and headless trial runs confirmed the behavior of the skills, as [3-execution.md](3-execution.md) records.
 
 ## Decisions to check

@@ -10,7 +10,7 @@
 
 - Right now all steps of a run share the model and the effort of the session it was started in, although they differ in how much they need and cost. In 22 experiment runs, all on Opus 5.6 with medium effort, the reviews made up 42% of the cost, resolving their findings 10% and the first version of the change in Execution, including its self-review, 11%.
 - A cheaper model for some steps may lower the cost at the same quality. With Sonnet 5.6 in the reviews, an experiment cost 3% more for a small fix and 19% less for a change with design decisions, and passed the same checks. With 3 runs each, where the runs without Sonnet already differed by 22% for the second change, it did not settle the question.
-- Other ideas in [ideas.md](../../ideas.md) need it: "Pipeline levels" sets the model and the effort of each step by level, and "Cheaper Handover" uses a cheaper model for one stage.
+- Other ideas in [ideas.md](../../ideas.md) need it: "Pipeline levels" sets the model and the effort of each step by level, and "Simpler Handover" uses a cheaper model for one stage.
 
 ## Requirements
 

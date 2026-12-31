@@ -9,7 +9,7 @@
 
 ### Values of the levels
 
-A value that is not listed is `null`, so the step follows the main session. What the experiments show about the values, here and in [Decisions](#decisions), is from `docs/questions.md` of `snap-experiments` and the idea "Cheaper Handover" in [ideas.md](../../ideas.md).
+A value that is not listed is `null`, so the step follows the main session. What the experiments show about the values, here and in [Decisions](#decisions), is from `docs/questions.md` of `snap-experiments` and the idea "Simpler Handover" in [ideas.md](../../ideas.md).
 
 | | `basic` | `standard` | `extended` |
 |---|---|---|---|
@@ -75,7 +75,7 @@ A value that is not listed is `null`, so the step follows the main session. What
     - In a session on a cheaper model than Sonnet, the Handover gets more expensive.
 - `agents/workflow/pipeline/pipeline-overview.md`: `### Working on a stage` names the level as what sets the review iterations, the model and the effort.
 - `docs/todo/ideas.md`:
-  - **Cheaper Handover**: only what is left of it, which is leaving out the review, the script for the mechanical parts and the open questions about Sonnet.
+  - **Simpler Handover**: only what is left of it, which is leaving out the review, the script for the mechanical parts and the open questions about Sonnet.
   - **Run without a plan**: refers to the level `basic` where it is documented now.
 
 ## Verification
