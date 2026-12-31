@@ -156,14 +156,16 @@ class StepValuesTest(unittest.TestCase):
         self.assertEqual(self.output("--keep", "--level", "light")[0], "Level: `light`, kept with the item")
         self.assertEqual(self.kept(), {"level": "light", "plan": {"work": {"model": "haiku"}}})
 
-    def test_unknown_level_keeps_nothing(self):
+    def test_unknown_level_is_left_out(self):
         self.configure(name="light")
         self.write(os.path.join(self.levels, "notes.md"), "No level.")
         for name in ("foo", "", "../levels/light"):
             with self.subTest(name=name):
-                error = self.error("--keep", "--level", name, "--set", "plan.work.model=haiku")
-                self.assertIn(f"the level `{name}` cannot be used: it is none of `light`, `standard`", error)
-                self.assertIsNone(self.kept())
+                self.keep({"level": "light"})
+                output = self.output("--keep", "--level", name, "--set", "plan.work.model=haiku")
+                self.assertEqual(output[0], "Level: `light`, kept with the item")
+                self.assertEqual(output[-1], f"Note: `--level {name}` is left out, since the level cannot be used: it is none of `light`, `standard`")
+                self.assertEqual(self.kept(), {"level": "light", "plan": {"work": {"model": "haiku"}}})
 
     def test_level_needs_keep(self):
         self.assertIn("--level needs --keep", self.error("--level", "standard"))
@@ -190,7 +192,7 @@ class StepValuesTest(unittest.TestCase):
             with self.subTest(content=content):
                 self.write(os.path.join(self.levels, "broken.json"), content)
                 self.keep({"plan": {"work": {"effort": "max"}}})
-                self.assertIn("the level `broken` cannot be used", self.error("--keep", "--level", "broken"))
+                self.assertRegex(self.output("--keep", "--level", "broken")[-1], "^Note: `--level broken` is left out, since the level cannot be used: ")
                 self.assertEqual(self.kept(), {"plan": {"work": {"effort": "max"}}})
                 self.keep({"level": "broken", "plan": {"work": {"effort": "max"}}})
                 output = self.output("--stage", "plan")
@@ -343,7 +345,7 @@ class StepValuesTest(unittest.TestCase):
         self.assertRegex(output[-1], "^Note: .*step-values.json cannot be read: ")
 
     def test_nothing_is_written_when_every_value_is_left_out(self):
-        self.output("--keep", "--set", "plan.work.model")
+        self.output("--keep", "--level", "foo", "--set", "plan.work.model")
         self.assertIsNone(self.kept())
 
     def test_item_file_that_cannot_be_read(self):

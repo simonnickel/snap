@@ -30,9 +30,7 @@ The level sets how much effort the run puts into the item, as described in `snap
   - **Level**: given with `--level`, or kept with the item from an earlier run, which `scripts/step-values.py` of `snap-pipeline-stage` prints, given the item's folder. A level that does not exist or whose file cannot be read counts as not given. To ask, show each level of `snap/agents/workflow/pipeline/levels/` with its `when`. A run that cannot ask uses `standard`.
 - For a new branch, set it up with `snap-pipeline-branch` in the main session, given the id of the item.
 - Work in the worktree for the rest of the run.
-- Keep the level and the overrides with the same script, given the item's folder and `--keep`, in two calls, so neither is lost when the other fails:
-  1. The level with `--level`, also when it is `standard`. If the call fails, continue with the level the script prints for the item without `--keep`, which is the one the stages use.
-  2. Each `--set` of the arguments, if any. If the call fails, continue without them.
+- Keep the level, also `standard`, and the overrides with the same script, given the item's folder, `--keep`, the level with `--level` and each `--set` of the arguments. If the call fails, continue with what the script prints for the item without `--keep`, which is what the stages use.
 - Then write `metrics.md` in the item's folder with `scripts/metrics.py` of this skill, given the item's folder and the start commit of the item's branch, also for a resumed run, so it lists the level and the overrides even when the run is interrupted within a stage. Only for a new branch, add `--begin now`, so the work on the item before the run is left out.
 - Report right away, before the first stage starts, what could not be used: a level that counts as none, a call that failed and each note the script printed.
 

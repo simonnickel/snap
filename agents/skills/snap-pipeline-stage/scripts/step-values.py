@@ -14,7 +14,7 @@ is left out with a note.
                    <work|reviews>.<model|effort>=<value>, such as reviews.model=haiku.
   --keep           Merges the values of --set into the overrides of the item. They can be for any stage and start with
                    it, such as plan.reviews.model=haiku. The file of the item is the only one the script writes.
-  --level <name>   With --keep, keeps the level with the item. Fails and keeps nothing if the level cannot be used.
+  --level <name>   With --keep, keeps the level with the item.
 """
 
 import argparse
@@ -162,13 +162,15 @@ def run(arguments):
         parser.error("--set needs one --stage or --keep")
     if options.level is not None and not options.keep:
         parser.error("--level needs --keep")
+
+    notes = []
     if options.level is not None:
         try:
             read_level(options.level)
         except (OSError, ValueError) as error:
-            parser.error(f"the level `{options.level}` cannot be used: {error}")
+            notes.append(f"`--level {options.level}` is left out, since the level cannot be used: {error}")
+            options.level = None
 
-    notes = []
     path = item_path(options.item_folder)
     try:
         item, problem = read_item(path), None
