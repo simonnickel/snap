@@ -15,14 +15,7 @@ The mode sets where the user approves:
 
 ## Level
 
-The level sets how much effort the run puts into the item, as described in `snap/agents/workflow/pipeline/step-values.md`. The first of these that applies sets it:
-
-1. `--level`. For a resumed run, it replaces the kept level for the remaining stages.
-2. The level kept with the item.
-3. The choice of the user, also with `--autonomous`. Show each level of `snap/agents/workflow/pipeline/levels/` with its `when`.
-4. `standard`, when the run cannot ask.
-
-A level that does not exist or whose file cannot be read, given or kept, counts as none.
+The level sets how much effort the run puts into the item, as described in `snap/agents/workflow/pipeline/step-values.md`.
 
 ## Phase 1: Start
 
@@ -32,10 +25,11 @@ A level that does not exist or whose file cannot be read, given or kept, counts 
   - **Criteria or no input**: run `snap-pipeline-pick` with the criteria.
 - If a worktree already works on the item or idea, ask the user whether to continue there or to start a new branch.
 - For an idea or a rough task description, choose the id of the new item, as described in `snap/docs/documentation.md`.
-- With `--autonomous`, or when the run cannot ask, such as a headless one, use the autonomous mode. Otherwise, ask the user to choose the mode.
+- Determine the mode and the level. Ask the user for each one that is not given, both in one step:
+  - **Mode**: given with `--autonomous`. A run that cannot ask, such as a headless one, uses the autonomous mode.
+  - **Level**: given with `--level`, or kept with the item from an earlier run, which `scripts/step-values.py` of `snap-pipeline-stage` prints, given the item's folder. A level that does not exist or whose file cannot be read counts as not given. To ask, show each level of `snap/agents/workflow/pipeline/levels/` with its `when`. A run that cannot ask uses `standard`.
 - For a new branch, set it up with `snap-pipeline-branch` in the main session, given the id of the item.
 - Work in the worktree for the rest of the run.
-- Determine the [level](#level). `scripts/step-values.py` of `snap-pipeline-stage`, given the item's folder, prints the one kept with the item.
 - Keep the level and the overrides with the same script, given the item's folder and `--keep`, in two calls, so neither is lost when the other fails:
   1. The level with `--level`, also when it is `standard`. If the call fails, continue with the level the script prints for the item without `--keep`, which is the one the stages use.
   2. Each `--set` of the arguments, if any. If the call fails, continue without them.
