@@ -28,11 +28,10 @@ Once the user is ready to end the round:
 
 - Check that the branch is still in a clean state, as in Phase 1, then push it.
 - Reply to each comment that was handled with its resolution, or with the reason if it was rejected. Start each reply with `Agent:`, since it is posted from the account of the user.
-  - Reply to a comment on a line in its thread.
+  - Reply to a comment on a line in its thread, then resolve the thread.
   - Answer any other comment with a new one that links to it, so the next round recognizes it as answered.
 - Update the description of the pull request if the fixes made it outdated.
-- Leave a deferred comment without a reply, so the next round presents it again.
-- Leave resolving the threads to the user, who checks the fixes there.
+- Leave a deferred comment open and without a reply, so the next round presents it again.
 - Report what was pushed and which comments are still open.
 
 ## Phase 4: Finish
