@@ -51,6 +51,9 @@
 - **`docs/questions.md` of `snap-experiments`**, which is in another repository:
   - Do: look at the experiment "In the main session", which names `step-values.json` as the file that has to name `opus`.
   - Expect: it still refers to the removed configuration. The values are now in the file of the level the experiment uses, such as `agents/workflow/pipeline/levels/standard.json`.
+- **`docs/benchmark.md` of `snap-experiments`**:
+  - Do: look at the level "Thorough", which groups the results.
+  - Expect: no level has this name. `standard` has the same limits of review iterations, but makes and reviews the Handover with Sonnet, so its runs are not directly comparable with the rows there.
 
 ## Learnings
 
