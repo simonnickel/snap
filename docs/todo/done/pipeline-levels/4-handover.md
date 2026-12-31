@@ -2,6 +2,7 @@
 
 ## Summary
 
+- Items differ in how much effort they need, but the number of review iterations was the same for every run, and models and efforts had to be set one by one with `--set`. Now a single choice sets all of them.
 - A pipeline run has a level, which sets the limit of review iterations and the model and the effort of the work and the reviews of each stage. [step-values.md](../../../../agents/workflow/pipeline/step-values.md) describes how to choose, change, add and override a level, and what to know about it, such as values that cannot be used.
 - Each level is one file in `agents/workflow/pipeline/levels/`, which also holds when to choose it. Together, they replace `agents/workflow/pipeline/step-values.json` and the limits in `snap-pipeline-stage`:
   - **`basic`**: one review iteration for every stage.
