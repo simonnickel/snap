@@ -16,10 +16,11 @@ The user reviews, comments and merges on GitHub, and decides in the conversation
 
 Repeat this phase and the next one for each round of comments. Nothing is pushed or posted in this phase.
 
+- Update the local branch from GitHub. If it is not checked out anywhere, ask the user where to check it out.
 - Read the comments on lines, the texts of the reviews and the comments of the conversation. `gh pr view --comments` leaves out the comments on lines, which `gh api repos/{owner}/{repo}/pulls/<number>/comments --paginate` returns.
 - Take the open comments: those the agent has not answered, and those someone has replied to since.
 - Present the open comments as findings, each with its author, text, location and a proposed resolution, and ask how to proceed. A question gets a proposed answer.
-- Resolve them as the user decides, in the worktree of the branch. If it has none, create one as described in `snap/docs/conventions/git.md`.
+- Resolve them as the user decides.
 
 ## Phase 3: Answer comments
 
@@ -41,7 +42,7 @@ Once the user has merged the pull request:
 - If the session has switched into a worktree, ask the user to let it leave before any other step, since it cannot run git in another worktree. Keep the worktree and its branch.
 - Check on GitHub that it is merged and that its last commit is the last one of the local branch.
 - Update the local default branch with a fast-forward. If that is not possible, tell the user why.
-- Ask before removing the worktree and the local and remote branch.
+- Ask before removing the local and remote branch and the worktree, if there is one.
 
 ## Constraints
 
