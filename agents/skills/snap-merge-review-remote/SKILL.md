@@ -24,9 +24,10 @@ Repeat this phase and the next one for each round of comments. Nothing is pushed
 
 ## Phase 3: Answer comments
 
-Once the user is ready to end the round:
+Once every comment is resolved or deferred:
 
-- Check that the branch is still in a clean state, as in Phase 1, then push it.
+- Check that the branch is still in a clean state, as in Phase 1.
+- Show the commits of the round and how each comment was handled, and ask whether to end the round. Once the user agrees, push the branch.
 - Reply to each comment that was handled with its resolution, or with the reason if it was rejected. Start each reply with `Agent:`, since it is posted from the account of the user.
   - Reply to a comment on a line in its thread, then resolve the thread.
   - Answer any other comment with a new one that links to it, so the next round recognizes it as answered.
@@ -47,4 +48,3 @@ Once the user has merged the pull request:
 
 - Never merges the pull request.
 - Never force-pushes.
-- Pushes the branch without asking when opening the pull request and ending a round, but the default branch only after asking.

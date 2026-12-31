@@ -32,4 +32,4 @@ For each problem the user finds in the change:
 
 ## Constraints
 
-- Does not merge, and pushes only as described in `snap-merge-review-remote`.
+- Does not merge.
