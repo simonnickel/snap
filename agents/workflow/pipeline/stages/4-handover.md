@@ -15,7 +15,7 @@ Finalizes the item and hands the finished change over to the user.
 ### Document
 
 - **`## Summary`** (required)
-  - What changed and how it reaches the goal, so the change can be followed without reading all of it.
+  - Why the change was made, what changed and how it reaches the goal, so the change can be followed without reading all of it.
   - If the change reverses behavior that the documentation or a test describes as intended: what the behavior was and what it is now.
 - **`## Decisions to check`** (optional)
   - Each recorded decision with its question and the text of the chosen option, without its reason, grouped by the document it is recorded in.

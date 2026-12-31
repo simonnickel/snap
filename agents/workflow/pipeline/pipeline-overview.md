@@ -66,8 +66,3 @@ Each stage writes a document in the folder of the item, as its definition descri
 - Research a stage builds on goes into a file of its own in the folder of the item, named by its topic.
 - It states how the results were found, so they can be checked and repeated.
 - The document of the stage references the file instead of repeating its results.
-
-### Pull request
-
-- When a pull request for an item is opened, its description is the content of `4-handover.md` without its title.
-- It adds the findings of `4-handover-findings.md` that are still open to `## Open findings`, since the handover cannot list those of its own review.
