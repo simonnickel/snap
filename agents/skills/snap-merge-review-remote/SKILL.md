@@ -8,11 +8,7 @@ The user reviews, comments and merges on GitHub, and decides in the conversation
 
 ## Phase 1: Open
 
-- If `gh auth status` fails, stop and tell the user how to set `gh` up.
-- Fetch, so the next steps compare with the current default branch on GitHub.
-- If the worktree of the branch has uncommitted changes, ask the user what to do with them.
-- If the local default branch has commits that are not pushed, show them and ask whether to push them first, since the pull request would contain them as well.
-- If the branch conflicts with the default branch on GitHub, merge that into it, since conflicts are hard to resolve on a phone.
+- Fetch, and check that the branch is in a clean state: it has no uncommitted changes, contains no unpushed commits of the default branch and does not conflict with the default branch on GitHub. Otherwise, ask the user how to proceed.
 - Push the branch and open the pull request against the default branch, as described in `## Pull requests` of `snap/docs/conventions/git.md`.
 - Report the link, and ask the user to tell the session once the comments are submitted.
 
@@ -30,8 +26,7 @@ Repeat this phase and the next one for each round of comments. Nothing is pushed
 
 Once the user is ready to end the round:
 
-- Fetch, and resolve a conflict with the default branch as in Phase 1, since another merge can cause one during the review.
-- Check that every fix is committed and that the change builds and passes its tests, then push the branch.
+- Check that the branch is still in a clean state, as in Phase 1, then push it.
 - Reply to each comment that was handled with its resolution, or with the reason if it was rejected. Start each reply with `Agent:`, since it is posted from the account of the user.
   - Reply to a comment on a line in its thread.
   - Answer any other comment with a new one that links to it, so the next round recognizes it as answered.
