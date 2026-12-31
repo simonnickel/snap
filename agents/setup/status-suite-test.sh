@@ -31,10 +31,10 @@ test_repositories() {
     run "$STATUS_SUITE"
     check "snap/ is reported" row snap "✓ clean"
     check "Every package is reported" eval 'row snap-core "no upstream" && row snap-style "no upstream"'
-    check "Missing experiments are not reported" lacks "snap-experiments"
-    create_repository "$WORKSPACE/snap-experiments" "$ROOT/project.md"
+    check "A repository without the import of the suite layer is not reported" lacks "not-enabled"
+    create_repository "$WORKSPACE/snap-experiments" "$SNAP/package-template/AGENTS.md"
     run "$STATUS_SUITE"
-    check "The experiments are reported" row snap-experiments "no upstream"
+    check "A repository of the suite that is no package is reported" row snap-experiments "no upstream"
 
     git clone -q "$REMOTES/snap" "$ROOT/other-clone"
     push_from_other_clone

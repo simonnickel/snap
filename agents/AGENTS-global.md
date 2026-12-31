@@ -81,6 +81,10 @@ Each recurring action has a mode: Automatically, Ask each time or Never.
 
 Commit to the current branch, unless asked to use a different one.
 
+## Worktrees
+
+After creating a worktree to work in, set it up with `~/.claude/skills/snap-setup-project/scripts/setup-project.sh <worktree>`, so a session started in it has the instructions and skills.
+
 ## Tools
 
 - When a tool fails because of a one-time environment fix (e.g. `xcode-select` points to CLT, missing simulator platform), surface it instead of silently working around it.

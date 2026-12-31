@@ -5,12 +5,12 @@ set -euo pipefail
 # be the main worktree of the checkout, since the packages would break once another worktree is removed.
 # Run by the user. With --check, also run by status-suite.sh at the start of a session in snap/.
 # - Clones each package of packages.json that is missing next to snap/. It changes nothing in the Git state of the others.
-# - Sets up snap/ and every package with setup-project.sh, since their links are local and missing in a clone. This saves
-#   running the skill snap-setup-project in each of them.
-# - Gives sessions in snap/ access to the packages.
+# - Sets up snap/ and every repository of the suite next to it with setup-project.sh, since their links are local and
+#   missing in a clone. This saves running the skill snap-setup-project in each of them.
+# - Gives sessions in snap/ access to these repositories.
 # Usage: setup-suite.sh [--check | --approve]
 #   --check    Report what differs from the expected setup without changing anything.
-#   --approve  Store the approval a session needs to load the instructions, for every package.
+#   --approve  Store the approval a session needs to load the instructions, for every repository.
 
 usage() { echo "Usage: $(basename "$0") [--check | --approve]" >&2; exit 2; }
 
@@ -89,7 +89,6 @@ ensure_clone() {
 
 set_up_repository "$CHECKOUT"
 
-PACKAGES=()
 if ! urls="$(jq -r '.packages[].url' "$CHECKOUT/packages.json" 2> /dev/null)"; then
     problem "$CHECKOUT/packages.json could not be read, so the packages are unknown. Fix it and re-run."
     exit 1
@@ -97,30 +96,34 @@ fi
 while IFS= read -r url <&3; do
     dir="$WORKSPACE/$(basename "$url" .git)"
     ensure_clone "$url" "$dir" || continue
-    # setup-project.sh would add only the import of the global layer.
+    # Without the import, it does not count as a repository of the suite below.
     if ! grep -q '^@\.snap/AGENTS-suite\.md' "$dir/AGENTS.md" 2> /dev/null; then
         problem "$dir/AGENTS.md does not import the suite layer. Add the imports of package-template/AGENTS.md of snap/ and commit them."
-        continue
     fi
-    PACKAGES+=("$dir")
-    set_up_repository "$dir"
 done 3<<< "$urls"
 
-# MARK: - Access to the packages
+REPOSITORIES=()
+while IFS= read -r dir <&3; do
+    [[ "$dir" != "$CHECKOUT" ]] || continue
+    REPOSITORIES+=("$dir")
+    set_up_repository "$dir"
+done 3< <("$SCRIPT_DIR/suite-repositories.sh" "$WORKSPACE")
 
-# Lets a session in snap/ work in every package, in the local settings, which reach every worktree of snap/.
+# MARK: - Access to the repositories
+
+# Lets a session in snap/ work in every repository, in the local settings, which reach every worktree of snap/.
 settings="$CHECKOUT/.claude/settings.local.json"
-packages="$(printf '%s\n' ${PACKAGES[@]+"${PACKAGES[@]}"} | jq -Rn '[inputs | select(length > 0)]')"
+repositories="$(printf '%s\n' ${REPOSITORIES[@]+"${REPOSITORIES[@]}"} | jq -Rn '[inputs | select(length > 0)]')"
 content="$([[ -s "$settings" ]] && cat "$settings" || echo '{}')"
-if ! missing="$(jq -r --argjson packages "$packages" '
-        ($packages - (.permissions.additionalDirectories // []))[]' <<< "$content" 2> /dev/null)"; then
-    problem "$settings has no valid format, so the access to the packages is unknown. Fix it and re-run."
+if ! missing="$(jq -r --argjson repositories "$repositories" '
+        ($repositories - (.permissions.additionalDirectories // []))[]' <<< "$content" 2> /dev/null)"; then
+    problem "$settings has no valid format, so the access to the repositories is unknown. Fix it and re-run."
 elif [[ -z "$missing" ]]; then
-    ok "$settings gives access to every package that is set up."
+    ok "$settings gives access to every repository of the suite."
 elif fixes "$settings gives no access to: ${missing//$'\n'/, }." "Added to $settings the access to: ${missing//$'\n'/, }."; then
     mkdir -p "$(dirname "$settings")"
-    updated="$(jq --argjson packages "$packages" '
-        .permissions.additionalDirectories |= (. // []) + ($packages - (. // []))' <<< "$content")"
+    updated="$(jq --argjson repositories "$repositories" '
+        .permissions.additionalDirectories |= (. // []) + ($repositories - (. // []))' <<< "$content")"
     echo "$updated" > "$settings"
 fi
 
