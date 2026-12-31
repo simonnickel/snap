@@ -21,7 +21,8 @@ Repeat this phase for each round of comments.
 Nothing is pushed or posted in this step.
 
 - Update the local branch from GitHub. If it is not checked out anywhere, ask the user where to check it out.
-- Read the comments on lines, the texts of the reviews and the comments of the conversation. `gh pr view --comments` leaves out the comments on lines, which `gh api repos/{owner}/{repo}/pulls/<number>/comments --paginate` returns.
+- Read the comments on lines, the texts of the reviews and the comments of the conversation.
+  - `gh pr view --comments` leaves out the comments on lines. Read them with `gh api repos/{owner}/{repo}/pulls/<number>/comments --paginate`.
 - Take the open comments: those the agent has not answered, and those someone has replied to since.
 - Present the open comments as findings, each with its author, text, location and a proposed resolution, and ask how to proceed. A question gets a proposed answer.
 - Resolve them as the user decides.
