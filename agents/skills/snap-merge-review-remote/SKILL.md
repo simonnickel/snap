@@ -1,6 +1,6 @@
 ---
 name: snap-merge-review-remote
-description: Support the user in reviewing and merging a branch of the current project through a pull request on GitHub, such as from a phone. Opens the pull request, presents its comments as findings, answers them once they are resolved and cleans up after the merge. Use for requests to open a pull request for the user to review, to check or answer its comments or to finish it after the merge. Not for a review by the agent.
+description: Support the user in reviewing and merging a branch of the current project through a pull request on GitHub. Opens the pull request, presents its comments as findings, answers them once they are resolved and cleans up after the merge. Use for requests to open a pull request for the user to review, to check or answer its comments or to finish it after the merge. Not for a review by the agent.
 argument-hint: <branch>
 ---
 
