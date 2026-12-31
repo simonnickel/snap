@@ -7,7 +7,7 @@ Every project of the machine gets a [status](#status) at the start of each sessi
 ## Layers
 
 - **Global** — `snap/agents/AGENTS-global.md` and the files it imports.
-- **Suite** — `snap/agents/AGENTS-suite.md` and the files it imports. Only in the repositories of the suite.
+- **Suite** — `snap/agents/AGENTS-suite.md` and the files it imports. A repository belongs to the suite if its `AGENTS.md` imports this layer.
 - **Project** — the project's own `AGENTS.md`.
 - **Skills** — `snap/agents/skills/`, linked into each enabled project.
 
@@ -35,7 +35,7 @@ $ snap/agents/setup/setup-suite.sh --approve
 ```
 
 - Clones each package of `snap/packages.json` that is missing next to `snap/`, without changing the Git state of an existing one.
-- Sets up every repository of the suite, which is each one in the workspace folder whose `AGENTS.md` imports the suite layer.
+- Sets up every repository of the suite in the workspace folder.
 - With `--approve`, stores the [approval of the import](#approval-of-the-import) for each of them.
 
 ## Enabling a project
