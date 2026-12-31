@@ -4,7 +4,7 @@ description: Support the user in reviewing and merging a branch of the current p
 argument-hint: <branch>
 ---
 
-The user reviews, comments and merges on GitHub, and decides in the conversation how to handle the comments. Continue with the phase that fits the state of the pull request.
+The change is reviewed and merged on GitHub. The user decides in the conversation how to handle the comments.
 
 ## Phase 1: Set up
 
