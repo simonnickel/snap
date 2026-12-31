@@ -35,8 +35,8 @@ $ snap/agents/setup/setup-suite.sh --approve
 ```
 
 - Clones each package of `snap/packages.json` that is missing next to `snap/`, without changing the Git state of an existing one.
-- Sets up `snap/` and every package.
-- With `--approve`, stores the [approval of the import](#approval-of-the-import) for every package.
+- Sets up every repository of the suite, which is each one in the workspace folder whose `AGENTS.md` imports the suite layer.
+- With `--approve`, stores the [approval of the import](#approval-of-the-import) for each of them.
 
 ## Enabling a project
 
@@ -69,7 +69,7 @@ Their entries in `.git/info/exclude` hold for every worktree of the repository. 
 Claude Code loads the import only once it is approved for the repository, since it leads out of the folder the session starts in. Until then, a session has the skills without the instructions, and the status reports it. Only a session in the root folder of a checkout of `snap/` that reads itself needs no approval.
 
 - Claude Code does not ask for an import of `AGENTS.md`, as described in [claude-code-behavior.md](claude-code-behavior.md). `/snap-setup-project` asks instead and stores the approval in `~/.claude.json`, where Claude Code keeps it.
-- `setup-suite.sh --approve` stores it for every package of the suite at once.
+- `setup-suite.sh --approve` stores it for every repository of the suite at once.
 - The scripts store it only with `--approve`, so it stays a decision of the user.
 - It holds for every worktree and subfolder of the repository, and covers every import from outside its folder.
 
@@ -94,10 +94,10 @@ Claude Code loads the import only once it is approved for the repository, since 
 
 ### Work across packages
 
-A session in `snap/` or one of its worktrees can work in every package:
+A session in `snap/` or one of its worktrees can work in every repository of the suite:
 
-- `setup-suite.sh` lists each package of `snap/packages.json` that it set up under `permissions.additionalDirectories` in `.claude/settings.local.json` of the main worktree.
-- The `AGENTS.md` of a package does not load in such a session, so `AGENTS-suite.md` asks to read it before working in the package.
+- `setup-suite.sh` lists each of them under `permissions.additionalDirectories` in `.claude/settings.local.json` of the main worktree.
+- The `AGENTS.md` of another repository does not load in such a session, so `AGENTS-suite.md` asks to read it before working there.
 
 The folder that holds `snap/` and the packages has no files of SNAP. An `AGENTS.md` there would load in every session below it, next to the one of the project, so a project that reads another checkout would get the layers of both.
 
@@ -116,7 +116,7 @@ A subagent does not run it, and it changes no file. Where the checkout moved, th
 A session in `snap/` or one of its worktrees also gets the report of `snap/agents/setup/status-suite.sh`, through a hook that `snap/` commits in `.claude/settings.json`:
 
 - The Git status of every repository of the suite, for `snap/` that of its main worktree. It fetches each of them with a timeout. It never pulls.
-- The problems `setup-suite.sh --check` reports, including each package that is missing or not set up.
+- The problems `setup-suite.sh --check` reports, including each package that is missing and each repository that is not set up.
 
 A session in a subfolder of `snap/` does not get it.
 
@@ -137,6 +137,7 @@ The test of a script lies next to it, named like the script with the suffix `-te
 - A change to `setup-project.sh` needs the tests of `setup-suite.sh` and of `experiment.py` in `snap-experiments`, described in [experiments.md](../experiments.md), as well, since both call it.
 - A change to `snap/agents/setup/test-fixture.sh`, which the tests share, needs every test, including the one in `snap-experiments`.
 - A change to `setup-suite.sh` needs the test of `status-suite.sh` as well, which shows its report.
+- A change to `suite-repositories.sh`, which has no test of its own, needs the tests of `setup-suite.sh` and `status-suite.sh`, since both call it.
 - `status-project.sh` has no test, since it changes no file of a project and its output shows at the start of a session.
 
 A test works in a temporary folder of its own, so it leaves the setup of the machine unchanged and can run at the same time as the others.
