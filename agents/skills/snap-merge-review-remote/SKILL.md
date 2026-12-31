@@ -6,15 +6,19 @@ argument-hint: <branch>
 
 The user reviews, comments and merges on GitHub, and decides in the conversation how to handle the comments. Continue with the phase that fits the state of the pull request.
 
-## Phase 1: Open
+## Phase 1: Set up
 
 - Fetch, and check that the branch is in a clean state: it has no uncommitted changes, contains no unpushed commits of the default branch and does not conflict with the default branch on GitHub. Otherwise, ask the user how to proceed.
 - Push the branch and open the pull request against the default branch, as described in `## Pull requests` of `snap/docs/conventions/git.md`.
 - Report the link, and ask the user to tell the session once the comments are submitted.
 
-## Phase 2: Collect comments
+## Phase 2: Review
 
-Repeat this phase and the next one for each round of comments. Nothing is pushed or posted in this phase.
+Repeat this phase for each round of comments.
+
+### Collect comments
+
+Nothing is pushed or posted in this step.
 
 - Update the local branch from GitHub. If it is not checked out anywhere, ask the user where to check it out.
 - Read the comments on lines, the texts of the reviews and the comments of the conversation. `gh pr view --comments` leaves out the comments on lines, which `gh api repos/{owner}/{repo}/pulls/<number>/comments --paginate` returns.
@@ -22,7 +26,7 @@ Repeat this phase and the next one for each round of comments. Nothing is pushed
 - Present the open comments as findings, each with its author, text, location and a proposed resolution, and ask how to proceed. A question gets a proposed answer.
 - Resolve them as the user decides.
 
-## Phase 3: Answer comments
+### Answer comments
 
 Once every comment is resolved or deferred:
 
@@ -35,7 +39,7 @@ Once every comment is resolved or deferred:
 - Leave a deferred comment open and without a reply, so the next round presents it again.
 - Report what was pushed and which comments are still open.
 
-## Phase 4: Finish
+## Phase 3: Finish
 
 Once the user has merged the pull request:
 
