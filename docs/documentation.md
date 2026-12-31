@@ -9,6 +9,7 @@ Where each kind of knowledge, decision or convention lives in a project. Use it 
 - Keep one topic per file.
 - A section with a defined role, such as a format, a list of review criteria or a description of what a document holds, contains only statements that fill that role.
 - Split a section or a statement that mixes different scopes.
+- The reason for a single change goes into its commit message. A decision that later work has to know about goes into `docs/decisions.md`.
 
 ## Adding and changing entries
 
@@ -90,7 +91,3 @@ Doc comments and TODOs in source, as described in `code-comments.md`.
 ## Per-machine
 
 - **`~/.claude/projects/<project>/memory/`** — Only for things tied to one machine, or as temporary notes before a finding settles into a checked-in location.
-
-## Ephemeral
-
-- **Commit messages and PR descriptions** — Why this change.

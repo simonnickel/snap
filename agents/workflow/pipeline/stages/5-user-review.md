@@ -14,8 +14,9 @@ Lets the user check the finished change before it is merged, in any way they lik
 ### Document
 
 - **`## Review <n>`** (required)
-  - The problems the user finds in the change, as described in [recording-findings.md](../../recording-findings.md), with the source `user`.
+  - The problems found in the change, as described in [recording-findings.md](../../recording-findings.md), with the source, such as `user`.
   - A review that finds nothing is recorded as well, so the item can be told apart from one without a user review.
+  - A review done in rounds, such as in a pull request, has a section for each round.
 
 ## Approach
 
