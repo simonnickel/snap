@@ -2,7 +2,8 @@
 set -euo pipefail
 
 # Sets up SNAP in one repository or worktree, as described in snap/docs/suite/agent-setup.md.
-# Run by the skills snap-setup-project and snap-pipeline-branch, by setup-suite.sh and by experiment.py of
+# Run by the skills snap-setup-project and snap-pipeline-branch, by an agent that creates a worktree, as described in
+# AGENTS-global.md, by setup-suite.sh and by experiment.py of
 # snap-experiments/. With --check, also run by status-project.sh at the start of a session:
 # - Adds the import of the global layer to AGENTS.md where it imports nothing from .snap/, for the user to commit.
 # - Links the instructions in .snap/ and the skills in .claude/skills/ to a checkout of snap/.
