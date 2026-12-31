@@ -10,29 +10,25 @@ The user reviews the change in a worktree of its own, the review worktree. Fixes
 
 - If the session has switched into a worktree, ask the user to let it leave before any other step, since it cannot run git in another worktree. Keep the worktree and its branch.
 - If the review worktree exists, continue the review in it and skip the rest of this phase, since resetting it would lose what is staged.
-- Take the start commit of the change from the conversation, or else the commit where the branch diverged from the default branch.
-- If the branch has no worktree, create one as described in `snap/docs/conventions/git.md`. The fixes are committed there.
+- Check that the branch is checked out, so fixes can be committed there, and has no uncommitted changes, which the review would miss. Otherwise, ask the user how to proceed.
 - Create the review worktree, a detached worktree of the branch in `.worktrees/<branch>-review` of the main worktree.
-- In the review worktree, run `git reset -N <start commit>`, so the whole change is unstaged and new files show as a diff.
-- Check that nothing is staged and that the files match the branch.
-- Report the path of the review worktree to open in the Git client, that staging marks a part as reviewed and that nothing is committed there. Name the worktree of the branch as the place the fixes are committed.
+- In the review worktree, run `git reset -N <commit>` with the commit where the branch diverged from the default branch, so the whole change is unstaged and new files show as a diff.
+- Report the path of the review worktree to open in the Git client, that staging marks a part as reviewed and that nothing is committed there.
 
 ## Phase 2: Review
 
-A fix of the branch that the user agrees to during the review goes to both worktrees:
+For each fix the user agrees to:
 
-- Apply it in the review worktree and leave it unstaged, so the user sees it there.
-- Make the same change in the worktree of the branch and commit it there without asking.
-- Do not amend a commit from before the review, even where `### Amending` of `snap/docs/conventions/git.md` would, so the history keeps the reviewed change apart from the fixes of the review.
-  - A commit from before the review is one the branch had when the review worktree was created. The oldest entry of the reflog of the review worktree names it.
-  - If that commit is no longer on the branch, such as after a rebase, every commit the branch had at the rebase counts as from before the review.
-- Check that the files of the review worktree match the branch. If they differ through an edit of the user, ask whether to commit it as well.
+- If the user has edited files in the review worktree, ask whether to commit the edits as well, since updating the files overwrites them.
+- Commit the fix where the branch is checked out, without asking and without amending, so the reviewed change stays apart from the fixes.
+
+After each commit on the branch, also one without a fix, run `git restore --source=<branch> --worktree .` in the root of the review worktree. It updates the files and leaves what is staged as it is.
 
 A fix outside the scope of the branch is a change of its own. Ask whether to commit it on the default branch instead, where it takes effect without waiting for the merge.
 
 ## Phase 3: Finish
 
-- Once the user ends the review, check for a last time that the files match the branch.
+- Once the user ends the review, ask whether to commit edits of the user that are only in the review worktree.
 - Ask before removing the review worktree, since what is staged is lost with it.
 
 ## Constraints
