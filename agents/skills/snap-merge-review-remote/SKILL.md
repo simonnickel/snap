@@ -22,8 +22,8 @@ Nothing is pushed or posted in this step.
 
 - Update the local branch from GitHub. If it is not checked out anywhere, ask the user where to check it out.
 - Read the comments on lines, the texts of the reviews and the comments of the conversation.
-  - `gh pr view --comments` leaves out the comments on lines. Read them with `gh api repos/{owner}/{repo}/pulls/<number>/comments --paginate`.
-- Take the open comments: those the agent has not answered, and those someone has replied to since.
+  - `gh pr view --comments` leaves out the comments on lines. Read them as `reviewThreads` with `gh api graphql`, which also tells whether a thread is resolved.
+- Take the open comments: those on lines whose thread is not resolved, and any other one that is neither answered nor an answer itself. An answer links to the comment it answers.
 - Present the open comments as findings, each with its author, text, location and a proposed resolution, and ask how to proceed. A question gets a proposed answer.
 - Resolve them as the user decides.
 
@@ -33,7 +33,7 @@ Once every comment is resolved or deferred:
 
 - Check that the branch is still in a clean state, as in Phase 1.
 - Show the commits of the round and how each comment was handled, and ask whether to end the round. Once the user agrees, push the branch.
-- Reply to each comment that was handled with its resolution, or with the reason if it was rejected. Start each reply with `Agent:`, since it is posted from the account of the user.
+- Reply to each comment that was handled with its resolution, or with the reason if it was rejected.
   - Reply to a comment on a line in its thread, then resolve the thread.
   - Answer any other comment with a new one that links to it, so the next round recognizes it as answered.
 - Update the description of the pull request if the fixes made it outdated.
