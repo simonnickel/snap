@@ -10,7 +10,7 @@ The change is reviewed and merged on GitHub. The user decides in the conversatio
 
 - Fetch, and check that the branch is in a clean state: it has no uncommitted changes, contains no unpushed commits of the default branch and does not conflict with the default branch on GitHub. Otherwise, ask the user how to proceed.
 - Push the branch and open the pull request against the default branch, as described in `## Pull requests` of `snap/docs/conventions/git.md`.
-- Report the link, and ask the user to tell the session once the comments are submitted.
+- Report the link, and ask the user to tell the session once the comments are submitted and before merging, so no commit is left behind.
 
 ## Phase 2: Review
 

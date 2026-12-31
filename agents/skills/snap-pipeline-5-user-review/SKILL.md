@@ -13,7 +13,6 @@ The stage is defined in `snap/agents/workflow/pipeline/stages/5-user-review.md`.
   - **Review worktree**: set up with `snap-merge-review-local`, to review in a Git client on this machine.
   - **Pull request**: opened with `snap-merge-review-remote`, to review on GitHub from any device.
 - Present `## Decisions to check`, `## Checks for the user` and `## Open findings` of `4-handover.md`.
-- With a pull request, ask the user to end the review in the session before merging, so the merge contains its record.
 
 ## Phase 2: Review
 
