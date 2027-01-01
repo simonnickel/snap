@@ -86,7 +86,7 @@
 ## Review 4
 
 - **Source**: the agent, asked by the user to review the changes of the user review
-- **Found**: 1
+- **Found**: 2
 
 ### 4.1 A resumed run can lose its level
 
@@ -95,6 +95,14 @@
 - **Problem**: Since the fix of 1.1, a run determines the level before it works in the worktree. Resumed from the main worktree, it can look for the `step-values.json` of the item there and find none. It then asks again, or uses `standard` when it cannot ask, and replaces the file of the item.
 - **Suggestion**: State that a run that continues in an existing worktree looks for the file there.
 - **Resolution**: Fixed as suggested.
+
+### 4.2 No test covers a file with a mistake
+
+- **Kind**: tests
+- **Location**: `agents/skills/snap-pipeline-stage/scripts/step-values-test.py`
+- **Problem**: Since the fix of 2.1, a `step-values.json` with a mistake makes the script fail instead of falling back to `standard`. All tests still pass when the fallback is added back.
+- **Suggestion**: Test that the script fails for such a file.
+- **Resolution**: Rejected, since the script has no logic of its own for it. Python fails on such a file by itself.
 
 ## Decisions
 
