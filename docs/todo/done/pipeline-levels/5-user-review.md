@@ -69,6 +69,20 @@
 - **Suggestion**: Remove the field.
 - **Resolution**: Fixed as suggested, see the decision "Where is the level of a run recorded?".
 
+## Review 3
+
+- **Source**: the agent, when the user went through the open decisions
+- **Found**: 1
+- **Resolved**: The learning of the handover is not applied.
+
+### 3.1 The learning about headless output does not hold in general
+
+- **Kind**: unsupported learning
+- **Location**: `## Learnings` of `4-handover.md`
+- **Problem**: It states that a headless session records progress messages as `thinking`. A later session with the same version of Claude Code, 2.1.358, recorded them as `text`. What makes the difference is unknown.
+- **Suggestion**: Do not add it to `docs/suite/claude-code-behavior.md`, which holds only behavior the agent setup and the pipeline rely on.
+- **Resolution**: Fixed as suggested. The handover stays as it was written.
+
 ## Decisions
 
 ### How does an item get values that no level has?
