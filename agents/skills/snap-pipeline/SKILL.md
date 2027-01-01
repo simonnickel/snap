@@ -27,7 +27,7 @@ The level sets how much effort the run puts into the item, as described in `snap
 - For an idea or a rough task description, choose the id of the new item, as described in `snap/docs/documentation.md`.
 - Determine the mode and the level. Ask the user for each one that is not set, both in one step:
   - **Mode**: given with `--autonomous`. A run that cannot ask, such as a headless one, uses the autonomous mode.
-  - **Level**: given with `--level`, as the name of a file in `snap/agents/workflow/pipeline/levels/`. Without it, the `step-values.json` in the item's folder, if there is one. To ask, show each level with its `when`. A run that cannot ask uses `standard`. If the given level does not exist, end the run and name the existing ones.
+  - **Level**: given with `--level`, as the name of a file in `snap/agents/workflow/pipeline/levels/`. Without it, the `step-values.json` in the item's folder, if there is one. A run that continues in an existing worktree looks for it there. To ask, show each level with its `when`. A run that cannot ask uses `standard`. If the given level does not exist, end the run and name the existing ones.
 - For a new branch, set it up with `snap-pipeline-branch` in the main session, given the id of the item.
 - Work in the worktree for the rest of the run.
 - Unless the item keeps its own file, copy the file of the level into the item's folder as `step-values.json`, replacing an existing one.

@@ -83,6 +83,19 @@
 - **Suggestion**: Do not add it to `docs/suite/claude-code-behavior.md`, which holds only behavior the agent setup and the pipeline rely on.
 - **Resolution**: Fixed as suggested. The handover stays as it was written.
 
+## Review 4
+
+- **Source**: the agent, asked by the user to review the changes of the user review
+- **Found**: 1
+
+### 4.1 A resumed run can lose its level
+
+- **Kind**: correctness
+- **Location**: `## Phase 1: Start` of `agents/skills/snap-pipeline/SKILL.md`
+- **Problem**: Since the fix of 1.1, a run determines the level before it works in the worktree. Resumed from the main worktree, it can look for the `step-values.json` of the item there and find none. It then asks again, or uses `standard` when it cannot ask, and replaces the file of the item.
+- **Suggestion**: State that a run that continues in an existing worktree looks for the file there.
+- **Resolution**: Fixed as suggested.
+
 ## Decisions
 
 ### How does an item get values that no level has?
