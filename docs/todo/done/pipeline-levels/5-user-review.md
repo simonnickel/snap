@@ -133,7 +133,7 @@
 ## Review 5
 
 - **Source**: user, in the pull request
-- **Found**: 1
+- **Found**: 2
 
 ### 5.1 A step without a value falls back to the model of the session
 
@@ -142,6 +142,14 @@
 - **Problem**: A level leaves out most models and efforts, so what a step runs with depends on the session. This needs several limits and a rule in the script for the effort of a step on another model.
 - **Suggestion**: Require every value in a level.
 - **Resolution**: Fixed as suggested, see the decision "Can a level leave out a value?". It replaces the fixes of 2.2 and 4.4.
+
+### 5.2 When the file of an item is written and used is hard to follow
+
+- **Kind**: overcomplicated
+- **Location**: `## Phase 1: Start` of `agents/skills/snap-pipeline/SKILL.md`
+- **Problem**: The level is chosen before the run works in the worktree, and its file is written after it, in a step that says only when not to copy it. It leaves open whether an existing file is replaced and when `standard` is written.
+- **Suggestion**: Choose the level and write the file in one step, after the worktree is set up.
+- **Resolution**: Fixed as suggested, together with the mode, so the user is still asked only once, as in 1.1. This replaces the fix of 4.1, since the run looks for the file in its worktree anyway. A run with a level that does not exist ends after its branch is set up.
 
 ## Decisions
 

@@ -25,12 +25,13 @@ The level sets how much effort the run puts into the item, as described in `snap
   - **Criteria or no input**: run `snap-pipeline-pick` with the criteria.
 - If a worktree already works on the item or idea, ask the user whether to continue there or to start a new branch.
 - For an idea or a rough task description, choose the id of the new item, as described in `snap/docs/documentation.md`.
-- Determine the mode and the level. Ask the user for each one that is not set, both in one step:
-  - **Mode**: given with `--autonomous`. A run that cannot ask, such as a headless one, uses the autonomous mode.
-  - **Level**: given with `--level`, as the name of a file in `snap/agents/workflow/pipeline/levels/`. Without it, the `step-values.json` in the item's folder, if there is one. A run that continues in an existing worktree looks for it there. To ask, show each level with its `when`. A run that cannot ask uses `standard`. If the given level does not exist, end the run and name the existing ones.
 - For a new branch, set it up with `snap-pipeline-branch` in the main session, given the id of the item.
 - Work in the worktree for the rest of the run.
-- Unless the item keeps its own file, copy the file of the level into the item's folder as `step-values.json`, replacing an existing one.
+- Determine the mode and the level. Ask the user for each one that is not set, both in one step:
+  - **Mode**: given with `--autonomous`. A run that cannot ask, such as a headless one, uses the autonomous mode.
+  - **Level**: the `step-values.json` in the item's folder, which is all the stages read. Write it as a copy of a file in `snap/agents/workflow/pipeline/levels/`:
+    - With `--level`, copy the given level, also over an existing file. If the level does not exist, end the run and name the existing ones.
+    - Otherwise, if there is no file, copy the level the user chooses, showing each one with its `when`. A run that cannot ask copies `standard`.
 - For a new branch, write `metrics.md` in the item's folder with `scripts/metrics.py` of this skill, given the item's folder, the start commit of the item's branch and `--begin now`, so the work on the item before the run is left out.
 
 ## Phase 2: Stages
