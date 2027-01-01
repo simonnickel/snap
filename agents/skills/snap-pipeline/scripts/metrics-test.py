@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests how `metrics.py` counts the findings of a stage, splits the cost and lists the levels. Works in a temporary folder and changes nothing else.
+"""Tests how `metrics.py` counts the findings of a stage and splits the cost. Works in a temporary folder and changes nothing else.
 
 Usage: metrics-test.py
 """
@@ -270,21 +270,6 @@ class FileTest(unittest.TestCase):
         with open(os.path.join(self.folder, "metrics.md"), "w") as file:
             file.write("# Metrics: idea\n")
         self.assertEqual(self.run_metrics("def5678")["Pipeline"], "–")
-
-    def levels(self, name, *arguments):
-        with open(os.path.join(self.folder, "step-values.json"), "w") as file:
-            json.dump({"name": name}, file)
-        return self.run_metrics("abc1234", *arguments)["Level"]
-
-    def test_no_level(self):
-        self.assertEqual(self.run_metrics("abc1234")["Level"], "–")
-
-    def test_each_change_of_the_level_is_listed(self):
-        self.assertEqual(self.levels("basic"), "`basic`")
-        self.assertEqual(self.levels("basic"), "`basic`")
-        self.assertEqual(self.levels("extended"), "`basic`, `extended`")
-        self.assertEqual(self.levels("basic"), "`basic`, `extended`, `basic`")
-        self.assertEqual(self.levels("basic", "--begin", "now"), "`basic`")
 
 
 if __name__ == "__main__":

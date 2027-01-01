@@ -43,7 +43,7 @@
 
 - **Source**: the user and the agent, asked by the user to look for ways to simplify the change
 - **Found**: 3
-- **Resolved**: An item has one complete file with its values, and `--set` is removed. This also removes the order of the values and most rules for values that cannot be used.
+- **Resolved**: An item has one complete file with its values, which is also the only record of its level, and `--set` is removed. This also removes the order of the values and most rules for values that cannot be used.
 
 ### 2.1 Overriding single values is more complicated than needed
 
@@ -61,14 +61,13 @@
 - **Suggestion**: List only the values a level sets.
 - **Resolution**: Fixed as suggested.
 
-### 2.3 `metrics.md` lists every level of an item
+### 2.3 `metrics.md` repeats the level of an item
 
-- **Kind**: overcomplicated
-- **Location**: `agents/skills/snap-pipeline/scripts/metrics.py`
-- **Problem**: The script reads the earlier levels back from `metrics.md` to list them, although a run rarely changes its level.
-- **Suggestion**: List only the latest level.
-- **Doubt**: The metrics cover all stages, also those that ran with an earlier level.
-- **Resolution**: Rejected, since the latest level alone would be wrong for the earlier stages.
+- **Kind**: redundant
+- **Location**: **Level** in `agents/skills/snap-pipeline/scripts/metrics.py` and `## Phase 1: Start` of `agents/skills/snap-pipeline/SKILL.md`
+- **Problem**: `step-values.json` next to it already holds the name and the values of the level. To also list the earlier levels of an item, the script reads them back from `metrics.md`, and a resumed run writes the file once more at its start.
+- **Suggestion**: Remove the field.
+- **Resolution**: Fixed as suggested, see the decision "Where is the level of a run recorded?".
 
 ## Decisions
 
@@ -76,8 +75,8 @@
 
 - **Source**: user
 - **Overrides**:
-  - The requirements in [1-task.md](1-task.md) that a `--set` wins over the level and that `metrics.md` records the overrides.
-  - The decisions in [2-plan.md](2-plan.md) on where the level of an item is kept, on `--set`, on a level that does not exist and on what `metrics.md` shows.
+  - The requirement in [1-task.md](1-task.md) that a `--set` wins over the level.
+  - The decisions in [2-plan.md](2-plan.md) on where the level of an item is kept, on `--set` and on a level that does not exist.
   - Both decisions in [3-execution.md](3-execution.md).
   - The decision "Can a run override single values?" in [1-task.md](../step-model-effort/1-task.md) and "Does a `--set` name the stage?" in [5-user-review.md](../step-model-effort/5-user-review.md) of `step-model-effort`.
 - **Options**:
@@ -85,3 +84,13 @@
   - B: With a complete file in the item's folder. A level is copied there as well, so there is nothing to merge.
 - **Choice**: B
 - **Reason**: The stages read a single file, which shows everything the item uses. A needs an order of values and rules for each one that cannot be used. Trying a value still does not change the configuration of other runs, but it takes editing a file instead of an argument.
+
+### Where is the level of a run recorded?
+
+- **Source**: user
+- **Overrides**: the requirement in [1-task.md](1-task.md) that `metrics.md` records the level and the overrides, and the decision "What does `metrics.md` show when a resumed run changes the level or an override?" in [2-plan.md](2-plan.md).
+- **Options**:
+  - A: In `metrics.md` and in `step-values.json` of the item.
+  - B: Only in `step-values.json` of the item.
+- **Choice**: B
+- **Reason**: The file is committed with the item and holds the values as well, not only the name. If a resumed run changes the level, the history of the file shows which stages used which one, while a list in `metrics.md` shows only that there were several.

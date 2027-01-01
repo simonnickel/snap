@@ -31,7 +31,7 @@ The level sets how much effort the run puts into the item, as described in `snap
 - For a new branch, set it up with `snap-pipeline-branch` in the main session, given the id of the item.
 - Work in the worktree for the rest of the run.
 - Unless the item keeps its own file, copy the file of the level into the item's folder as `step-values.json`, replacing an existing one.
-- Then write `metrics.md` in the item's folder with `scripts/metrics.py` of this skill, given the item's folder and the start commit of the item's branch, also for a resumed run, so it lists the level even when the run is interrupted within a stage. Only for a new branch, add `--begin now`, so the work on the item before the run is left out.
+- For a new branch, write `metrics.md` in the item's folder with `scripts/metrics.py` of this skill, given the item's folder, the start commit of the item's branch and `--begin now`, so the work on the item before the run is left out.
 
 ## Phase 2: Stages
 

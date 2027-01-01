@@ -6,7 +6,7 @@ How much effort a pipeline run puts into an item: the limit of review iterations
 
 A level is a file in [levels/](levels/), named after the level. It contains:
 
-- **`name`** — The name of the level, which `metrics.md` shows.
+- **`name`** — The name of the level, which shows where the values of an item come from.
 - **`when`** — When to choose the level, which a run shows when it asks.
 - For each stage:
   - **`iterations`** — The most full reviews the stage gets, which is the limit of its refinement loop.
