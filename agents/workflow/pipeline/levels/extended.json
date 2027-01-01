@@ -1,0 +1,24 @@
+{
+    "name": "extended",
+    "when": "For an item where quality matters more than cost. Like `standard`, with the effort `high` for Plan and Execution.",
+    "task": {
+        "work": { "model": "opus", "effort": "medium" },
+        "reviews": { "model": "opus", "effort": "medium" },
+        "iterations": 1
+    },
+    "plan": {
+        "work": { "model": "opus", "effort": "high" },
+        "reviews": { "model": "opus", "effort": "high" },
+        "iterations": 2
+    },
+    "execution": {
+        "work": { "model": "opus", "effort": "high" },
+        "reviews": { "model": "opus", "effort": "high" },
+        "iterations": 3
+    },
+    "handover": {
+        "work": { "model": "sonnet", "effort": "medium" },
+        "reviews": { "model": "sonnet", "effort": "medium" },
+        "iterations": 1
+    }
+}

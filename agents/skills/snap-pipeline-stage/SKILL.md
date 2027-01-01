@@ -1,7 +1,7 @@
 ---
 name: snap-pipeline-stage
 description: Take an item of the TODO list of the current project through one stage of the pipeline. Produces the stage's output in a subagent, refines it with reviews and lets the user approve it. Use for requests to run one stage of the pipeline on an item. Not for discussing or drafting the document of a stage in the conversation.
-argument-hint: <stage> [item-id] [idea | task description] [start-commit] [--autonomous] [--set <work|reviews>.<model|effort>=<value> ...]
+argument-hint: <stage> [item-id] [idea | task description] [start-commit] [--autonomous]
 ---
 
 The stages are described in `snap/agents/workflow/pipeline/pipeline-overview.md` and the definition of each stage in `snap/agents/workflow/pipeline/stages/`. This skill defines how one stage is run on an item.
@@ -25,15 +25,15 @@ The stages are described in `snap/agents/workflow/pipeline/pipeline-overview.md`
 - The documents of the item are the handover between the steps, including the findings to resolve. A report of a subagent is not passed on.
 - The main session reads only what decides the next step, such as which findings are open after the latest review, and leaves the documents and the stage definitions to the subagents.
 
-## Model and effort
+## Limit, model and effort
 
-How the model and the effort of the subagents are set is described in `snap/agents/workflow/pipeline/step-values.md`.
+How the limit of review iterations and the model and the effort of the subagents are set is described in `snap/agents/workflow/pipeline/step-values.md`.
 
-- Before the first step, get the parameters of the stage with `scripts/step-values.py` of this skill, given the item's folder, `--stage` with the stage and each `--set` of the arguments.
+- Before the first step, get the limit and the parameters of the stage with `scripts/step-values.py` of this skill, given the item's folder and the stage.
 - Start each subagent with exactly the parameters listed for its kind of step:
   - **Work**: the subagent that makes the stage and a fresh one that replaces it.
   - **Reviews**: the subagent of each review.
-- If the script fails or a subagent cannot be started with its parameters, start it without them.
+- If the script fails, such as for a file with a mistake, or a subagent cannot be started with its parameters, end the stage and the run it belongs to, and report the message.
 
 ## Phase 1: Make
 
@@ -47,12 +47,7 @@ How the model and the effort of the subagents are set is described in `snap/agen
   - **Review**: `snap-pipeline-review`.
   - **Resolve**: as described in `### Working on a stage` of `snap/agents/workflow/pipeline/pipeline-overview.md` and the stage's definition, in the subagent that produced the output.
   - **Record**: the findings file of the stage, as described in `## Documents` of `snap/agents/workflow/pipeline/pipeline-overview.md`.
-  - **Limit**: by stage:
-    - Task: 1
-    - Plan: 2
-    - Execution: 3
-    - Handover: 1
-  - **Model and effort**: as described in [Model and effort](#model-and-effort).
+  - **Limit** and **Model and effort**: as described in [Limit, model and effort](#limit-model-and-effort).
 
 ## Phase 3: Approve
 

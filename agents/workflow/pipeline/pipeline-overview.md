@@ -30,7 +30,7 @@ The definition of each stage in [stages/](stages/) is the main source for the st
 
 - A stage changes only what its definition describes and the TODO list.
 - Work that is out of scope of the item goes to the TODO list.
-- The model and the effort of the subagents that work on a stage can be set, as described in [step-values.md](step-values.md).
+- The level of the item sets the limit of review iterations of a stage and the model and the effort of its subagents, as described in [step-values.md](step-values.md).
 - No stage before the User Review pushes, merges or cleans up the item's branch.
 - A stage resolves only the findings of its own review, as described in [resolving-findings.md](../resolving-findings.md).
 - A check the agent cannot do, such as whether an animation runs smoothly, is left to the user at the handover.

@@ -1,7 +1,7 @@
 ---
 name: snap-pipeline
 description: Take an item of the TODO list of the current project through the stages of the pipeline to the handover, with a subagent for each step of a stage. Starts from the item's task, or makes the task from an idea or a rough description. Use for requests to start a pipeline run on an item or idea of the TODO list. Not for discussing or drafting an item in the conversation.
-argument-hint: [item-id | idea | task description | criteria] [--autonomous] [--set <stage>.<work|reviews>.<model|effort>=<value> ...]
+argument-hint: [item-id | idea | task description | criteria] [--level <name>] [--autonomous]
 ---
 
 The stages of the pipeline are described in `snap/agents/workflow/pipeline/pipeline-overview.md` and the definition of each stage in `snap/agents/workflow/pipeline/stages/`, the TODO list in `snap/docs/documentation.md`. This skill defines how a run takes an item through them.
@@ -21,11 +21,14 @@ The mode sets where the user approves:
   - **Criteria or no input**: run `snap-pipeline-pick` with the criteria.
 - If a worktree already works on the item or idea, ask the user whether to continue there or to start a new branch.
 - For an idea or a rough task description, choose the id of the new item, as described in `snap/docs/documentation.md`.
-- With `--autonomous`, or when the run cannot ask, such as a headless one, use the autonomous mode. Otherwise, ask the user to choose the mode.
 - For a new branch, set it up with `snap-pipeline-branch` in the main session, given the id of the item.
 - Work in the worktree for the rest of the run.
+- Determine the mode and the level. Ask the user for each one that is not set, both in one step:
+  - **Mode**: given with `--autonomous`. A run that cannot ask, such as a headless one, uses the autonomous mode.
+  - **Level**: the `step-values.json` in the item's folder, as described in `snap/agents/workflow/pipeline/step-values.md`. Write it as a copy of a file in `snap/agents/workflow/pipeline/levels/`:
+    - With `--level`, copy the given level, also over an existing file. If the level does not exist, end the run and name the existing ones.
+    - Otherwise, if there is no file, copy the level the user chooses, showing each one with its `when`. A run that cannot ask copies `standard`.
 - For a new branch, write `metrics.md` in the item's folder with `scripts/metrics.py` of this skill, given the item's folder, the start commit of the item's branch and `--begin now`, so the work on the item before the run is left out.
-- Keep each `--set` of the arguments with `scripts/step-values.py` of `snap-pipeline-stage`, given the item's folder and `--keep`, as described in `snap/agents/workflow/pipeline/step-values.md`. If the script fails, continue without them.
 
 ## Phase 2: Stages
 

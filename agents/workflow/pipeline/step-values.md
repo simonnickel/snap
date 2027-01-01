@@ -1,41 +1,29 @@
-# Model and Effort per Step
+# Levels and Step Values
 
-Which model and which effort the subagents of a pipeline run use, and how to set them.
+A level sets how thoroughly a pipeline run works on an item: the model and the effort of each step, and how often each stage is reviewed at most.
 
-## Values
+## Levels
 
-Each stage of a run has a `model` and an `effort` for two kinds of steps:
+A level is a file in [levels/](levels/), named after the level. It contains:
 
-- **`work`** — Making the stage and resolving findings.
-- **`reviews`** — Reviewing the stage and checking resolved findings.
+- **`name`** — The name of the level, which shows where the values of an item come from.
+- **`when`** — When to choose the level, which a run shows when it asks.
+- For each stage:
+  - **`work`** — The `model` and the `effort` for making the stage and resolving findings.
+  - **`reviews`** — The `model` and the `effort` for reviewing the stage and checking resolved findings.
+  - **`iterations`** — How many times, at most, the stage is reviewed and its findings are resolved.
 
-In Claude Code, a `model` is `sonnet`, `opus`, `haiku` or `fable`, and an `effort` is `low`, `medium`, `high`, `xhigh` or `max`.
+To change a level, edit its file. To add one, add a file. Both apply to every project, but not to an item that already has its own file. Afterward, run `step-values-test.py` next to the script of `snap-pipeline-stage`, which checks every level.
 
-Both can also be:
+## Values of an item
 
-- **`session`** — The one of the main session, such as to override the configuration for one run.
-- **`null`** — Not set, so the next entry of the [order](#order) applies. Only in `step-values.json`, not in a `--set`.
+- Each stage reads its values from `step-values.json` in the item's folder, or from `standard` if there is no file.
+- A run creates the file as a copy of its level. For other values, edit it or create it before the run, and change its `name`.
 
-A step runs without a value that cannot be used, such as a misspelled model, and the run reports it.
+## Claude Code
 
-## Setting a value
-
-- **For every run**: change [step-values.json](step-values.json), the configuration for all projects.
-- **For one run**: give `snap-pipeline` a `--set` for each value, such as `--set plan.reviews.model=sonnet`. This override is kept in `step-values.json` in the item's folder and applies to every later stage of the item, until a `--set` for a resumed run replaces it.
-- **For one stage**: give `snap-pipeline-stage` or the skill of the stage a `--set` without the stage, such as `--set reviews.model=sonnet`. It applies only to that call.
-
-## Order
-
-For each model and each effort, the first of these that sets it wins:
-
-1. `--set` of a single stage.
-2. The override of the item.
-3. The configuration.
-4. The main session, which always keeps its own model and effort.
-
-## Limits
-
-- A model is a family. Claude Code chooses the version, which is the one of the session if both are of the same family.
-- In a session whose model has no effort, a step on another model without an effort of its own runs with the default effort of that model.
+- A `model` is `sonnet`, `opus`, `haiku` or `fable`. Claude Code chooses its version.
+- An `effort` is `low`, `medium`, `high`, `xhigh` or `max`.
+- Claude Code replaces a model or an effort that its settings do not allow. The run reports a step that ran with another one than its level sets.
 - A subagent that a step starts itself follows the subagent that started it.
-- The environment variables of Claude Code keep their effect. `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` and `CLAUDE_CODE_EFFORT_LEVEL` win over the values set here, `CLAUDE_CODE_SUBAGENT_MODEL` and `CLAUDE_CODE_SUBAGENT_EFFORT` over the main session.
+- The environment variables `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` and `CLAUDE_CODE_EFFORT_LEVEL` win over the values of the file.

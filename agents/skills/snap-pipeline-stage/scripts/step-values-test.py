@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Tests which values `step-values.py` prints and keeps. Works in a temporary folder and changes nothing else.
+"""Tests which values `step-values.py` prints and the committed levels. Works in a temporary folder and changes nothing else.
 
 Usage: step-values-test.py
 """
 
 import contextlib
+import glob
 import importlib.util
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -22,8 +24,9 @@ specification = importlib.util.spec_from_file_location("step_values", SCRIPT)
 step_values = importlib.util.module_from_spec(specification)
 specification.loader.exec_module(step_values)
 
-NO_VALUE = "- {} {}: none"
-EVERY_STEP = [(stage, kind) for stage in ("task", "plan", "execution", "handover") for kind in ("work", "reviews")]
+STAGES = ("task", "plan", "execution", "handover")
+KINDS = ("work", "reviews")
+LEVELS = os.path.join(os.path.dirname(SCRIPT), "..", "..", "..", "workflow", "pipeline", "levels")
 
 
 class StepValuesTest(unittest.TestCase):
@@ -33,211 +36,126 @@ class StepValuesTest(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.root = folder.name
         self.item = os.path.join(self.root, "todo", "item")
-        os.makedirs(self.item)
-        self.configuration = os.path.join(self.root, "configuration.json")
-        self.configure({stage: {kind: {"model": None, "effort": None} for kind in ("work", "reviews")}
-                        for stage in ("task", "plan", "execution", "handover")})
-        patches = [mock.patch.object(step_values, "CONFIGURATION", self.configuration),
-                   mock.patch.dict(os.environ, {"CLAUDE_EFFORT": "low"})]
-        for patch in patches:
-            patch.start()
-            self.addCleanup(patch.stop)
-        for name in ("CLAUDE_CODE_SUBAGENT_MODEL_FORCE", "CLAUDE_CODE_EFFORT_LEVEL", "CLAUDE_CODE_SUBAGENT_EFFORT"):
+        patch = mock.patch.dict(os.environ)
+        patch.start()
+        self.addCleanup(patch.stop)
+        for name in ("CLAUDE_CODE_SUBAGENT_MODEL_FORCE", "CLAUDE_CODE_EFFORT_LEVEL"):
             os.environ.pop(name, None)
 
     def write(self, path, content):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w") as file:
-            file.write(content if isinstance(content, str) else json.dumps(content))
+            json.dump(content, file)
 
-    def configure(self, content):
-        self.write(self.configuration, content)
+    def level(self, name, iterations):
+        """A level with only the Plan stage."""
+        return {"name": name, "plan": {"work": {"model": "haiku", "effort": "max"}, "reviews": {"model": "sonnet", "effort": "high"}, "iterations": iterations}}
 
-    def override(self, content, folder=None):
-        self.write(os.path.join(folder or self.item, "step-values.json"), content)
+    def configure(self, folder=None):
+        self.write(os.path.join(folder or self.item, "step-values.json"), self.level("test", 7))
 
-    def kept(self, folder=None):
-        path = os.path.join(folder or self.item, "step-values.json")
-        if not os.path.exists(path):
-            return None
-        with open(path) as file:
-            return json.load(file)
-
-    def output(self, *arguments):
+    def output(self, stage="plan"):
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
-            step_values.run([self.item, *arguments])
+            step_values.run([self.item, stage])
         return output.getvalue().splitlines()
 
-    # MARK: - Order
+    def parameters(self):
+        """The output from the parameters on."""
+        return self.output()[3:]
 
-    def test_no_value(self):
-        self.assertEqual(self.output(), ["Parameters of the Agent tool:", *(NO_VALUE.format(*step) for step in EVERY_STEP)])
+    # MARK: - File
 
-    def test_each_layer_wins_over_the_next(self):
-        self.configure({"plan": {"work": {"model": "haiku", "effort": "high"}, "reviews": {"model": "haiku", "effort": "high"}}})
-        self.override({"plan": {"work": {"model": "sonnet"}, "reviews": {"effort": "max"}}})
-        self.assertEqual(self.output("--stage", "plan", "--set", "work.model=opus"), [
-            "Parameters of the Agent tool:",
-            "- plan work: model `opus`, effort `high`",
-            "- plan reviews: model `haiku`, effort `max`",
-        ])
+    def test_file_of_the_item(self):
+        self.configure()
+        for stage in ("plan", "Plan"):
+            self.assertEqual(self.output(stage), [
+                "Level: `test`",
+                "Limit of review iterations: 7",
+                "Parameters of the Agent tool:",
+                "- plan work: model `haiku`, effort `max`",
+                "- plan reviews: model `sonnet`, effort `high`",
+            ])
 
-    def test_session_takes_back_a_value(self):
-        self.configure({"plan": {"work": {"model": "haiku"}, "reviews": {"model": "haiku"}}})
-        self.override({"plan": {"work": {"model": "session"}}})
-        output = self.output("--stage", "plan", "--set", "reviews.model=session")
-        self.assertEqual(output[1:], ["- plan work: none", "- plan reviews: none"])
-
-    def test_null_of_the_override_is_not_set(self):
-        self.configure({"plan": {"work": {"model": "haiku"}}})
-        self.override({"plan": {"work": {"model": None}}})
-        self.assertIn("- plan work: model `haiku`, effort `low`", self.output())
-
-    def test_stage_in_upper_case(self):
-        self.assertEqual(len(self.output("--stage", "Plan")), 3)
-
-    # MARK: - Folder of the item
-
-    def test_missing_folder(self):
-        os.rmdir(self.item)
-        self.assertIn("- task work: none", self.output())
-        self.output("--keep", "--set", "task.work.model=haiku")
-        self.assertEqual(self.kept(), {"task": {"work": {"model": "haiku"}}})
+    def test_item_without_a_file(self):
+        default = os.path.join(self.root, "standard.json")
+        self.write(default, self.level("standard", 3))
+        with mock.patch.object(step_values, "DEFAULT", default):
+            self.assertEqual(self.output()[:2], ["Level: `standard`", "Limit of review iterations: 3"])
+            os.makedirs(self.item)
+            self.assertEqual(self.output()[:2], ["Level: `standard`", "Limit of review iterations: 3"])
 
     def test_folder_moved_to_done(self):
-        os.rmdir(self.item)
-        done = os.path.join(self.root, "todo", "done", "item")
-        self.override({"handover": {"reviews": {"model": "haiku"}}}, done)
-        self.assertIn("- handover reviews: model `haiku`, effort `low`", self.output())
-        self.output("--keep", "--set", "handover.reviews.model=sonnet")
-        self.assertEqual(self.kept(done), {"handover": {"reviews": {"model": "sonnet"}}})
-        self.assertFalse(os.path.exists(self.item))
+        self.configure(os.path.join(self.root, "todo", "done", "item"))
+        self.assertEqual(self.output()[0], "Level: `test`")
         self.item += "/"
-        self.assertIn("- handover reviews: model `sonnet`, effort `low`", self.output())
-
-    def test_folder_moved_to_done_without_an_override(self):
-        os.rmdir(self.item)
-        done = os.path.join(self.root, "todo", "done", "item")
-        os.makedirs(done)
-        self.output("--keep", "--set", "handover.reviews.model=sonnet")
-        self.assertEqual(self.kept(done), {"handover": {"reviews": {"model": "sonnet"}}})
-
-    def test_both_folders_exist(self):
-        done = os.path.join(self.root, "todo", "done", "item")
-        os.makedirs(done)
-        self.output("--keep", "--set", "plan.work.model=haiku")
-        self.assertIsNone(self.kept(done))
-        os.rename(os.path.join(self.item, "step-values.json"), os.path.join(done, "step-values.json"))
-        self.assertIn("- plan work: model `haiku`, effort `low`", self.output())
-
-    # MARK: - Keep
-
-    def test_keep_merges_value_by_value(self):
-        self.override({"plan": {"work": {"model": "haiku", "effort": "low"}}})
-        self.output("--keep", "--set", "plan.work.model=session", "--set", "task.reviews.effort=high")
-        self.assertEqual(self.kept(), {"task": {"reviews": {"effort": "high"}}, "plan": {"work": {"model": "session", "effort": "low"}}})
-
-    def test_keep_takes_values_of_a_stage_it_does_not_print(self):
-        output = self.output("--keep", "--stage", "plan", "--set", "task.work.effort=high")
-        self.assertEqual(self.kept(), {"task": {"work": {"effort": "high"}}})
-        self.assertEqual(output[1:], ["- plan work: none", "- plan reviews: none"])
-
-    def test_nothing_is_kept_without_keep_or_values(self):
-        self.output("--stage", "plan", "--set", "work.model=haiku")
-        self.output("--keep")
-        self.assertIsNone(self.kept())
-
-    # MARK: - Effort of the session
-
-    def test_model_without_an_effort_gets_the_one_of_the_session(self):
-        arguments = ("--stage", "plan", "--set", "work.model=haiku")
-        self.assertIn("- plan work: model `haiku`, effort `low`", self.output(*arguments))
-        for name, value in (("CLAUDE_CODE_SUBAGENT_EFFORT", "high"), ("CLAUDE_EFFORT", "")):
-            with self.subTest(name=name), mock.patch.dict(os.environ, {name: value}):
-                self.assertIn("- plan work: model `haiku`", self.output(*arguments))
-
-    def test_configured_effort_wins_over_the_variable_for_subagents(self):
-        with mock.patch.dict(os.environ, {"CLAUDE_CODE_SUBAGENT_EFFORT": "high"}):
-            self.assertIn("- plan work: effort `max`", self.output("--stage", "plan", "--set", "work.effort=max"))
+        self.assertEqual(self.output()[0], "Level: `test`")
 
     # MARK: - Variables that win
 
     def test_variable_wins_over_the_model(self):
-        arguments = ("--stage", "plan", "--set", "work.model=haiku")
+        self.configure()
         with mock.patch.dict(os.environ, {"CLAUDE_CODE_SUBAGENT_MODEL_FORCE": "1"}):
-            self.assertEqual(self.output(*arguments)[1:], [
-                "- plan work: none",
-                "- plan reviews: none",
-                "Note: CLAUDE_CODE_SUBAGENT_MODEL_FORCE wins over `plan.work.model=haiku`.",
+            self.assertEqual(self.parameters(), [
+                "- plan work: effort `max`",
+                "- plan reviews: effort `high`",
+                "Note: CLAUDE_CODE_SUBAGENT_MODEL_FORCE wins over the model `haiku` of plan work.",
+                "Note: CLAUDE_CODE_SUBAGENT_MODEL_FORCE wins over the model `sonnet` of plan reviews.",
+            ])
+
+    def test_variable_wins_over_the_effort(self):
+        self.configure()
+        with mock.patch.dict(os.environ, {"CLAUDE_CODE_EFFORT_LEVEL": "medium"}):
+            self.assertEqual(self.parameters(), [
+                "- plan work: model `haiku`",
+                "- plan reviews: model `sonnet`",
+                "Note: CLAUDE_CODE_EFFORT_LEVEL wins over the effort `max` of plan work.",
+                "Note: CLAUDE_CODE_EFFORT_LEVEL wins over the effort `high` of plan reviews.",
             ])
 
     def test_variables_only_count_with_a_value_claude_code_accepts(self):
-        arguments = ("--stage", "plan", "--set", "work.model=haiku", "--set", "reviews.effort=high")
-        model, effort, both = "- plan work: model `haiku`", "- plan reviews: effort `high`", "- plan work: model `haiku`, effort `low`"
-        efforts = ["low", "medium", "high", "xhigh", "max", "HIGH", " high "]
+        self.configure()
         cases = {
-            # The variable, the values with an effect, the values without one, and the output with and without an effect.
-            "CLAUDE_CODE_SUBAGENT_MODEL_FORCE": (["1", "true", "yes", "on", "TRUE", " 1 "], ["", "0", "false", "off", "foo"],
-                                                 ["- plan work: none", effort], [both, effort]),
-            "CLAUDE_CODE_EFFORT_LEVEL": ([*efforts, "auto", "unset"], ["", "foo"], [model, "- plan reviews: none"], [both, effort]),
-            "CLAUDE_CODE_SUBAGENT_EFFORT": (efforts, ["", "foo", "auto", "unset"], [model, effort], [both, effort]),
+            # The variable, the values with an effect, the values without one, and the output with an effect.
+            "CLAUDE_CODE_SUBAGENT_MODEL_FORCE": (["1", "true", "yes", "on", "TRUE", " 1 "], ["", "0", "false", "off", "foo"], "- plan work: effort `max`"),
+            "CLAUDE_CODE_EFFORT_LEVEL": (["low", "medium", "high", "xhigh", "max", "auto", "unset", "HIGH", " high "], ["", "foo"], "- plan work: model `haiku`"),
         }
-        for variable, (accepted, ignored, with_effect, without_effect) in cases.items():
+        for variable, (accepted, ignored, with_effect) in cases.items():
             for value in accepted + ignored:
                 with self.subTest(variable=variable, value=value), mock.patch.dict(os.environ, {variable: value}):
-                    self.assertEqual(self.output(*arguments)[1:3], with_effect if value in accepted else without_effect)
+                    self.assertEqual(self.parameters()[0], with_effect if value in accepted else "- plan work: model `haiku`, effort `max`")
 
-    def test_variable_wins_over_the_effort(self):
-        with mock.patch.dict(os.environ, {"CLAUDE_CODE_EFFORT_LEVEL": "medium"}):
-            output = self.output("--stage", "plan", "--set", "work.model=haiku", "--set", "reviews.effort=high")
-        self.assertEqual(output[1:], [
-            "- plan work: model `haiku`",
-            "- plan reviews: none",
-            "Note: CLAUDE_CODE_EFFORT_LEVEL wins over `plan.reviews.effort=high`.",
-        ])
+    # MARK: - Levels
 
-    # MARK: - Unusable values
-
-    def test_unknown_values_are_passed_on(self):
-        self.configure({"plan": {"work": {"effort": "foo"}}, "foo": {}})
-        self.assertIn("- plan work: model `sonet`, effort `foo`", self.output("--keep", "--set", "plan.work.model=sonet"))
-        self.assertEqual(self.kept(), {"plan": {"work": {"model": "sonet"}}})
-
-    def test_missing_configuration(self):
-        os.remove(self.configuration)
-        self.assertIn("- plan work: effort `high`", self.output("--keep", "--set", "plan.work.effort=high"))
-
-    def test_nothing_is_kept_when_a_value_cannot_be_read(self):
-        with self.assertRaises(ValueError):
-            self.output("--keep", "--set", "task.work.model=haiku", "--set", "plan.work.model")
-        self.assertIsNone(self.kept())
-
-    def test_set_without_keep_needs_one_stage(self):
-        for stages in ([], ["--stage", "plan", "--stage", "task"]):
-            with self.subTest(stages=stages), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
-                self.output(*stages, "--set", "work.model=haiku")
-
-    # MARK: - Script
-
-    def test_script_reads_the_configuration_of_its_checkout(self):
+    def test_script_reads_the_level_of_its_checkout(self):
         """Through a link, as in `.claude/skills/` of a project."""
-        checkout = os.path.join(self.root, "checkout")
-        script = os.path.join(checkout, "agents", "skills", "snap-pipeline-stage", "scripts", "step-values.py")
-        with open(SCRIPT) as file:
-            self.write(script, file.read())
-        configuration = os.path.join(checkout, "agents", "workflow", "pipeline", "step-values.json")
+        script = os.path.join(self.root, "checkout", "agents", "skills", "snap-pipeline-stage", "scripts", "step-values.py")
+        os.makedirs(os.path.dirname(script))
+        shutil.copy(SCRIPT, script)
         link = os.path.join(self.root, "link")
         os.symlink(os.path.dirname(script), link)
-
-        self.write(configuration, {"plan": {"work": {"effort": "high"}}})
-        result = subprocess.run([sys.executable, os.path.join(link, "step-values.py"), self.item], capture_output=True, text=True)
+        self.write(os.path.join(self.root, "checkout", "agents", "workflow", "pipeline", "levels", "standard.json"), self.level("linked", 1))
+        result = subprocess.run([sys.executable, os.path.join(link, "step-values.py"), self.item, "plan"], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0)
-        self.assertIn("- plan work: effort `high`", result.stdout)
+        self.assertIn("Level: `linked`", result.stdout)
 
-    def test_committed_configuration_can_be_read(self):
-        with mock.patch.object(step_values, "CONFIGURATION", os.path.join(os.path.dirname(SCRIPT), "..", "..", "..", "workflow", "pipeline", "step-values.json")):
-            self.output()
+    def test_committed_levels(self):
+        paths = glob.glob(os.path.join(LEVELS, "*.json"))
+        self.assertIn("standard.json", map(os.path.basename, paths))
+        for path in paths:
+            with self.subTest(path=path), open(path) as file:
+                level = json.load(file)
+                self.assertEqual(level["name"] + ".json", os.path.basename(path))
+                self.assertTrue(level["when"].strip())
+                self.assertEqual(set(level), {"name", "when", *STAGES})
+                for stage in STAGES:
+                    self.assertEqual(set(level[stage]), {*KINDS, "iterations"})
+                    self.assertGreaterEqual(level[stage]["iterations"], 1)
+                    for kind in KINDS:
+                        values = level[stage][kind]
+                        self.assertEqual(set(values), {"model", "effort"})
+                        self.assertIn(values["model"], ("sonnet", "opus", "haiku", "fable"))
+                        self.assertIn(values["effort"], ("low", "medium", "high", "xhigh", "max"))
 
 
 if __name__ == "__main__":
