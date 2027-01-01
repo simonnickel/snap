@@ -45,6 +45,7 @@ What a review checks in the result of every stage, in addition to the review cri
 - **Open question**: the document has an open question, other than one the item exists to answer.
 - **Contradicts earlier stage**: the result of the stage contradicts the documents of earlier stages, and no decision records why.
 - **Missing decision**: a decision worth recording, as described in [recording-decisions.md](../recording-decisions.md), is missing from `## Decisions`.
+- **Unneeded decision**: a recorded decision is not worth recording, or it answers a question the stage does not need.
 - **Weak reason**: the reason of a recorded decision does not hold.
 
 ## Documents
