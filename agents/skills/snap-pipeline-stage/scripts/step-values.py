@@ -6,7 +6,7 @@ Usage: step-values.py <item-folder> <stage>
 Run by the skill snap-pipeline-stage. Changes nothing. The values are those of the step-values.json in the item's folder,
 also after the folder moved to done/, or of the level standard without one, as described in
 snap/agents/workflow/pipeline/step-values.md. The level is read from the checkout of this script. The models and the
-efforts are not checked, since a step runs without a value that cannot be used.
+efforts are not checked, since starting a subagent fails for one that does not exist.
 """
 
 import argparse
@@ -17,12 +17,10 @@ import sys
 STAGES = ["task", "plan", "execution", "handover"]
 KINDS = ["work", "reviews"]
 NAMES = ["model", "effort"]
-EFFORTS = ["low", "medium", "high", "xhigh", "max"]
 # The values of the environment variables that Claude Code accepts, ignoring case, as tried out with version 2.1.358.
 ACCEPTED = {
     "CLAUDE_CODE_SUBAGENT_MODEL_FORCE": ["1", "true", "yes", "on"],
-    "CLAUDE_CODE_EFFORT_LEVEL": EFFORTS + ["auto", "unset"],
-    "CLAUDE_CODE_SUBAGENT_EFFORT": EFFORTS,
+    "CLAUDE_CODE_EFFORT_LEVEL": ["low", "medium", "high", "xhigh", "max", "auto", "unset"],
 }
 FILE_NAME = "step-values.json"
 # Applies to an item without a file.
@@ -38,15 +36,10 @@ def values_path(folder):
 
 # MARK: - Parameters
 
-def has_effect(variable):
-    """Whether an environment variable has a value Claude Code accepts. It ignores any other one."""
-    return os.environ.get(variable, "").strip().lower() in ACCEPTED[variable]
-
-
 def winning_variable(name):
-    """The environment variable of Claude Code that wins over a parameter, if it has an effect."""
+    """The environment variable of Claude Code that wins over a parameter, if it has a value Claude Code accepts."""
     variable = {"model": "CLAUDE_CODE_SUBAGENT_MODEL_FORCE", "effort": "CLAUDE_CODE_EFFORT_LEVEL"}[name]
-    return variable if has_effect(variable) else None
+    return variable if os.environ.get(variable, "").strip().lower() in ACCEPTED[variable] else None
 
 
 def print_parameters(stage, values):
@@ -55,15 +48,11 @@ def print_parameters(stage, values):
     for kind in KINDS:
         parameters = {}
         for name in NAMES:
-            value, variable = values.get(kind, {}).get(name), winning_variable(name)
-            if value and variable:
+            value, variable = values[kind][name], winning_variable(name)
+            if variable:
                 notes.append(f"Note: {variable} wins over the {name} `{value}` of {stage} {kind}.")
-            elif value:
+            else:
                 parameters[name] = value
-        # Claude Code gives a subagent on another model the default effort of that model, not the one of the session.
-        if "model" in parameters and "effort" not in parameters and not winning_variable("effort") \
-                and not has_effect("CLAUDE_CODE_SUBAGENT_EFFORT") and os.environ.get("CLAUDE_EFFORT"):
-            parameters["effort"] = os.environ["CLAUDE_EFFORT"]
         print(f"- {stage} {kind}: " + (", ".join(f"{name} `{value}`" for name, value in parameters.items()) or "none"))
     for note in notes:
         print(note)

@@ -33,8 +33,7 @@ How the limit of review iterations and the model and the effort of the subagents
 - Start each subagent with exactly the parameters listed for its kind of step:
   - **Work**: the subagent that makes the stage and a fresh one that replaces it.
   - **Reviews**: the subagent of each review.
-- If a subagent cannot be started with its parameters, start it without them.
-- If the script fails, such as for a file with a mistake, end the stage and the run it belongs to, and report its message.
+- If the script fails, such as for a file with a mistake, or a subagent cannot be started with its parameters, end the stage and the run it belongs to, and report the message.
 
 ## Phase 1: Make
 

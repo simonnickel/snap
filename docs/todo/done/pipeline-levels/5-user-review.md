@@ -130,6 +130,19 @@
 - **Doubt**: It affects only files edited by hand, and a run can be resumed once the file is fixed.
 - **Resolution**: Rejected, since the check adds code for a rare mistake, and copying a level, as `step-values.md` describes, already leads to a complete file.
 
+## Review 5
+
+- **Source**: user, in the pull request
+- **Found**: 1
+
+### 5.1 A step without a value falls back to the model of the session
+
+- **Kind**: overcomplicated
+- **Location**: `## Limits` of `agents/workflow/pipeline/step-values.md` and the files in `agents/workflow/pipeline/levels/`
+- **Problem**: A level leaves out most models and efforts, so what a step runs with depends on the session. This needs several limits and a rule in the script for the effort of a step on another model.
+- **Suggestion**: Require every value in a level.
+- **Resolution**: Fixed as suggested, see the decision "Can a level leave out a value?". It replaces the fixes of 2.2 and 4.4.
+
 ## Decisions
 
 ### How does an item get values that no level has?
@@ -154,6 +167,18 @@
   - B: End the run with a message.
 - **Choice**: B
 - **Reason**: With A, a whole run can spend its cost on values the user did not choose, and it needs rules for what applies instead and when to report it. With B, the user fixes the mistake and starts or resumes the run. The reason of the plan for A no longer holds: an item has a copy of its level, so it can still be resumed after the level was renamed.
+
+### Can a level leave out a value?
+
+- **Source**: user
+- **Overrides**:
+  - The requirement in [1-task.md](../step-model-effort/1-task.md) of `step-model-effort` that a value that is not set follows the main session, and the decision "Which effort applies to a step on another model without an effort of its own?" in its [2-plan.md](../step-model-effort/2-plan.md).
+  - The decision "What happens with a value that cannot be used?" in [5-user-review.md](../step-model-effort/5-user-review.md) of `step-model-effort`, for a model or an effort that does not exist.
+- **Options**:
+  - A: Yes, the step then follows the main session.
+  - B: No, and a step whose values cannot be used ends the run.
+- **Choice**: B
+- **Reason**: The file of an item shows what every step runs with, whichever session starts the run. `opus` with `medium` is what the recorded runs and most experiments used. Other values need a level or a file of the item, also in an experiment.
 
 ### Where is the level of a run recorded?
 

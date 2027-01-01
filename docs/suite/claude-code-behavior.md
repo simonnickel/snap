@@ -23,14 +23,12 @@ What the agent setup in [agent-setup.md](agent-setup.md) relies on, tested with 
 
 What the pipeline relies on to set the [model and effort of its steps](../../agents/workflow/pipeline/step-values.md), tested with version 2.1.358 in headless sessions:
 
-- The Agent tool takes the parameters `model`, one of `sonnet`, `opus`, `haiku` and `fable`, and `effort`. Another model fails before the subagent starts.
+- The Agent tool takes the parameters `model`, one of `sonnet`, `opus`, `haiku` and `fable`, and `effort`, one of `low`, `medium`, `high`, `xhigh` and `max`. Another value fails before the subagent starts.
 - A subagent without parameters runs with the model and the effort of the session. One on another model without an `effort` runs with the default effort of that model, not with the one of the session.
 - A family name selects the version of the session when the session runs on a model of the same family.
 - A subagent that another subagent starts without parameters runs with the model and the effort of that one.
 - A subagent continued with a message keeps its model and effort.
 - A model that `availableModels` blocks and an effort above `maxEffortLevel` are replaced without a message. The assistant entries of the subagent's transcript, `~/.claude/projects/<project>/<session>/subagents/agent-<agent-id>.jsonl`, hold what it ran with as `message.model` and `effort`.
 - With `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, the Agent tool has no parameter `model`. With `CLAUDE_CODE_EFFORT_LEVEL`, it has no parameter `effort`.
-- A variable has no effect with a value that Claude Code does not accept. Regardless of case and surrounding spaces, it accepts `1`, `true`, `yes` and `on` for `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, the efforts, `auto` and `unset` for `CLAUDE_CODE_EFFORT_LEVEL` and the efforts for `CLAUDE_CODE_SUBAGENT_EFFORT`.
-- `CLAUDE_CODE_SUBAGENT_MODEL` applies to a subagent without the parameter `model`.
-- `CLAUDE_CODE_SUBAGENT_EFFORT` applies to a subagent without the parameter `effort`, also to one with a `model`.
-- `CLAUDE_EFFORT` holds the effort of the session in a Bash command. According to the documentation, it is not set when the model of the session has no effort.
+- A variable has no effect with a value that Claude Code does not accept. Regardless of case and surrounding spaces, it accepts `1`, `true`, `yes` and `on` for `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` and the efforts, `auto` and `unset` for `CLAUDE_CODE_EFFORT_LEVEL`.
+- `CLAUDE_CODE_SUBAGENT_MODEL` and `CLAUDE_CODE_SUBAGENT_EFFORT` apply only to a subagent without the parameter `model` or `effort`.

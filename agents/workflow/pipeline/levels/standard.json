@@ -1,8 +1,24 @@
 {
     "name": "standard",
     "when": "For most items.",
-    "task": { "iterations": 1 },
-    "plan": { "iterations": 2 },
-    "execution": { "iterations": 3 },
-    "handover": { "iterations": 1, "work": { "model": "sonnet" }, "reviews": { "model": "sonnet" } }
+    "task": {
+        "work": { "model": "opus", "effort": "medium" },
+        "reviews": { "model": "opus", "effort": "medium" },
+        "iterations": 1
+    },
+    "plan": {
+        "work": { "model": "opus", "effort": "medium" },
+        "reviews": { "model": "opus", "effort": "medium" },
+        "iterations": 2
+    },
+    "execution": {
+        "work": { "model": "opus", "effort": "medium" },
+        "reviews": { "model": "opus", "effort": "medium" },
+        "iterations": 3
+    },
+    "handover": {
+        "work": { "model": "sonnet", "effort": "medium" },
+        "reviews": { "model": "sonnet", "effort": "medium" },
+        "iterations": 1
+    }
 }
