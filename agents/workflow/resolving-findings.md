@@ -9,6 +9,7 @@ Form your own judgment on each finding before acting on it:
 - Check against the source whether the problem holds.
 - Decide whether fixing it makes the subject better, and whether the doubt of the finding holds.
 - Treat the suggestion as one way to fix it, not as the answer.
+- Before fixing it with another rule or special case, look for a simpler design in which the problem does not occur.
 
 ## Resolve
 
