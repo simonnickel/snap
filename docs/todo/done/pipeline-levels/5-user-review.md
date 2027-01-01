@@ -51,7 +51,7 @@
 - **Location**: `agents/workflow/pipeline/step-values.md`, `agents/skills/snap-pipeline-stage/scripts/step-values.py`, `--set` of the pipeline skills and **Configuration** in `metrics.md`
 - **Problem**: A value can come from a `--set` of a stage, an override of the item, its level or the main session. This needs an order, the value `session` to take back a value of the level, and a rule for each value that cannot be used. Most of the script and its documentation only serve this.
 - **Suggestion**: Keep one complete file in the item's folder, without overrides.
-- **Resolution**: Fixed as suggested, see the decision "How does an item get values that no level has?". The trial runs in `3-execution.md` used the earlier version, and no run has used this one yet.
+- **Resolution**: Fixed as suggested, see the decision "How does an item get values that no level has?". The trial runs in `3-execution.md` used the earlier version. Those of the final one are in [Trial runs](#trial-runs).
 
 ### 2.2 The file of a level lists values it does not set
 
@@ -175,6 +175,15 @@
 - **Problem**: It does not name the level, which the file is about, and uses "effort" both for the whole run and for the parameter of a subagent.
 - **Suggestion**: Reword it.
 - **Resolution**: Fixed by starting with the level and what it sets.
+
+## Trial runs
+
+Done with the version after Review 5 and the item of the trial runs in [3-execution.md](3-execution.md), in clones that had the skills of SNAP but did not load its instructions:
+
+- **Interactive run without `--level`**: passed. It asked for the mode and the level together once the branch was set up, and wrote `basic` to the item's folder. Interrupted in the Plan stage and resumed from the main worktree, it did not ask for the level again. It reached the handover for 3.14 USD, each step ran with the values of `basic`, and no stage had a second full review.
+- **`--level extended` in a session on Sonnet**: passed. The first step was started on `opus` with `high`.
+- **A level or a model that does not exist**: passed. Both runs ended before the first stage and named the mistake.
+- **Headless run without `--level`**: passed on Opus, which used `standard` in both runs. On Sonnet, both runs ended with a question instead. The pipeline did the same before this item, and giving `--level` and `--autonomous` avoids it.
 
 ## Decisions
 
