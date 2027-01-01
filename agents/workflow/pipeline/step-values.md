@@ -27,6 +27,7 @@ The stages of an item read their values from `step-values.json` in the item's fo
 ## Limits
 
 - A step runs without its model and effort when one of them cannot be used, such as a misspelled model, and the run reports it.
+- A misspelled `work`, `reviews`, `model` or `effort` in the file of an item counts as not set, without a message.
 - The model and the effort of a level do not depend on those of the session:
   - `extended` raises the effort of Plan and Execution only in a session with an effort below `high`. At `high`, it is the same as `standard`, and above, it lowers the effort.
   - In a session on a cheaper model than Sonnet, the Handover gets more expensive with every level.

@@ -86,7 +86,7 @@
 ## Review 4
 
 - **Source**: the agent, asked by the user to review the changes of the user review
-- **Found**: 3
+- **Found**: 4
 
 ### 4.1 A resumed run can lose its level
 
@@ -111,6 +111,14 @@
 - **Problem**: The plan chose to continue without a level that does not exist, and gave reasons. The decision on the file of an item overrides it without saying why ending the run is better.
 - **Suggestion**: Record a decision of its own.
 - **Resolution**: Fixed as suggested, see the decision "What happens with a level or a file that cannot be used?".
+
+### 4.4 A misspelled key is ignored without a message
+
+- **Kind**: missing
+- **Location**: `## Limits` of `agents/workflow/pipeline/step-values.md`
+- **Problem**: With a key such as `efort` in the file of an item, the step uses the effort of the main session. Nothing marks it as a mistake, and the documentation does not mention it.
+- **Suggestion**: State it as a limit.
+- **Resolution**: Fixed as suggested. The levels do not need it, since `step-values-test.py` checks their keys.
 
 ## Decisions
 
