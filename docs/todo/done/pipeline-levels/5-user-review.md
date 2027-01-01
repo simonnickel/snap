@@ -133,7 +133,7 @@
 ## Review 5
 
 - **Source**: user, in the pull request
-- **Found**: 2
+- **Found**: 3
 
 ### 5.1 A step without a value falls back to the model of the session
 
@@ -150,6 +150,14 @@
 - **Problem**: The level is chosen before the run works in the worktree, and its file is written after it, in a step that says only when not to copy it. It leaves open whether an existing file is replaced and when `standard` is written.
 - **Suggestion**: Choose the level and write the file in one step, after the worktree is set up.
 - **Resolution**: Fixed as suggested, together with the mode, so the user is still asked only once, as in 1.1. This replaces the fix of 4.1, since the run looks for the file in its worktree anyway. A run with a level that does not exist ends after its branch is set up.
+
+### 5.3 The section on the values of an item repeats the skills
+
+- **Kind**: redundant
+- **Location**: `## Values of an item` of `agents/workflow/pipeline/step-values.md` and `## Level` of `agents/skills/snap-pipeline/SKILL.md`
+- **Problem**: The section describes `--level`, when a file is replaced and what ends a run, which `snap-pipeline` and `snap-pipeline-stage` define. That the stages only use the file is hard to see. `## Level` only refers to `step-values.md`.
+- **Suggestion**: Reduce the section to using the file.
+- **Resolution**: Fixed as suggested. The section stays in this file, since a stage also reads the file without a run. The step that sets the level refers to it, in place of `## Level`.
 
 ## Decisions
 

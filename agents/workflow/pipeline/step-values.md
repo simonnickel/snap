@@ -17,12 +17,8 @@ To change a level, edit its file. To add one, add a file. Both apply to every pr
 
 ## Values of an item
 
-The stages of an item read their values from `step-values.json` in the item's folder, which is a complete level. Without the file, they use `standard`.
-
-- **From a level**: `snap-pipeline` copies the level given with `--level`, such as `--level basic`, or the one the user chooses. For a resumed run, another `--level` replaces the file for the remaining stages.
-- **Of its own**: copy a level into the item's folder as `step-values.json`, then change its values and its `name`. A run without `--level` uses this file, and so does a single stage.
-
-A value that is missing or does not exist, such as a misspelled model, ends the run once a step needs it.
+- Each stage reads its values from `step-values.json` in the item's folder, or from `standard` if there is no file.
+- A run creates the file as a copy of its level. For other values, edit it or create it before the run, and change its `name`.
 
 ## Claude Code
 

@@ -13,10 +13,6 @@ The mode sets where the user approves:
 - **Step by step**: the user approves the result of each stage before the next stage starts, or sends it back with feedback.
 - **Autonomous**: the user approves no stage. Recommended for an approved and committed task.
 
-## Level
-
-The level sets how much effort the run puts into the item, as described in `snap/agents/workflow/pipeline/step-values.md`.
-
 ## Phase 1: Start
 
 - Take the item from the arguments:
@@ -29,7 +25,7 @@ The level sets how much effort the run puts into the item, as described in `snap
 - Work in the worktree for the rest of the run.
 - Determine the mode and the level. Ask the user for each one that is not set, both in one step:
   - **Mode**: given with `--autonomous`. A run that cannot ask, such as a headless one, uses the autonomous mode.
-  - **Level**: the `step-values.json` in the item's folder, which is all the stages read. Write it as a copy of a file in `snap/agents/workflow/pipeline/levels/`:
+  - **Level**: the `step-values.json` in the item's folder, as described in `snap/agents/workflow/pipeline/step-values.md`. Write it as a copy of a file in `snap/agents/workflow/pipeline/levels/`:
     - With `--level`, copy the given level, also over an existing file. If the level does not exist, end the run and name the existing ones.
     - Otherwise, if there is no file, copy the level the user chooses, showing each one with its `when`. A run that cannot ask copies `standard`.
 - For a new branch, write `metrics.md` in the item's folder with `scripts/metrics.py` of this skill, given the item's folder, the start commit of the item's branch and `--begin now`, so the work on the item before the run is left out.
