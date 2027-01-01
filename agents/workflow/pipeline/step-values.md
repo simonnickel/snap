@@ -9,9 +9,9 @@ A level is a file in [levels/](levels/), named after the level. It contains:
 - **`name`** — The name of the level, which shows where the values of an item come from.
 - **`when`** — When to choose the level, which a run shows when it asks.
 - For each stage:
-  - **`iterations`** — The most full reviews the stage gets, which is the limit of its refinement loop.
   - **`work`** — The `model` and the `effort` for making the stage and resolving findings.
   - **`reviews`** — The `model` and the `effort` for reviewing the stage and checking resolved findings.
+  - **`iterations`** — How many times, at most, the stage is reviewed and its findings are resolved.
 
 To change a level, edit its file. To add one, add a file. Both apply to every project, but not to an item that already has its own file. Afterward, run `step-values-test.py` next to the script of `snap-pipeline-stage`, which checks every level.
 

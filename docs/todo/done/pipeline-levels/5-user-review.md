@@ -133,7 +133,7 @@
 ## Review 5
 
 - **Source**: user, in the pull request
-- **Found**: 3
+- **Found**: 4
 
 ### 5.1 A step without a value falls back to the model of the session
 
@@ -158,6 +158,14 @@
 - **Problem**: The section describes `--level`, when a file is replaced and what ends a run, which `snap-pipeline` and `snap-pipeline-stage` define. That the stages only use the file is hard to see. `## Level` only refers to `step-values.md`.
 - **Suggestion**: Reduce the section to using the file.
 - **Resolution**: Fixed as suggested. The section stays in this file, since a stage also reads the file without a run. The step that sets the level refers to it, in place of `## Level`.
+
+### 5.4 The iterations come first and are hard to understand
+
+- **Kind**: wording
+- **Location**: `## Levels` of `agents/workflow/pipeline/step-values.md` and the files in `agents/workflow/pipeline/levels/`
+- **Problem**: The iterations stand before the work and the reviews they repeat, and "the most full reviews" can be misread.
+- **Suggestion**: Move them to the end and reword the sentence.
+- **Resolution**: Fixed as suggested. The fix of 5.1 already moved them in the files of the levels.
 
 ## Decisions
 
