@@ -86,7 +86,7 @@
 ## Review 4
 
 - **Source**: the agent, asked by the user to review the changes of the user review
-- **Found**: 2
+- **Found**: 3
 
 ### 4.1 A resumed run can lose its level
 
@@ -104,6 +104,14 @@
 - **Suggestion**: Test that the script fails for such a file.
 - **Resolution**: Rejected, since the script has no logic of its own for it. Python fails on such a file by itself.
 
+### 4.3 No decision records that a run ends for a level or a file that cannot be used
+
+- **Kind**: missing decision
+- **Location**: `## Decisions`
+- **Problem**: The plan chose to continue without a level that does not exist, and gave reasons. The decision on the file of an item overrides it without saying why ending the run is better.
+- **Suggestion**: Record a decision of its own.
+- **Resolution**: Fixed as suggested, see the decision "What happens with a level or a file that cannot be used?".
+
 ## Decisions
 
 ### How does an item get values that no level has?
@@ -111,14 +119,23 @@
 - **Source**: user
 - **Overrides**:
   - The requirement in [1-task.md](1-task.md) that a `--set` wins over the level.
-  - The decisions in [2-plan.md](2-plan.md) on where the level of an item is kept, on `--set` and on a level that does not exist.
-  - Both decisions in [3-execution.md](3-execution.md).
+  - The decisions in [2-plan.md](2-plan.md) on where the level of an item is kept and on `--set`.
   - The decision "Can a run override single values?" in [1-task.md](../step-model-effort/1-task.md) and "Does a `--set` name the stage?" in [5-user-review.md](../step-model-effort/5-user-review.md) of `step-model-effort`.
 - **Options**:
   - A: With `--set` for single values, which are merged with the level.
   - B: With a complete file in the item's folder. A level is copied there as well, so there is nothing to merge.
 - **Choice**: B
 - **Reason**: The stages read a single file, which shows everything the item uses. A needs an order of values and rules for each one that cannot be used. Trying a value still does not change the configuration of other runs, but it takes editing a file instead of an argument.
+
+### What happens with a level or a file that cannot be used?
+
+- **Source**: user
+- **Overrides**: the decision "What happens with a level that does not exist?" in [2-plan.md](2-plan.md) and both decisions in [3-execution.md](3-execution.md).
+- **Options**:
+  - A: Continue with `standard` and report it.
+  - B: End the run with a message.
+- **Choice**: B
+- **Reason**: With A, a whole run can spend its cost on values the user did not choose, and it needs rules for what applies instead and when to report it. With B, the user fixes the mistake and starts or resumes the run. The reason of the plan for A no longer holds: an item has a copy of its level, so it can still be resumed after the level was renamed.
 
 ### Where is the level of a run recorded?
 
