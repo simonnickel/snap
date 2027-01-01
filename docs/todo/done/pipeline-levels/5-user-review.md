@@ -86,7 +86,8 @@
 ## Review 4
 
 - **Source**: the agent, asked by the user to review the changes of the user review
-- **Found**: 4
+- **Found**: 5
+- **Resolved**: A resumed run looks for its level in its worktree. The decision to end a run for wrong input is recorded, and a limit is documented.
 
 ### 4.1 A resumed run can lose its level
 
@@ -119,6 +120,15 @@
 - **Problem**: With a key such as `efort` in the file of an item, the step uses the effort of the main session. Nothing marks it as a mistake, and the documentation does not mention it.
 - **Suggestion**: State it as a limit.
 - **Resolution**: Fixed as suggested. The levels do not need it, since `step-values-test.py` checks their keys.
+
+### 4.5 The message for a file with a mistake is hard to understand
+
+- **Kind**: correctness
+- **Location**: `run` in `agents/skills/snap-pipeline-stage/scripts/step-values.py`
+- **Problem**: For a missing stage in the file of an item, the message is a Python error such as `KeyError: 'execution'`, without the path of the file. It appears only once the run reaches the stage.
+- **Suggestion**: Check the whole file before the first step and name the file and the mistake.
+- **Doubt**: It affects only files edited by hand, and a run can be resumed once the file is fixed.
+- **Resolution**: Rejected, since the check adds code for a rare mistake, and copying a level, as `step-values.md` describes, already leads to a complete file.
 
 ## Decisions
 
