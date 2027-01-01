@@ -1,6 +1,6 @@
 # Levels and Step Values
 
-How much effort a pipeline run puts into an item: the limit of review iterations of each stage, and the model and the effort its subagents run with.
+A level sets how thoroughly a pipeline run works on an item: the model and the effort of each step, and how often each stage is reviewed at most.
 
 ## Levels
 

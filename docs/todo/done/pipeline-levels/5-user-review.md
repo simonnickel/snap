@@ -133,7 +133,8 @@
 ## Review 5
 
 - **Source**: user, in the pull request
-- **Found**: 4
+- **Found**: 5
+- **Resolved**: A level sets every model and effort, so nothing follows the session anymore. A run chooses its level and writes the file of the item in one step. `step-values.md` is shorter and has a section on Claude Code instead of the limits.
 
 ### 5.1 A step without a value falls back to the model of the session
 
@@ -166,6 +167,14 @@
 - **Problem**: The iterations stand before the work and the reviews they repeat, and "the most full reviews" can be misread.
 - **Suggestion**: Move them to the end and reword the sentence.
 - **Resolution**: Fixed as suggested. The fix of 5.1 already moved them in the files of the levels.
+
+### 5.5 The introduction is hard to read
+
+- **Kind**: wording
+- **Location**: the introduction of `agents/workflow/pipeline/step-values.md`
+- **Problem**: It does not name the level, which the file is about, and uses "effort" both for the whole run and for the parameter of a subagent.
+- **Suggestion**: Reword it.
+- **Resolution**: Fixed by starting with the level and what it sets.
 
 ## Decisions
 
