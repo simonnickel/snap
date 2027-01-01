@@ -1,7 +1,7 @@
 ---
 name: snap-pipeline-stage
 description: Take an item of the TODO list of the current project through one stage of the pipeline. Produces the stage's output in a subagent, refines it with reviews and lets the user approve it. Use for requests to run one stage of the pipeline on an item. Not for discussing or drafting the document of a stage in the conversation.
-argument-hint: <stage> [item-id] [idea | task description] [start-commit] [--autonomous] [--set <work|reviews>.<model|effort>=<value> ...]
+argument-hint: <stage> [item-id] [idea | task description] [start-commit] [--autonomous]
 ---
 
 The stages are described in `snap/agents/workflow/pipeline/pipeline-overview.md` and the definition of each stage in `snap/agents/workflow/pipeline/stages/`. This skill defines how one stage is run on an item.
@@ -29,13 +29,12 @@ The stages are described in `snap/agents/workflow/pipeline/pipeline-overview.md`
 
 How the limit of review iterations and the model and the effort of the subagents are set is described in `snap/agents/workflow/pipeline/step-values.md`.
 
-- Before the first step, get the limit and the parameters of the stage with `scripts/step-values.py` of this skill, given the item's folder, `--stage` with the stage and each `--set` of the arguments.
-- Report each note the script prints right away, before the first step, such as a `--set` that was left out.
+- Before the first step, get the limit and the parameters of the stage with `scripts/step-values.py` of this skill, given the item's folder and the stage.
 - Start each subagent with exactly the parameters listed for its kind of step:
   - **Work**: the subagent that makes the stage and a fresh one that replaces it.
   - **Reviews**: the subagent of each review.
 - If a subagent cannot be started with its parameters, start it without them.
-- If the script fails, start the subagents without parameters and use the default limit of `snap-refinement-loop`.
+- If the script fails, such as for a file with a mistake, end the stage and the run it belongs to, and report its message.
 
 ## Phase 1: Make
 
@@ -60,7 +59,7 @@ How the limit of review iterations and the model and the effort of the subagents
 
 ## Phase 4: Report
 
-- Report the notes of the script, the open findings, whether the loop reached its limit and the model and the effort the subagents were started with.
+- Report the open findings, whether the loop reached its limit and the model and the effort the subagents were started with.
 
 ## Constraints
 

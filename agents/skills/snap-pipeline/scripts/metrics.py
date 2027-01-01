@@ -4,7 +4,7 @@
 Usage: metrics.py <item-folder> [--start <commit>] [--begin <time>] [--session <id> ...] [--end <time>]
 
 The start commit of the item's branch is needed for the size of the change. The sessions, the start commit, the
-begin and the end of the run, the commit of the pipeline and the configurations of the run are kept in metrics.md, so a
+begin and the end of the run, the commit of the pipeline and the levels of the run are kept in metrics.md, so a
 later call or a resumed run can leave them out. Without `--session`, the sessions are the recorded ones and
 $CLAUDE_CODE_SESSION_ID. The file is regenerated as a whole on every call.
 
@@ -31,8 +31,6 @@ import sys
 from datetime import datetime
 
 STAGES = ["Task", "Plan", "Execution", "Handover"]
-# Stands for the level of an item that has none, such as one from before the levels existed.
-NO_LEVEL = "no level"
 # The main session is listed like a stage, after the stages, since its turns are not split between them.
 MAIN = "Main session"
 DOCUMENTS = {"Task": "1-task.md", "Plan": "2-plan.md", "Execution": "3-execution.md", "Handover": "4-handover.md"}
@@ -450,24 +448,13 @@ def pipeline_commit(folder=os.path.dirname(os.path.realpath(__file__))):
     return subprocess.run(["git", "-C", folder, "log", "-1", "--format=%h", "--", *INSTRUCTIONS], capture_output=True, text=True).stdout.strip() or None
 
 
-def configuration(folder):
-    """The level and the overrides kept with the item, written like the arguments of a run. The overrides have a fixed
-    order, so equal configurations read the same. None if the file cannot be read."""
+def level_name(folder):
+    """The name of the level in the item's folder, if there is one."""
     path = os.path.join(folder, "step-values.json")
     if not os.path.exists(path):
-        return NO_LEVEL
-    try:
-        with open(path, encoding="utf-8") as file:
-            item = json.load(file)
-        parts = [item.get("level", NO_LEVEL)]
-        for stage, kind, name in itertools.product(map(str.lower, STAGES), ("work", "reviews"), ("model", "effort")):
-            value = item.get(stage, {}).get(kind, {}).get(name)
-            if value is not None:
-                parts.append(f"--set {stage}.{kind}.{name}={value}")
-        return " ".join(parts)
-    except (OSError, ValueError, AttributeError, TypeError):
-        WARNINGS.append(f"`{path}` cannot be read, so the current configuration is left out")
         return None
+    with open(path, encoding="utf-8") as file:
+        return json.load(file)["name"]
 
 
 def counts(values):
@@ -546,7 +533,7 @@ def is_new_document(folder, start, document):
         for path in paths)
 
 
-def render(item, sessions, start, begin, end, steps, folder, pipeline=None, configurations=()):
+def render(item, sessions, start, begin, end, steps, folder, pipeline=None, levels=()):
     stages = sorted({step["stage"] for step in steps} | {stage for stage in DOCUMENTS if is_new_document(folder, start, DOCUMENTS[stage])}, key=stage_index)
     findings = {stage: document_findings(folder, stage) for stage in DOCUMENTS if stage in stages}
     usages, total = {}, new_usage()
@@ -579,7 +566,7 @@ def render(item, sessions, start, begin, end, steps, folder, pipeline=None, conf
         f"- **Commits**: {commit_count(folder, start)}",
         f"- **Pipeline**: `{pipeline}`, the latest change of the pipeline, its skills or the conventions in `snap/` at the start" if pipeline else "- **Pipeline**: –",
         f"- **Claude Code**: {', '.join(sorted(total['versions'])) or '–'}",
-        "- **Configuration**: " + (", ".join(f"`{value}`" for value in configurations) or "–"),
+        "- **Level**: " + (", ".join(f"`{name}`" for name in levels) or "–"),
         "",
         "## Summary",
         "",
@@ -723,11 +710,11 @@ def main():
     pipeline = next(iter(recorded(output, "Pipeline")), None)
     if arguments.begin == "now" or not os.path.exists(output):
         pipeline = pipeline_commit()
-    # A resumed run can change the level or an override. Each configuration is listed, so the run is recognizable as a mix.
-    configurations = [] if arguments.begin == "now" else recorded(output, "Configuration")
-    current = configuration(folder)
-    if current and configurations[-1:] != [current]:
-        configurations.append(current)
+    # A resumed run can change the level. Each one is listed, so the run is recognizable as a mix.
+    levels = [] if arguments.begin == "now" else recorded(output, "Level")
+    level = level_name(folder)
+    if level and levels[-1:] != [level]:
+        levels.append(level)
     calling = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
     start = arguments.start or next(iter(recorded(output, "Start commit")), None)
     # `--session` names the sessions of the run, such as to regenerate the file from another session. Without it, the
@@ -754,7 +741,7 @@ def main():
     if end is None:
         end = max((interval[1] for step in steps if step["stage"] == MAIN for interval in step["usage"]["intervals"]), default=None)
     # Rendered before the file is opened, since opening it clears the recorded sessions and start commit.
-    content = render(item, sessions, start, begin, end, steps, folder, pipeline, configurations)
+    content = render(item, sessions, start, begin, end, steps, folder, pipeline, levels)
     with open(output, "w") as file:
         file.write(content)
     print(f"Wrote {output}: {len(steps)} steps from {len(sessions)} session(s).")

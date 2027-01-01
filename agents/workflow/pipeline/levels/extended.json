@@ -1,23 +1,8 @@
 {
+    "name": "extended",
     "when": "For an item where quality matters more than cost. Like `standard`, with the effort `high` for Plan and Execution.",
-    "task": {
-        "iterations": 1,
-        "work": { "model": null, "effort": null },
-        "reviews": { "model": null, "effort": null }
-    },
-    "plan": {
-        "iterations": 2,
-        "work": { "model": null, "effort": "high" },
-        "reviews": { "model": null, "effort": "high" }
-    },
-    "execution": {
-        "iterations": 3,
-        "work": { "model": null, "effort": "high" },
-        "reviews": { "model": null, "effort": "high" }
-    },
-    "handover": {
-        "iterations": 1,
-        "work": { "model": "sonnet", "effort": null },
-        "reviews": { "model": "sonnet", "effort": null }
-    }
+    "task": { "iterations": 1 },
+    "plan": { "iterations": 2, "work": { "effort": "high" }, "reviews": { "effort": "high" } },
+    "execution": { "iterations": 3, "work": { "effort": "high" }, "reviews": { "effort": "high" } },
+    "handover": { "iterations": 1, "work": { "model": "sonnet" }, "reviews": { "model": "sonnet" } }
 }

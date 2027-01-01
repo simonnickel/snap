@@ -1,7 +1,7 @@
 ---
 name: snap-pipeline
 description: Take an item of the TODO list of the current project through the stages of the pipeline to the handover, with a subagent for each step of a stage. Starts from the item's task, or makes the task from an idea or a rough description. Use for requests to start a pipeline run on an item or idea of the TODO list. Not for discussing or drafting an item in the conversation.
-argument-hint: [item-id | idea | task description | criteria] [--level <name>] [--autonomous] [--set <stage>.<work|reviews>.<model|effort>=<value> ...]
+argument-hint: [item-id | idea | task description | criteria] [--level <name>] [--autonomous]
 ---
 
 The stages of the pipeline are described in `snap/agents/workflow/pipeline/pipeline-overview.md` and the definition of each stage in `snap/agents/workflow/pipeline/stages/`, the TODO list in `snap/docs/documentation.md`. This skill defines how a run takes an item through them.
@@ -25,14 +25,13 @@ The level sets how much effort the run puts into the item, as described in `snap
   - **Criteria or no input**: run `snap-pipeline-pick` with the criteria.
 - If a worktree already works on the item or idea, ask the user whether to continue there or to start a new branch.
 - For an idea or a rough task description, choose the id of the new item, as described in `snap/docs/documentation.md`.
-- Determine the mode and the level. Ask the user for each one that is not given, both in one step:
+- Determine the mode and the level. Ask the user for each one that is not set, both in one step:
   - **Mode**: given with `--autonomous`. A run that cannot ask, such as a headless one, uses the autonomous mode.
-  - **Level**: given with `--level`, or kept with the item from an earlier run, which `scripts/step-values.py` of `snap-pipeline-stage` prints, given the item's folder. A level that does not exist or whose file cannot be read counts as not given. To ask, show each level of `snap/agents/workflow/pipeline/levels/` with its `when`. A run that cannot ask uses `standard`.
+  - **Level**: given with `--level`, as the name of a file in `snap/agents/workflow/pipeline/levels/`. Without it, the `step-values.json` in the item's folder, if there is one. To ask, show each level with its `when`. A run that cannot ask uses `standard`. If the given level does not exist, end the run and name the existing ones.
 - For a new branch, set it up with `snap-pipeline-branch` in the main session, given the id of the item.
 - Work in the worktree for the rest of the run.
-- Keep the level, also `standard`, and the overrides with the same script, given the item's folder, `--keep`, the level with `--level` and each `--set` of the arguments. If the call fails, continue with what the script prints for the item without `--keep`, which is what the stages use.
-- Then write `metrics.md` in the item's folder with `scripts/metrics.py` of this skill, given the item's folder and the start commit of the item's branch, also for a resumed run, so it lists the level and the overrides even when the run is interrupted within a stage. Only for a new branch, add `--begin now`, so the work on the item before the run is left out.
-- Report right away, before the first stage starts, what could not be used: a level that counts as none, a call that failed and each note the script printed.
+- Unless the item keeps its own file, copy the file of the level into the item's folder as `step-values.json`, replacing an existing one.
+- Then write `metrics.md` in the item's folder with `scripts/metrics.py` of this skill, given the item's folder and the start commit of the item's branch, also for a resumed run, so it lists the level even when the run is interrupted within a stage. Only for a new branch, add `--begin now`, so the work on the item before the run is left out.
 
 ## Phase 2: Stages
 
@@ -47,7 +46,6 @@ Take the item through the stages in the order of `pipeline-overview.md`, up to t
 Report:
 
 - The item's branch and worktree.
-- What could not be used in Phase 1, if anything, since the user of a headless run may only see this report.
 - The text of `## Summary` in `4-handover.md`, and a link to the document.
 - The open findings of the Handover stage, which `4-handover.md` cannot list itself.
 - The learnings of `4-handover.md`, if any, for the user to decide.

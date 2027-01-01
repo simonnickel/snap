@@ -1,0 +1,87 @@
+# User Review: Pipeline Levels
+
+## Review 1
+
+- **Source**: the agent, asked by the user to review the full branch
+- **Found**: 4
+- **Resolved**: A run asks for the mode and the level together, before it sets up the branch. The handover names another outdated document. The fix of 1.4 was replaced by the one of 2.1.
+
+### 1.1 The level is asked only after the branch is set up
+
+- **Kind**: correctness
+- **Location**: `## Phase 1: Start` of `agents/skills/snap-pipeline/SKILL.md`
+- **Problem**: A run asks for the mode, sets up the branch and the worktree, and only then asks for the level. A user who answers the first question and leaves comes back to a run that is still waiting.
+- **Suggestion**: Determine the mode and the level in one step, before the branch is set up.
+- **Resolution**: Fixed as suggested. The level is a parameter of the run like the mode, so the section that explained it separately is shorter.
+
+### 1.2 No decision records that a run with `--autonomous` asks for the level
+
+- **Kind**: missing decision
+- **Location**: `## Decisions` of `2-plan.md`
+- **Problem**: A run with `--autonomous` and without `--level` stops to ask, which a user of the autonomous mode may not expect.
+- **Suggestion**: Record it as a decision.
+- **Doubt**: The task already requires a run to ask when no level is given.
+- **Resolution**: Rejected, since the task covers it.
+
+### 1.3 The handover misses an outdated document of `snap-experiments`
+
+- **Kind**: missing
+- **Location**: `## Checks for the user` of `4-handover.md`
+- **Problem**: `docs/benchmark.md` of `snap-experiments` groups its results by a level "Thorough", which does not exist. The handover names only `docs/questions.md`.
+- **Suggestion**: Add it to the checks.
+- **Resolution**: Fixed as suggested.
+
+### 1.4 Keeping the level and the overrides takes two calls
+
+- **Kind**: maintainability
+- **Location**: `## Phase 1: Start` of `agents/skills/snap-pipeline/SKILL.md` and `--keep` of `agents/skills/snap-pipeline-stage/scripts/step-values.py`
+- **Problem**: A level that cannot be used fails the whole call, so the skill needs a second one to not lose the overrides.
+- **Suggestion**: Leave out the level with a note, like an override that cannot be read, so one call is enough.
+- **Resolution**: Fixed as suggested. The fix of 2.1 removed `--keep` and the overrides, and this fix with them.
+
+## Review 2
+
+- **Source**: the user and the agent, asked by the user to look for ways to simplify the change
+- **Found**: 3
+- **Resolved**: An item has one complete file with its values, and `--set` is removed. This also removes the order of the values and most rules for values that cannot be used.
+
+### 2.1 Overriding single values is more complicated than needed
+
+- **Kind**: overcomplicated
+- **Location**: `agents/workflow/pipeline/step-values.md`, `agents/skills/snap-pipeline-stage/scripts/step-values.py`, `--set` of the pipeline skills and **Configuration** in `metrics.md`
+- **Problem**: A value can come from a `--set` of a stage, an override of the item, its level or the main session. This needs an order, the value `session` to take back a value of the level, and a rule for each value that cannot be used. Most of the script and its documentation only serve this.
+- **Suggestion**: Keep one complete file in the item's folder, without overrides.
+- **Resolution**: Fixed as suggested, see the decision "How does an item get values that no level has?". The trial runs in `3-execution.md` used the earlier version, and no run has used this one yet.
+
+### 2.2 The file of a level lists values it does not set
+
+- **Kind**: overcomplicated
+- **Location**: the files in `agents/workflow/pipeline/levels/`
+- **Problem**: Each file spells out every model and effort, most of them as `null`, which hides the few values that differ between the levels.
+- **Suggestion**: List only the values a level sets.
+- **Resolution**: Fixed as suggested.
+
+### 2.3 `metrics.md` lists every level of an item
+
+- **Kind**: overcomplicated
+- **Location**: `agents/skills/snap-pipeline/scripts/metrics.py`
+- **Problem**: The script reads the earlier levels back from `metrics.md` to list them, although a run rarely changes its level.
+- **Suggestion**: List only the latest level.
+- **Doubt**: The metrics cover all stages, also those that ran with an earlier level.
+- **Resolution**: Rejected, since the latest level alone would be wrong for the earlier stages.
+
+## Decisions
+
+### How does an item get values that no level has?
+
+- **Source**: user
+- **Overrides**:
+  - The requirements in [1-task.md](1-task.md) that a `--set` wins over the level and that `metrics.md` records the overrides.
+  - The decisions in [2-plan.md](2-plan.md) on where the level of an item is kept, on `--set`, on a level that does not exist and on what `metrics.md` shows.
+  - Both decisions in [3-execution.md](3-execution.md).
+  - The decision "Can a run override single values?" in [1-task.md](../step-model-effort/1-task.md) and "Does a `--set` name the stage?" in [5-user-review.md](../step-model-effort/5-user-review.md) of `step-model-effort`.
+- **Options**:
+  - A: With `--set` for single values, which are merged with the level.
+  - B: With a complete file in the item's folder. A level is copied there as well, so there is nothing to merge.
+- **Choice**: B
+- **Reason**: The stages read a single file, which shows everything the item uses. A needs an order of values and rules for each one that cannot be used. Trying a value still does not change the configuration of other runs, but it takes editing a file instead of an argument.
