@@ -13,18 +13,16 @@ Decides how the solution works, before it is built.
 ### Document
 
 - **`## Options`** (required)
-  - The different ways to reach the goal, each in a few sentences:
+  - The different ways to reach the goal, each with a letter and a name:
     - How it works.
     - Its advantages and disadvantages.
-    - How complex it is compared to the others.
-    - What makes it complex, such as a requirement.
-  - The chosen option and the reason for it.
+    - How complex it is and what makes it complex, such as a requirement.
 - **`## Overview`** (required)
   - How the chosen option behaves for the people who use it.
   - Its main parts and how they work together.
-- **`## Verification`** (required)
-  - What has to be true for the goal to be reached and the requirements to be met, one line each.
-  - How to check it is left to the later stages.
+- **`## Decisions`** (required)
+  - Which option the design uses, recorded like every other decision. It refers to `## Options` instead of repeating the options.
+  - The other decisions that shape the design.
 - **`## Out of scope`** (optional)
   - What the design leaves out on purpose, and why.
 
@@ -40,8 +38,8 @@ Decides how the solution works, before it is built.
 
 - **Unclear design**: the document leaves open how the solution behaves or how its parts work together.
 - **Missing option**: a clearly different or less complex way to reach the goal is missing.
-- **Wrong rating**: the complexity of an option is rated too low or too high, or its cause is missing.
-- **Uncovered requirement**: the chosen option does not meet a requirement of the task, or `## Verification` does not cover it.
+- **Hidden complexity**: an option does not name something that makes it complex.
+- **Uncovered requirement**: the chosen option does not meet a requirement of the task.
 - **Failing situation**: the design does not work in a situation its users will run into, and a later stage cannot fix it without changing the design.
 - **Wrong assumption**: the design relies on something that does not hold.
 - **Unrelated changes**: the design combines unrelated changes.
