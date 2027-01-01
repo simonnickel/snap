@@ -22,7 +22,6 @@ Decides how the solution works, before it is built.
   - Its main parts and how they work together.
 - **`## Decisions`** (required)
   - Which option the design uses, recorded like every other decision. It refers to `## Options` instead of repeating the options.
-  - The other decisions that shape the design.
 - **`## Out of scope`** (optional)
   - What the design leaves out on purpose, and why.
 
@@ -34,10 +33,11 @@ Decides how the solution works, before it is built.
 - Choose the least complex option, unless the advantages of another one are worth its complexity.
 - Verify the assumptions the options rely on where possible, such as how a tool or an API behaves.
 - Leave everything to the later stages that does not change how the solution works, such as which files change, names and the handling of rare situations.
+- Make no decision apart from the option. A question it leaves open is answered by the stage that first needs the answer.
 
 ## Review criteria
 
-- **Unclear design**: the document leaves open how the solution behaves or how its parts work together.
+- **Unclear design**: the document does not show how the solution works or how its parts work together.
 - **Missing option**: a clearly different or less complex way to reach the goal is missing.
 - **Hidden complexity**: an option does not name something that makes it complex, or its rating is about how much has to change.
 - **Uncovered requirement**: the chosen option does not meet a requirement of the task.
