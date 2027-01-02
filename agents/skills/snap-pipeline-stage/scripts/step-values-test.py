@@ -91,6 +91,25 @@ class StepValuesTest(unittest.TestCase):
         self.item += "/"
         self.assertEqual(self.output()[0], "Level: `test`")
 
+    # MARK: - Skipped stages
+
+    def test_skipped_stage(self):
+        values = self.level("test", 7)["plan"]
+        for skipped in STAGES:
+            self.write(os.path.join(self.item, "step-values.json"), {"name": "short", **dict.fromkeys(STAGES, values), skipped: "skip"})
+            for stage in STAGES:
+                with self.subTest(skipped=skipped, stage=stage):
+                    if stage == skipped:
+                        self.assertEqual(self.output(stage), ["Skipped by the level `short`."])
+                    else:
+                        self.assertEqual(self.output(stage)[:2], ["Level: `short`", "Limit of review iterations: 7"])
+
+    def test_stage_is_not_skipped_by_mistake(self):
+        for values in ({}, {"plan": "skipped"}, {"plan": None}):
+            self.write(os.path.join(self.item, "step-values.json"), {"name": "short", **values})
+            with self.subTest(values=values), self.assertRaises((KeyError, TypeError)):
+                self.output()
+
     # MARK: - Variables that win
 
     def test_variable_wins_over_the_model(self):
@@ -149,6 +168,9 @@ class StepValuesTest(unittest.TestCase):
                 self.assertTrue(level["when"].strip())
                 self.assertEqual(set(level), {"name", "when", *STAGES})
                 for stage in STAGES:
+                    if level[stage] == "skip":
+                        continue
+                    self.assertIsInstance(level[stage], dict)
                     self.assertEqual(set(level[stage]), {*KINDS, "iterations"})
                     self.assertGreaterEqual(level[stage]["iterations"], 1)
                     for kind in KINDS:
