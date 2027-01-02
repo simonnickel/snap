@@ -15,8 +15,9 @@ such as the work on an earlier stage in the same session, count toward no step. 
 at its start, given `--begin now`, which also creates the item's folder of a new item. A call from a session of the run
 ends it at the time of the call. Any other call keeps the end that metrics.md records, and `--end` sets it, such as
 to regenerate the file from a session of the run after the run. A stage is listed when a step of it falls into the
-run, or when its document is new since the start commit, so a stage made before the run is left out. A session holds
-one run at a time, since the main session of runs in parallel cannot be told apart.
+run, or when its document is new since the start commit, so a stage made before the run is left out. A stage whose
+document only says that it was skipped is marked as skipped, whatever the level of the item is now. A session holds one
+run at a time, since the main session of runs in parallel cannot be told apart.
 """
 
 import argparse
@@ -36,6 +37,8 @@ MAIN = "Main session"
 DOCUMENTS = {"Task": "1-task.md", "Plan": "2-plan.md", "Execution": "3-execution.md", "Handover": "4-handover.md"}
 TAG = re.compile(r"Pipeline step: ([\w.-]+), (\w+), (\w+)")
 STEPS = ["make", "review", "resolve"]
+# The whole document of a skipped stage: its title and the line that `step-values.py` of `snap-pipeline-stage` prints.
+SKIPPED = re.compile(r"\s*# .+\n\s*Skipped by the level `[^`\n]+`\.\s*")
 WARNINGS = []
 # What an agent of a run is told, as paths in the repository of this script: the pipeline, the skills and the conventions.
 INSTRUCTIONS = [":(top)agents", ":(top,exclude)agents/setup", ":(top)docs/conventions", ":(top)docs/documentation.md"]
@@ -524,6 +527,15 @@ def is_new_document(folder, start, document):
         for path in paths)
 
 
+def is_skipped(folder, stage):
+    """Whether the document of the stage only says that the stage was skipped."""
+    path = os.path.join(folder, DOCUMENTS[stage])
+    if not os.path.exists(path):
+        return False
+    with open(path) as file:
+        return SKIPPED.fullmatch(file.read()) is not None
+
+
 def render(item, sessions, start, begin, end, steps, folder, pipeline=None):
     stages = sorted({step["stage"] for step in steps} | {stage for stage in DOCUMENTS if is_new_document(folder, start, DOCUMENTS[stage])}, key=stage_index)
     findings = {stage: document_findings(folder, stage) for stage in DOCUMENTS if stage in stages}
@@ -563,6 +575,7 @@ def render(item, sessions, start, begin, end, steps, folder, pipeline=None):
         "- **Cost**: the list price of the tokens, by their kind and the model that used them.",
         "- **Time**: the time of a stage's steps, without the waits between them, such as for the user. The total also covers the main session, so it is not the sum of the stages.",
         "- **Iterations**: the full reviews of a stage, each of which starts an iteration of its loop and counts toward its limit. `(limit)` marks a loop that stopped at its limit, `(limit, unreviewed)` one whose last review found something, so the resolution of those findings is not reviewed.",
+        "- `(skipped)` marks a stage that the level of the item left out. Its values are those of steps from before it was skipped.",
         "",
         "| Stage | Cost | Time | Steps | Iterations | Findings | Failed tool calls |",
         "|---|---|---|---|---|---|---|",
@@ -579,7 +592,9 @@ def render(item, sessions, start, begin, end, steps, folder, pipeline=None):
             iterations_cell = f"{iterations} (limit, unreviewed)" if stage_findings["unreviewed"] else f"{iterations} (limit)"
         found_count = sum(len(kinds) for kinds in stage_findings["reviews"]) + stage_findings["other"] if stage_findings else 0
         step_count = sum(1 for step in steps if step["stage"] == stage and step["step"] in STEPS)
-        lines.append(f"| {stage} | {cost(usages[stage], total)} | {duration(usages[stage])} | {step_count} | {iterations_cell} | {found_count} | "
+        # `evaluate.py` of `snap-experiments` finds a stage by its exact name, so it leaves out a skipped one.
+        name = f"{stage} (skipped)" if stage in DOCUMENTS and is_skipped(folder, stage) else stage
+        lines.append(f"| {name} | {cost(usages[stage], total)} | {duration(usages[stage])} | {step_count} | {iterations_cell} | {found_count} | "
                      f"{failures(usages[stage])} |")
     all_iterations = sum(value["iterations"] for value in findings.values() if value)
     all_found = sum(sum(len(kinds) for kinds in value["reviews"]) + value["other"] for value in findings.values() if value)

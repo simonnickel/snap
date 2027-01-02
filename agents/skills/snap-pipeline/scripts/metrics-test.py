@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests how `metrics.py` counts the findings of a stage and splits the cost. Works in a temporary folder and changes nothing else.
+"""Tests how `metrics.py` counts the findings of a stage, splits the cost and marks a skipped stage. Works in a temporary folder and changes nothing else.
 
 Usage: metrics-test.py
 """
@@ -242,6 +242,43 @@ class FileTest(unittest.TestCase):
         ])
         self.assertEqual(rows("Steps", "Step", "Turns", "Cost", "Time"), [["make", "1", "1.50 USD (75%)", "2m 00s"], ["run", "1", "0.50 USD (25%)", "–"]])
         self.assertEqual(rows("Findings", "Stage", "From the user", "Repeats", "Kinds", "Resolutions"), [["Task", "0", "0", "wording 3", "fixed 3"]])
+
+    def summary(self, documents):
+        """The stages of the summary with their cost and steps, for an item with the given documents."""
+        for name, content in documents.items():
+            with open(os.path.join(self.folder, name), "w") as file:
+                file.write(content)
+        self.run_metrics("abc1234")
+        with open(os.path.join(self.folder, "metrics.md")) as file:
+            section = file.read().split("\n## Summary\n")[1].split("\n## ")[0]
+        rows = [[cell.strip() for cell in line[1:-1].split("|")] for line in section.splitlines() if line.startswith("|")][2:]
+        return [(row[0], row[1], row[3]) for row in rows if row[0] not in (metrics.MAIN, "**Total**")]
+
+    def skipped_line(self, stage):
+        """The line `step-values.py` prints for a stage that the level of the item skips."""
+        script = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "..", "snap-pipeline-stage", "scripts", "step-values.py")
+        with open(os.path.join(self.folder, "step-values.json"), "w") as file:
+            json.dump({"name": "short", stage: "skip"}, file)
+        return subprocess.run([sys.executable, script, self.folder, stage], capture_output=True, text=True, check=True).stdout
+
+    def test_skipped_stage(self):
+        # The Task stage has a step from before it was skipped.
+        self.assertEqual(self.summary({"1-task.md": "# Task: Idea\n\n" + self.skipped_line("task"),
+                                       "2-plan.md": "# Plan: Idea\n\n" + self.skipped_line("plan"),
+                                       "3-execution.md": "# Execution: Idea\n\n## Verification\n"}),
+                         [("Task (skipped)", "1.50 USD (75%)", "1"), ("Plan (skipped)", "0.00 USD (0%)", "0"), ("Execution", "0.00 USD (0%)", "0")])
+
+    def test_document_that_mentions_a_skipped_stage(self):
+        line = self.skipped_line("plan")
+        for content in (f"# Plan: Idea\n\n{line}\n## Steps\n", f"# Plan: Idea\n\n## Approach\n\n{line}", f"# Plan: Idea\n\nThe task was not made.\n\n{line}"):
+            with self.subTest(content=content):
+                self.assertIn("Plan", [stage for stage, *_ in self.summary({"2-plan.md": content})])
+
+    def test_step_of_an_unknown_stage(self):
+        step = {"type": "user", "timestamp": "2026-01-01T10:02:00Z", "message": {"content": "Pipeline step: idea, Plann, make"}}
+        self.write(os.path.join(self.root, "transcripts", "project", "aaa", "subagents", "agent-2.jsonl"), [step, turn("p", write=300_000, minute=4)])
+        with mock.patch.object(metrics, "WARNINGS", []):
+            self.assertIn("Plann", [stage for stage, *_ in self.summary({})])
 
     def test_size_of_the_change(self):
         def git(*arguments):
