@@ -23,6 +23,7 @@ The change is defined in `snap/agents/workflow/pipeline/pipeline-overview.md`.
 ## Phase 2: Analyze
 
 - Limit this phase to the scope from the arguments, if one is given.
+- Use the documents of the earlier stages only to check the result. Do not review them again, also where the change contains them.
 - Review as described in `snap/docs/conventions/review.md`:
   - For an item, the document of the stage as written content.
   - For the Execution stage, or without an item, the change: its code and the written content it changes.
