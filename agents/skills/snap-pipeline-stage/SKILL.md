@@ -29,15 +29,24 @@ The stages are described in `snap/agents/workflow/pipeline/pipeline-overview.md`
 
 How the limit of review iterations and the model and the effort of the subagents are set is described in `snap/agents/workflow/pipeline/step-values.md`.
 
-- Before the first step, get the limit and the parameters of the stage with `scripts/step-values.py` of this skill, given the item's folder and the stage.
+- Before the first step, get the limit and the parameters of the stage, or that the level skips it, with `scripts/step-values.py` of this skill, given the item's folder and the stage.
 - Start each subagent with exactly the parameters listed for its kind of step:
   - **Work**: the subagent that makes the stage and a fresh one that replaces it.
   - **Reviews**: the subagent of each review.
 - If the script fails, such as for a file with a mistake, or a subagent cannot be started with its parameters, end the stage and the run it belongs to, and report the message.
 
+## Skipped stage
+
+If the script reports that the level skips the stage, the main session does the following instead of the phases:
+
+- If the stage's document already exists, keep it unchanged.
+- Otherwise, write it with its title and, below it, the line the script printed. If no document has the title of the item yet, choose one from the idea, the description or the id.
+- Report that the stage was skipped or that its existing document was kept, and name the `step-values.json` that skips it, where the user can change it.
+
 ## Phase 1: Make
 
-- Produce the stage's output in a subagent, as described in the stage's definition, given the id of the item, and for a new item the idea or the description it starts from.
+- Check that a document of the item, an idea or a description states what to do. The document of a skipped stage does not. If nothing does, ask the user for a description. A session that cannot ask ends the stage and the run it belongs to, and reports that the description is missing.
+- Produce the stage's output in a subagent, as described in the stage's definition, given the id of the item and, as long as no document states what to do, the idea or the description the item starts from.
 - Then continue the same subagent in a message of its own, with the step `make`. It reads its output again, reviews it by each criterion `snap-pipeline-review` uses and fixes what it finds, without recording findings.
 
 ## Phase 2: Refine

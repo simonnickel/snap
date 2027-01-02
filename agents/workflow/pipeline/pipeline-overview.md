@@ -30,17 +30,27 @@ The definition of each stage in [stages/](stages/) is the main source for the st
 
 - A stage changes only what its definition describes and the TODO list.
 - Work that is out of scope of the item goes to the TODO list.
-- The level of the item sets the limit of review iterations of a stage and the model and the effort of its subagents, as described in [step-values.md](step-values.md).
+- The level of the item sets which stages run, the limit of review iterations of a stage and the model and the effort of its subagents, as described in [step-values.md](step-values.md).
 - No stage before the User Review pushes, merges or cleans up the item's branch.
 - A stage resolves only the findings of its own review, as described in [resolving-findings.md](../resolving-findings.md).
 - A check the agent cannot do, such as whether an animation runs smoothly, is left to the user at the handover.
 - The change is everything on the branch since the start commit, committed or not. Without a start commit, it starts where the branch diverged from the default branch.
 
+### Skipped stages
+
+The level can leave out any stage of a run, also several or all of them, as described in [step-values.md](step-values.md).
+
+- The document of a skipped stage holds only its title and a line that says so and names the level. Nothing else of the stage's output is made.
+- The stage counts as done from then on, also when a resumed run gets another level.
+- The other stages work from the documents that exist:
+  - What a stage needs from a skipped one, such as the goal, the approach or the checks that verify the result, it decides itself before it builds on it, and records it in its own document.
+  - Where a definition, a review criterion or a skill refers to the document of a skipped stage, what the other documents record in its place applies.
+
 ### Shared review criteria
 
 What a review checks in the result of every stage, in addition to the review criteria of its definition:
 
-- **Missing output**: the stage does not produce what its definition describes, including its document.
+- **Missing output**: the stage does not produce what its definition describes, including its document, or does not record what it had to decide in place of a skipped one.
 - **Missing section**: a required section of the document is missing.
 - **Open question**: the document has an open question, other than one the item exists to answer.
 - **Contradicts earlier stage**: the result of the stage contradicts the documents of earlier stages, and no decision records why.
@@ -50,7 +60,7 @@ What a review checks in the result of every stage, in addition to the review cri
 
 ## Documents
 
-Each stage writes a document in the folder of the item, as its definition describes.
+Each stage that runs writes a document in the folder of the item, as its definition describes.
 
 - It is titled with its stage and the title of the item, such as `Plan: Error Handling`. The Task stage sets the title of the item.
 - It does not name the hash of a commit on the item's branch, since such a commit changes when it is amended.

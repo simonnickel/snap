@@ -1,7 +1,7 @@
 ---
 name: snap-pipeline
 description: Take an item of the TODO list of the current project through the stages of the pipeline to the handover, with a subagent for each step of a stage. Starts from the item's task, or makes the task from an idea or a rough description. Use for requests to start a pipeline run on an item or idea of the TODO list. Not for discussing or drafting an item in the conversation.
-argument-hint: [item-id | idea | task description | criteria] [--level <name>] [--autonomous]
+argument-hint: [item-id [task description] | idea | task description | criteria] [--level <name>] [--autonomous]
 ---
 
 The stages of the pipeline are described in `snap/agents/workflow/pipeline/pipeline-overview.md` and the definition of each stage in `snap/agents/workflow/pipeline/stages/`, the TODO list in `snap/docs/documentation.md`. This skill defines how a run takes an item through them.
@@ -16,7 +16,7 @@ The mode sets where the user approves:
 ## Phase 1: Start
 
 - Take the item from the arguments:
-  - **The id of an item or an idea**: that item or idea.
+  - **The id of an item or an idea**: that item or idea. A description given with the id of an item states what to do as long as no document does.
   - **A rough task description**: a new item.
   - **Criteria or no input**: run `snap-pipeline-pick` with the criteria.
 - If a worktree already works on the item or idea, ask the user whether to continue there or to start a new branch.
@@ -34,15 +34,16 @@ The mode sets where the user approves:
 
 Take the item through the stages in the order of `pipeline-overview.md`, up to the Handover, starting with the first stage whose document is not committed on the item's branch. For each stage:
 
-1. Run `snap-pipeline-stage` in the main session, given the stage, the id of the item and, for a new item, the idea or the description it starts from, the start commit of the item's branch and, in the autonomous mode, `--autonomous`.
+1. Run `snap-pipeline-stage` in the main session, given the stage, the id of the item, the start commit of the item's branch and, in the autonomous mode, `--autonomous`. As long as no document states what to do, also pass on the idea or the description the item starts from.
 2. Write `metrics.md` in the item's folder with `scripts/metrics.py` of this skill, given the item's folder and the start commit of the item's branch.
 3. Commit the remaining changes of the stage without asking.
 
 ## Phase 3: Report
 
-Report:
+Report the following. Take what belongs in a skipped document from the documents that exist, such as the open findings, the decisions and the checks left to the user, and leave out what none of them holds.
 
 - The item's branch and worktree.
+- The stages that were skipped, and those the level skips whose existing document was kept.
 - The text of `## Summary` in `4-handover.md`, and a link to the document.
 - The open findings of the Handover stage, which `4-handover.md` cannot list itself.
 - The learnings of `4-handover.md`, if any, for the user to decide.
