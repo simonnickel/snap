@@ -32,7 +32,7 @@
 - **Source**: user
 - **Options**:
   - A: Yes, in one change.
-  - B: No, it is added. Leaving out the Plan stage is the item [optional-stages](../optional-stages/).
+  - B: No, it is added. A level can leave out the Plan stage, as described in [step-values.md](../../../agents/workflow/pipeline/step-values.md#skipping-a-stage).
 - **Choice**: B
 - **Reason**: With A, nobody could tell whether a difference comes from the design or from the missing plan.
 

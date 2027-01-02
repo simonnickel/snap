@@ -85,7 +85,7 @@ Trial runs, each headless and autonomous, in a temporary clone of only this bran
 ## Out of scope
 
 - The scripts and the documents of `snap-experiments`. They keep working, as checked above, and an experiment can already use a changed level.
-- Values for the Design stage, which [design-stage](../design-stage/) adds. The rule and the scripts cover it once it is in the list of stages.
+- Values for the Design stage, which [design-stage](../../design-stage/) adds. The rule and the scripts cover it once it is in the list of stages.
 - A level that skips a stage, as decided in the task.
 
 ## Decisions
