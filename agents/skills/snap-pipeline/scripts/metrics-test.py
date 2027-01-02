@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests how `metrics.py` counts the findings of a stage and splits the cost. Works in a temporary folder and changes nothing else.
+"""Tests how `metrics.py` counts the findings of a stage, shows a skipped stage and splits the cost. Works in a temporary folder and changes nothing else.
 
 Usage: metrics-test.py
 """
@@ -211,6 +211,13 @@ class FileTest(unittest.TestCase):
         return dict(re.findall(r"^\| ([^|]+?) \| ([^|]+?) \|", content.split("## Cost")[1].split("##")[0], re.M)
                     + re.findall(r"^- \*\*(.+?)\*\*: (.*)$", content.split("## Summary")[0], re.M))
 
+    def rows(self, heading, *columns):
+        """The values of the columns in each row of the table in a section of the written file."""
+        with open(os.path.join(self.folder, "metrics.md")) as file:
+            section = file.read().split(f"\n## {heading}\n")[1].split("\n## ")[0]
+        lines = [[cell.strip() for cell in line[1:-1].split("|")] for line in section.splitlines() if line.startswith("|")]
+        return [[row[lines[0].index(column)] for column in columns] for row in lines[2:]]
+
     def test_split_of_the_cost(self):
         fields = self.run_metrics("abc1234")
         self.assertEqual([fields[name] for name in ("Work", "Reviews", "Resolving", "Main session", "Start context", "Reloading")],
@@ -227,21 +234,32 @@ class FileTest(unittest.TestCase):
             with open(os.path.join(self.folder, name), "w") as file:
                 file.write(content)
         self.run_metrics("abc1234")
-        with open(os.path.join(self.folder, "metrics.md")) as file:
-            content = file.read()
-
-        def rows(heading, *columns):
-            section = content.split(f"\n## {heading}\n")[1].split("\n## ")[0]
-            lines = [[cell.strip() for cell in line[1:-1].split("|")] for line in section.splitlines() if line.startswith("|")]
-            return [[row[lines[0].index(column)] for column in columns] for row in lines[2:]]
-
-        self.assertEqual(rows("Summary", "Stage", "Cost", "Time", "Steps", "Iterations", "Findings", "Failed tool calls"), [
+        self.assertEqual(self.rows("Summary", "Stage", "Cost", "Time", "Steps", "Iterations", "Findings", "Failed tool calls"), [
             ["Task", "1.50 USD (75%)", "2m 00s", "1", "2", "3", "0"],
             ["Main session", "0.50 USD (25%)", "–", "–", "–", "–", "0"],
             ["**Total**", "2.00 USD (100%)", "2m 00s", "1", "2", "3", "0"],
         ])
-        self.assertEqual(rows("Steps", "Step", "Turns", "Cost", "Time"), [["make", "1", "1.50 USD (75%)", "2m 00s"], ["run", "1", "0.50 USD (25%)", "–"]])
-        self.assertEqual(rows("Findings", "Stage", "From the user", "Repeats", "Kinds", "Resolutions"), [["Task", "0", "0", "wording 3", "fixed 3"]])
+        self.assertEqual(self.rows("Steps", "Step", "Turns", "Cost", "Time"), [["make", "1", "1.50 USD (75%)", "2m 00s"], ["run", "1", "0.50 USD (25%)", "–"]])
+        self.assertEqual(self.rows("Findings", "Stage", "From the user", "Repeats", "Kinds", "Resolutions"), [["Task", "0", "0", "wording 3", "fixed 3"]])
+
+    def test_skipped_stage(self):
+        line = "Skipped by the level `basic`."
+        cases = {
+            f"# Plan: Idea\n\n{line}\n": "skipped",
+            f"# Plan: Idea\n\n## Approach\n\n{line}\n": "0",
+            f"# Plan: Idea\n\n{line} This is a plan.\n": "0",
+        }
+        for document, iterations in cases.items():
+            with self.subTest(document=document):
+                # Each case is a first call, which keeps nothing of an earlier one.
+                with contextlib.suppress(FileNotFoundError):
+                    os.remove(os.path.join(self.folder, "metrics.md"))
+                with open(os.path.join(self.folder, "2-plan.md"), "w") as file:
+                    file.write(document)
+                self.run_metrics("abc1234")
+                summary = self.rows("Summary", "Stage", "Cost", "Steps", "Iterations", "Findings")
+                self.assertIn(["Plan", "0.00 USD (0%)", "0", iterations, "0"], summary)
+                self.assertEqual(summary[-1], ["**Total**", "2.00 USD (100%)", "1", "0", "0"])
 
     def test_size_of_the_change(self):
         def git(*arguments):

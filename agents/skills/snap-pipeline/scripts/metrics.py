@@ -400,6 +400,18 @@ def document_findings(folder, stage):
     return findings
 
 
+def is_skipped(folder, stage):
+    """Whether the document of the stage starts with the line that a level skipped it, which step-values.py of snap-pipeline-stage prints.
+
+    The step-values.json of the item does not show it, since a resumed run can replace it.
+    """
+    path = os.path.join(folder, DOCUMENTS[stage])
+    if not os.path.exists(path):
+        return False
+    with open(path) as file:
+        return bool(re.match(r"\s*# .*\n\s*Skipped by the level `[^`\n]+`\.\s*$", file.read(), re.M))
+
+
 def found(kinds):
     if not kinds:
         return "nothing"
@@ -562,7 +574,7 @@ def render(item, sessions, start, begin, end, steps, folder, pipeline=None):
         "",
         "- **Cost**: the list price of the tokens, by their kind and the model that used them.",
         "- **Time**: the time of a stage's steps, without the waits between them, such as for the user. The total also covers the main session, so it is not the sum of the stages.",
-        "- **Iterations**: the full reviews of a stage, each of which starts an iteration of its loop and counts toward its limit. `(limit)` marks a loop that stopped at its limit, `(limit, unreviewed)` one whose last review found something, so the resolution of those findings is not reviewed.",
+        "- **Iterations**: the full reviews of a stage, each of which starts an iteration of its loop and counts toward its limit. `(limit)` marks a loop that stopped at its limit, `(limit, unreviewed)` one whose last review found something, so the resolution of those findings is not reviewed. `skipped` marks a stage that the level left out.",
         "",
         "| Stage | Cost | Time | Steps | Iterations | Findings | Failed tool calls |",
         "|---|---|---|---|---|---|---|",
@@ -577,6 +589,8 @@ def render(item, sessions, start, begin, end, steps, folder, pipeline=None):
         iterations_cell = iterations
         if stage_findings and stage_findings.get("limit"):
             iterations_cell = f"{iterations} (limit, unreviewed)" if stage_findings["unreviewed"] else f"{iterations} (limit)"
+        if is_skipped(folder, stage):
+            iterations_cell = "skipped"
         found_count = sum(len(kinds) for kinds in stage_findings["reviews"]) + stage_findings["other"] if stage_findings else 0
         step_count = sum(1 for step in steps if step["stage"] == stage and step["step"] in STEPS)
         lines.append(f"| {stage} | {cost(usages[stage], total)} | {duration(usages[stage])} | {step_count} | {iterations_cell} | {found_count} | "

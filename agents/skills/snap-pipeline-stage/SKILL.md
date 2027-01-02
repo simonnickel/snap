@@ -34,6 +34,7 @@ How the limit of review iterations and the model and the effort of the subagents
   - **Work**: the subagent that makes the stage and a fresh one that replaces it.
   - **Reviews**: the subagent of each review.
 - If the script fails, such as for a file with a mistake, or a subagent cannot be started with its parameters, end the stage and the run it belongs to, and report the message.
+- If the script prints that the level skips the stage, write the document of the stage as described in `### Skipped stage` of `snap/agents/workflow/pipeline/pipeline-overview.md`, without a subagent, and continue with [Phase 4](#phase-4-report).
 
 ## Phase 1: Make
 
@@ -59,6 +60,7 @@ How the limit of review iterations and the model and the effort of the subagents
 ## Phase 4: Report
 
 - Report the open findings, whether the loop reached its limit and the model and the effort the subagents were started with.
+- For a skipped stage, report only the level that skipped it and, if a document already existed, that it was kept.
 
 ## Constraints
 

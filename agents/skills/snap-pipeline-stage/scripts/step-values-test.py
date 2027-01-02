@@ -25,6 +25,7 @@ step_values = importlib.util.module_from_spec(specification)
 specification.loader.exec_module(step_values)
 
 STAGES = ("task", "plan", "execution", "handover")
+OPTIONAL_STAGES = ("plan",)
 KINDS = ("work", "reviews")
 LEVELS = os.path.join(os.path.dirname(SCRIPT), "..", "..", "..", "workflow", "pipeline", "levels")
 
@@ -91,6 +92,19 @@ class StepValuesTest(unittest.TestCase):
         self.item += "/"
         self.assertEqual(self.output()[0], "Level: `test`")
 
+    # MARK: - Skipped stage
+
+    def test_skipped_stage_prints_only_the_line_for_its_document(self):
+        self.write(os.path.join(self.item, "step-values.json"), {"name": "test", "plan": "skip"})
+        self.assertEqual(self.output(), ["Skipped by the level `test`."])
+
+    def test_stage_that_always_runs_cannot_be_skipped(self):
+        self.write(os.path.join(self.item, "step-values.json"), {"name": "test", **dict.fromkeys(STAGES, "skip")})
+        for stage in STAGES:
+            if stage not in OPTIONAL_STAGES:
+                with self.subTest(stage=stage), self.assertRaisesRegex(SystemExit, f"`test` skips the stage {stage}"):
+                    self.output(stage)
+
     # MARK: - Variables that win
 
     def test_variable_wins_over_the_model(self):
@@ -149,6 +163,8 @@ class StepValuesTest(unittest.TestCase):
                 self.assertTrue(level["when"].strip())
                 self.assertEqual(set(level), {"name", "when", *STAGES})
                 for stage in STAGES:
+                    if stage in OPTIONAL_STAGES and level[stage] == "skip":
+                        continue
                     self.assertEqual(set(level[stage]), {*KINDS, "iterations"})
                     self.assertGreaterEqual(level[stage]["iterations"], 1)
                     for kind in KINDS:

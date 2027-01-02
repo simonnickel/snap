@@ -11,11 +11,11 @@ The pipeline defines how to move an item of the TODO list from an idea to a fini
 
 ## Stages
 
-An item moves through the stages in order.
+An item moves through the stages in order. Its level can skip the Plan stage, as described in [step-values.md](step-values.md). The numbers of the stages stay the same.
 
 1. **Task** — Define what to do and the necessary context.
 2. **Plan** — Decide how to reach the goal of the task.
-3. **Execution** — Make and document the change that the plan describes.
+3. **Execution** — Make and document the change, following the plan if there is one.
 4. **Handover** — Finalize the item and present the finished change to the user.
 5. **User Review** (optional, manual) — The user checks the finished change before it is merged, and the problems found are recorded. A run ends before it.
 
@@ -29,6 +29,7 @@ The definition of each stage in [stages/](stages/) is the main source for the st
 ### Working on a stage
 
 - A stage changes only what its definition describes and the TODO list.
+- A stage that needs something from a skipped stage decides it itself and records it in its own document.
 - Work that is out of scope of the item goes to the TODO list.
 - The level of the item sets the limit of review iterations of a stage and the model and the effort of its subagents, as described in [step-values.md](step-values.md).
 - No stage before the User Review pushes, merges or cleans up the item's branch.
@@ -56,6 +57,12 @@ Each stage writes a document in the folder of the item, as its definition descri
 - It does not name the hash of a commit on the item's branch, since such a commit changes when it is amended.
 - It can contain sections beyond those its definition requires, where needed, such as:
   - **`## Decisions`** (optional) — Each decision made in the stage, as described in [recording-decisions.md](../recording-decisions.md).
+
+### Skipped stage
+
+- The document of a stage that the level skips contains only its title and the line ``Skipped by the level `<name>`.``
+- The stage counts as done, also when the item gets another level later.
+- A document that already exists, such as a plan the user made, stays instead, even if it is unfinished. The later stages use it like the result of the stage.
 
 ### Findings
 

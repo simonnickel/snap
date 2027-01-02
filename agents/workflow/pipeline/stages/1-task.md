@@ -28,7 +28,7 @@ Defines what to do and the context needed for it.
 - Research what the task touches: the code, the documentation, related items and the history of the repository.
 - Prefer one rule that covers several situations over a requirement for each of them.
 - Handle a rare situation or an error in proportion to the harm it does, such as only reporting a setting that has no effect.
-- Leave how to reach the goal to the Plan stage. An approach the user chooses is recorded as a decision with the user as its source.
+- Leave how to reach the goal to the later stages. An approach the user chooses is recorded as a decision with the user as its source.
 
 ## Review criteria
 

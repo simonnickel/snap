@@ -1,6 +1,6 @@
 ---
 name: snap-pipeline-review
-description: Review the result of a stage of an item of the TODO list of the current project against the review conventions, the review criteria of the stage's definition and, for the Execution stage, the task and the plan, or review a change without an item. Records the findings in the findings file of the stage, or reports them without an item, and changes nothing else. Use for requests to review a stage of an item of the TODO list, a change or a branch, or to check whether a stage is ready.
+description: Review the result of a stage of an item of the TODO list of the current project against the review conventions, the review criteria of the stage's definition and, for the Execution stage, the documents of the earlier stages, or review a change without an item. Records the findings in the findings file of the stage, or reports them without an item, and changes nothing else. Use for requests to review a stage of an item of the TODO list, a change or a branch, or to check whether a stage is ready.
 argument-hint: [item-id stage] [start-commit] [scope] [--brief]
 ---
 
@@ -18,7 +18,7 @@ The change is defined in `snap/agents/workflow/pipeline/pipeline-overview.md`.
 - For the Execution stage, or without an item:
   - Read the change and the code around it that is needed to understand it.
   - Build and run the tests.
-- For the Execution stage, do every check of the plan's `## Verification`.
+- For the Execution stage, do every check of `## Verification` in the plan, if there is one, and in `3-execution.md`.
 
 ## Phase 2: Analyze
 

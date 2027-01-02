@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Prints the limit of review iterations of a pipeline stage and the model and the effort its subagents are started with.
+"""Prints the limit of review iterations of a pipeline stage and the model and the effort its subagents are started with,
+or that the level skips the stage.
 
 Usage: step-values.py <item-folder> <stage>
 
@@ -15,6 +16,9 @@ import os
 import sys
 
 STAGES = ["task", "plan", "execution", "handover"]
+# The stages a level can leave out, with SKIP in place of their values.
+OPTIONAL_STAGES = ["plan"]
+SKIP = "skip"
 KINDS = ["work", "reviews"]
 NAMES = ["model", "effort"]
 # The values of the environment variables that Claude Code accepts, ignoring case, as tried out with version 2.1.358.
@@ -68,9 +72,16 @@ def run(arguments):
 
     with open(values_path(options.item_folder), encoding="utf-8") as file:
         level = json.load(file)
+    values = level[options.stage]
+    if values == SKIP:
+        if options.stage not in OPTIONAL_STAGES:
+            sys.exit(f"The level `{level['name']}` skips the stage {options.stage}, which always runs.")
+        # The line the document of the stage gets, by which metrics.py of snap-pipeline recognizes it.
+        print(f"Skipped by the level `{level['name']}`.")
+        return
     print(f"Level: `{level['name']}`")
-    print(f"Limit of review iterations: {level[options.stage]['iterations']}")
-    print_parameters(options.stage, level[options.stage])
+    print(f"Limit of review iterations: {values['iterations']}")
+    print_parameters(options.stage, values)
 
 
 if __name__ == "__main__":
