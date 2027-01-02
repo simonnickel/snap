@@ -29,7 +29,7 @@ A stage set to `"skip"`, such as `"plan": "skip"`, is left out, in a level or in
   - Removing the idea of the item from `ideas.md`. Until then, `snap-pipeline-pick` offers it again.
   - Moving the item's folder to `done/`.
 - A document that already exists when its stage is skipped is kept, also an unfinished one, and the stage counts as made. Delete the document before the run to skip the stage.
-- Until a stage that runs has recorded what to do, no document of the item states it. A resumed run or a stage run on its own then needs the idea or the description again.
+- Until a stage that runs has recorded what to do, no document of the item states it. To resume a run or to run a stage on its own before that, write what to do into `1-task.md` first.
 - The values of an item also apply to a stage run on its own. To make a skipped stage after all, replace its `"skip"` in `step-values.json` with values and run the stage on its own.
 
 ## Claude Code

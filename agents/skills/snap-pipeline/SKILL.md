@@ -1,7 +1,7 @@
 ---
 name: snap-pipeline
 description: Take an item of the TODO list of the current project through the stages of the pipeline to the handover, with a subagent for each step of a stage. Starts from the item's task, or makes the task from an idea or a rough description. Use for requests to start a pipeline run on an item or idea of the TODO list. Not for discussing or drafting an item in the conversation.
-argument-hint: [item-id [task description] | idea | task description | criteria] [--level <name>] [--autonomous]
+argument-hint: [item-id | idea | task description | criteria] [--level <name>] [--autonomous]
 ---
 
 The stages of the pipeline are described in `snap/agents/workflow/pipeline/pipeline-overview.md` and the definition of each stage in `snap/agents/workflow/pipeline/stages/`, the TODO list in `snap/docs/documentation.md`. This skill defines how a run takes an item through them.
@@ -16,7 +16,7 @@ The mode sets where the user approves:
 ## Phase 1: Start
 
 - Take the item from the arguments:
-  - **The id of an item or an idea**: that item or idea. A description given with the id of an item states what to do as long as no document does.
+  - **The id of an item or an idea**: that item or idea.
   - **A rough task description**: a new item.
   - **Criteria or no input**: run `snap-pipeline-pick` with the criteria.
 - If a worktree already works on the item or idea, ask the user whether to continue there or to start a new branch.

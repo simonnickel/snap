@@ -45,7 +45,6 @@ If the script reports that the level skips the stage, the main session does the 
 
 ## Phase 1: Make
 
-- Check that a document of the item, an idea or a description states what to do. The document of a skipped stage does not. If nothing does, ask the user for a description. A session that cannot ask ends the stage and the run it belongs to, and reports that the description is missing.
 - Produce the stage's output in a subagent, as described in the stage's definition, given the id of the item and, as long as no document states what to do, the idea or the description the item starts from.
 - Then continue the same subagent in a message of its own, with the step `make`. It reads its output again, reviews it by each criterion `snap-pipeline-review` uses and fixes what it finds, without recording findings.
 
