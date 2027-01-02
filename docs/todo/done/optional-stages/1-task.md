@@ -20,8 +20,8 @@
 
 ## References
 
-- [design-stage](../design-stage/) adds another stage that a level can leave out. It does not have to be done first.
-- [step-values.md](../../../agents/workflow/pipeline/step-values.md) describes the levels.
+- [design-stage](../../design-stage/) adds another stage that a level can leave out. It does not have to be done first.
+- [step-values.md](../../../../agents/workflow/pipeline/step-values.md) describes the levels.
 - "Is the Plan stage worth its cost?" in `docs/questions.md` of `snap-experiments` holds the evidence so far and names a prototype without the stage.
 
 ## Decisions

@@ -81,7 +81,7 @@ Headless, in a temporary clone of this branch. `setup-project.sh` of the clone, 
 
 ## Out of scope
 
-- **Leaving out other stages**: Task, Execution and Handover always run. [design-stage](../design-stage/) adds its own stage to the ones that can be skipped.
+- **Leaving out other stages**: Task, Execution and Handover always run. [design-stage](../../design-stage/) adds its own stage to the ones that can be skipped.
 - **`snap-experiments`**: its `docs/questions.md` links to the folder of this item, which moves to `done/`. It is another repository, so the handover names it for the user.
 
 ## Decisions

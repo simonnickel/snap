@@ -20,6 +20,7 @@
 
 ## References
 
+- A level can leave out a stage, as described in [step-values.md](../../../agents/workflow/pipeline/step-values.md). So far, this works only for the Plan stage, and the Design stage can be added to those it works for.
 - [definition-draft.md](definition-draft.md) is a draft of the stage's definition, agreed with the user but not tried yet.
 - [stages/2-plan.md](../../../agents/workflow/pipeline/stages/2-plan.md) is the definition to adjust.
 - The user reviews of [step-model-effort](../done/step-model-effort/5-user-review.md) and [pipeline-levels](../done/pipeline-levels/5-user-review.md) show what was replaced.
@@ -32,7 +33,7 @@
 - **Source**: user
 - **Options**:
   - A: Yes, in one change.
-  - B: No, it is added. Leaving out the Plan stage is the item [optional-stages](../optional-stages/).
+  - B: No, it is added.
 - **Choice**: B
 - **Reason**: With A, nobody could tell whether a difference comes from the design or from the missing plan.
 
