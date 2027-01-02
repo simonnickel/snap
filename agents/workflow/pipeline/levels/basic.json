@@ -1,16 +1,12 @@
 {
     "name": "basic",
-    "when": "For an item whose approach is clear, such as a small fix. Like `standard`, with fewer review iterations.",
+    "when": "For an item whose approach is clear, such as a small fix. Like `standard`, without the Plan stage and with fewer review iterations.",
     "task": {
         "work": { "model": "opus", "effort": "medium" },
         "reviews": { "model": "opus", "effort": "medium" },
         "iterations": 1
     },
-    "plan": {
-        "work": { "model": "opus", "effort": "medium" },
-        "reviews": { "model": "opus", "effort": "medium" },
-        "iterations": 1
-    },
+    "plan": "skip",
     "execution": {
         "work": { "model": "opus", "effort": "medium" },
         "reviews": { "model": "opus", "effort": "medium" },
